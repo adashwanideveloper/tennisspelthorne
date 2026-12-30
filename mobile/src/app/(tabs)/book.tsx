@@ -39,7 +39,11 @@ export default function Book() {
     <Screen tab refreshControl={<RefreshControl refreshing={bookings.refreshing} onRefresh={bookings.onRefresh} tintColor={color.brand} colors={[color.brand]} progressViewOffset={insets.top} />}>
       <Heading className="mb-5">Book</Heading>
       <Segment value={view} onChange={(next) => { setView(next); router.setParams({ view: next }); }} options={[{ value: 'find', text: 'Find a session' }, { value: 'mine', text: 'My bookings', count: coming }]} />
-      {view === 'mine' ? <MyBookings {...bookings} onFind={() => setView('find')} /> : active.length === 0 ? (
+      {view === 'mine' ? <MyBookings {...bookings} onFind={() => setView('find')} /> : players.length > 0 && active.length === 0 ? (
+        <Empty icon={Info} title="No active players" text="Your children's profiles are switched off. The club can switch them on again.">
+          <Button title="Contact the club" onPress={() => router.push('/page/contact')} />
+        </Empty>
+      ) : active.length === 0 ? (
         <Empty icon={UserRoundPlus} title="Who is playing?" text="Add your first child, and you see the sessions for their age.">
           <Button title="Add a child" onPress={() => router.push('/child/new')} />
         </Empty>

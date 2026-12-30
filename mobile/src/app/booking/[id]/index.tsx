@@ -86,12 +86,14 @@ function Ticket({ booking }: { booking: Booking }) {
       <View className="gap-4 p-5">
         <View className="flex-row items-center gap-3">
           <Avatar player={{ id: player.id, first_name: first, last_name: rest.join(' '), photo_url: player.photo_url }} size={44} onPass />
-          <Text className="flex-1 text-[17px] leading-[23px] font-semibold" style={{ color: pass.text }} maxFontSizeMultiplier={1.3}>{player.name}</Text>
-          <View><Tag text={booking.status} /></View>
+          <View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <Text className="text-[17px] leading-[23px] font-semibold" style={{ color: pass.text }} maxFontSizeMultiplier={1.3}>{player.name}</Text>
+            <View><Tag text={booking.status} /></View>
+          </View>
         </View>
         <View className="flex-row justify-between gap-3">
           <Stub label={session.kind === 'trial' ? 'Trial Booking ID' : 'Booking ID'} value={booking.code} pass={pass} />
-          <Stub label="Price" value={booking.owes_payment ? `${booking.price}, pay at the club` : booking.price} pass={pass} right />
+          <Stub label="Price" value={booking.owes_payment ? `${booking.price} to pay` : booking.price} pass={pass} right />
         </View>
       </View>
     </View>

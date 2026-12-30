@@ -18,9 +18,9 @@ appId: com.spelthornecommunitytennis.app
 - inputText: 'password'
 - waitForAnimationToEnd
 - pressKey: Enter
-- extendedWaitUntil: { visible: 'Coming up|Not Now', timeout: 60000 }
+- extendedWaitUntil: { visible: 'To finish.*|Not Now', timeout: 60000 }
 - tapOn: { text: 'Not Now', optional: true }
-- extendedWaitUntil: { visible: 'Coming up', timeout: 20000 }
+- extendedWaitUntil: { visible: 'To finish.*', timeout: 20000 }
 - takeScreenshot: 31-coach
 - tapOn: 'To finish.*'
 - extendedWaitUntil: { visible: 'Junior Trial.*', timeout: 10000 }

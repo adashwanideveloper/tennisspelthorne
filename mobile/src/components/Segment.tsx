@@ -10,7 +10,7 @@ export function Segment<T extends string>({ options, value, onChange }: { option
       {options.map((option) => {
         const on = option.value === value;
         return (
-          <Pressable key={option.value} onPress={() => { if (!on) { tick(); onChange(option.value); } }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={option.count ? `${option.text}, ${option.count}` : option.text} className={`min-h-[44px] flex-1 flex-row items-center justify-center gap-2 rounded-full px-2 ${on ? 'bg-white' : 'active:opacity-60'}`} style={on ? { boxShadow: '0 1 4 0 rgba(14, 26, 36, 0.14)' } : undefined}>
+          <Pressable key={option.value} onPress={() => { if (!on) { tick(); onChange(option.value); } }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={option.count ? `${option.text}, ${option.count}` : option.text} className={`min-h-[44px] grow flex-row items-center justify-center gap-1.5 rounded-full px-2 ${on ? 'bg-white' : 'active:opacity-60'}`} style={on ? { boxShadow: '0 1 4 0 rgba(14, 26, 36, 0.14)' } : undefined}>
             <Text className={`text-[15px] font-semibold ${on ? 'text-ink' : 'text-slate'}`} numberOfLines={1} maxFontSizeMultiplier={1.2}>{option.text}</Text>
             {!!option.count && <View className="min-w-[22px] items-center rounded-full bg-lime px-1.5"><Text className="text-[13px] leading-[20px] font-bold text-ink" allowFontScaling={false}>{option.count}</Text></View>}
           </Pressable>

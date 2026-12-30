@@ -30,7 +30,7 @@ export default function CoachSessions() {
     <Screen tab refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} progressViewOffset={insets.top} />}>
       <Text className="text-[16px] leading-[22px] font-medium text-slate">{greeting()},</Text>
       <Heading numberOfLines={1} className="mb-5">{user?.role === 'coach' ? user.first_name : ''}</Heading>
-      <Segment value={part} onChange={setPart} options={[{ value: 'upcoming', text: 'Coming up' }, { value: 'finish', text: 'To finish', count: data.to_finish.length }, { value: 'weekly', text: 'Weekly' }]} />
+      <Segment value={part} onChange={setPart} options={[{ value: 'upcoming', text: 'Next' }, { value: 'finish', text: 'To finish', count: data.to_finish.length }, { value: 'weekly', text: 'Weekly' }]} />
       {error && <FormMessage text={error} />}
 
       {part === 'weekly' ? (
@@ -68,7 +68,7 @@ function WeeklyCard({ item }: { item: WeeklyClass }) {
       <Text className="text-[17px] leading-[23px] font-bold text-ink">{item.name}</Text>
       <Small className="mt-1">{item.days}, {item.times}</Small>
       <Small>{item.location}</Small>
-      <View className="mt-3 flex-row gap-1.5">
+      <View className="mt-3 flex-row flex-wrap gap-1.5">
         <Tag text={item.kind === 'trial' ? 'Trial' : 'Class'} tone={item.kind === 'trial' ? 'good' : 'info'} />
         <Tag text={item.level[0].toUpperCase() + item.level.slice(1)} tone="off" />
         {item.kind === 'class' && <Tag text={item.players_count === 1 ? '1 weekly player' : `${item.players_count} weekly players`} tone="off" />}

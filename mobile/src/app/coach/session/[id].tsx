@@ -9,7 +9,7 @@ import { Empty, Loading, Problem, Screen } from '../../../components/Screen';
 import { Tag } from '../../../components/Sessions';
 import { tick, useToast } from '../../../components/Toast';
 import { Heading, Section, Small } from '../../../components/Type';
-import { CalendarDays, Clock, MapPin, Phone, Users } from '../../../icons';
+import { CalendarDays, ChevronRight, Clock, MapPin, Phone, Users } from '../../../icons';
 import { api } from '../../../lib/api';
 import { dayName, phone } from '../../../lib/format';
 import { useLoad } from '../../../lib/useLoad';
@@ -85,9 +85,12 @@ function PlayerCard({ booking, canMark, isTrial, sessionId, open, onOpen, onSave
         <Avatar player={{ id: player.id, first_name: first, last_name: rest.join(' '), photo_url: player.photo_url }} size={46} />
         <View className="flex-1">
           <Text className="text-[17px] leading-[22px] font-bold text-ink">{player.name}</Text>
-          <Text className="text-[14px] leading-[19px] font-normal text-slate">Age {player.age}</Text>
+          <View className="mt-1 flex-row flex-wrap items-center gap-2">
+            <Text className="text-[14px] leading-[19px] font-normal text-slate">Age {player.age}</Text>
+            <Tag text={booking.status} />
+          </View>
         </View>
-        <View><Tag text={booking.status} /></View>
+        <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}><ChevronRight size={20} color={color.faint} /></View>
       </Pressable>
 
       {open && (
