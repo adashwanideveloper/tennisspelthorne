@@ -1,0 +1,84 @@
+name: Test the app on simulated phones
+
+# Installs the newest test app from "Releases" on a simulated iPhone and Android phone, together with this backend
+# and its demo data, walks through the screens and puts the pictures under the release "app-screens".
+# Start it by hand after "Build the app" has finished.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: app-screens
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  GH_REPO: ${{ github.repository }}
+  MAESTRO_CLI_NO_ANALYTICS: '1'
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps: &steps
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Get the newest test app
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download test-app -p spelthorne-tennis-android.apk -p spelthorne-tennis-iphone-simulator.zip
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.6', extensions: 'pdo_sqlite, gd, intl' }
+      - name: Start the backend with its demo data
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --no-progress --quiet
+          php artisan key:generate --force
+          PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --port 8000 --no-reload > serve.log 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:8000/api/health
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Walk through the app on an iPhone
+        if: runner.os == 'macOS'
+        run: |
+          mkdir app && ditto -x -k spelthorne-tennis-iphone-simulator.zip app
+          phone=$(xcrun simctl list devices available | grep -E '^ +iPhone [0-9]+ Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone" -b
+          xcrun simctl status_bar "$phone" override --time 9:41 --batteryLevel 100 --batteryState charged
+          xcrun simctl install "$phone" app/*.app
+          mkdir screens && cd screens
+          maestro --device "$phone" test -e SERVER=localhost:8000 ../mobile/.maestro/screens.yaml || { xcrun simctl io "$phone" screenshot 99-stopped-here.png; touch failed; }
+      - name: Allow the Android emulator to use the processor's fast mode
+        if: runner.os == 'Linux'
+        run: sudo chmod 666 /dev/kvm
+      - name: Walk through the app on an Android phone
+        if: runner.os == 'Linux'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          # The test app is made for ARM, like real phones. This system can also run ARM apps on the runner's processor.
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: bash mobile/.maestro/android.sh
+      - name: Keep the pictures
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          system=$([ "$RUNNER_OS" = macOS ] && echo iphone || echo android)
+          gh release view app-screens >/dev/null 2>&1 || gh release create app-screens --prerelease --title 'Pictures of the app' --notes 'Made by the workflow "Test the app on simulated phones".' --target "$GITHUB_SHA" || true
+          tar -czf "$system.tar.gz" screens backend/serve.log
+          gh release upload app-screens "$system.tar.gz" --clobber
+          test ! -e screens/failed
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps: *steps
