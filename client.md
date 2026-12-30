@@ -29,7 +29,7 @@ Last updated: 30 December 2026. Update this file whenever a line is finished.
 | ✅ | Secure Admin login | |
 | ✅ | Admin Panel structure and menus | Works on desktop, tablet and phone |
 | | **3. Mobile app foundation** | |
-| ✅ | Android and iOS app with the club's logo and colours | Built on GitHub for both |
+| ✅ | Android and iOS app with the club's logo and colours | Built on GitHub for both, tried on a simulated iPhone and Android phone |
 | ❌ | Tried on a real Android phone and a real iPhone | Follow [install_app_guide.md](install_app_guide.md) |
 | | **4. Parent account (UC-01)** | |
 | ✅ | Registration with name, mobile and email | |
