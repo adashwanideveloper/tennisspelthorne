@@ -1,19 +1,21 @@
 {
   "project": {
     "name": "Spelthorne Community Tennis",
-    "goal": "Membership, trials, classes and booking platform: a Laravel API and Admin Panel, and one Expo app for iPhone and Android.",
+    "goal": "Membership, trials, classes and booking platform: a Laravel backend with public website, API and Admin Panel, and one Expo app for iPhone and Android.",
     "owner": "Ashwani Tiwari, AD App, E-Commerce & CRM Developer",
     "source_of_truth": [
       "instructions/Quotation - Spelthorne Community Tennis.pdf",
       "instructions/docs/01-PRD.docx",
       "instructions/docs/02-Milestone-1-Build-Plan.docx"
     ],
-    "current_milestone": "Milestone 1: built and tested in a browser. Waiting for a test on real phones, a test server and client approval.",
+    "current_milestone": "Milestone 1 built, plus the public website, two of the three website forms and Stripe code from Milestone 3, on the owner's request. Waiting for tests on real phones, a test server and client approval. client.md has the full checklist.",
     "folders": {
-      "backend": "Laravel API",
-      "admin": "Admin Panel source",
+      "backend": "everything that runs on the domain: website, API, Admin Panel",
+      "backend/admin": "Admin Panel source",
       "backend/public/admin": "built Admin Panel, committed",
+      "backend/resources/brand": "name and logo of the whole project",
       "mobile": "Expo app",
+      ".github/workflows": "builds the test apps",
       "docs": "context and screenshots",
       "instructions": "quotation, PRD, build plan"
     }
@@ -29,10 +31,16 @@
     "Player photos are private files, stored as 640 px JPEG without location data, and opened through links that expire after 6 hours.",
     "SQLite transactions are IMMEDIATE, because two sign-ups at once failed with 'database is locked' under DEFERRED.",
     "A date of birth is typed as day, month and year instead of a date wheel.",
-    "Design: tennis court idea with flat court blue, ball yellow, clay and grass. No gradients. Each child has one court colour (id modulo 3), the same in the app and the Admin Panel.",
+    "Design: blue and lime from the club's logo, flat, no gradients. The app uses the phone's own font, small headings, 46 px fields and buttons, thin borders; the owner found the first design too bulky. Two columns from 760 px.",
     "The SQLite path is set with SQLITE_DATABASE, not DB_DATABASE, so .env can hold the MySQL values all the time.",
     "data:mysql --import refuses any DB_HOST that is not this computer.",
-    "The owner keeps the repository private and does not want the Git history rewritten."
+    "The repository is public while the app is being tested, so GitHub builds are free, and becomes private afterwards. The owner does not want the Git history rewritten.",
+    "Everything on the domain lives in backend/, so going live means uploading one folder.",
+    "The public website is server-rendered Blade with one CSS file, no build step. It is not part of the quotation; the owner asked for it.",
+    "The forms ask what the forms of the old website asked. Medical details are encrypted with APP_KEY (app/Casts/Secret.php).",
+    "Stripe Checkout with price_data: plans come from the Admin Panel, nothing is set up in Stripe. Without keys an order is saved as 'requested'. The webhook and the thank-you page both confirm a payment; only the first one sends the emails.",
+    "The app opens the website to buy a plan. Memberships are real-world services, so Apple's in-app purchase is not needed.",
+    "Test builds (EXPO_PUBLIC_TEST_BUILD=1) let the tester type the server address and allow http. Store builds must not set it."
   ],
   "modules": {
     "parent_account": "done (M1-01 to M1-06)",
@@ -41,7 +49,11 @@
     "admin_parents_players_coaches": "done (M1-14, M1-15, M1-17)",
     "membership_plans": "done (M1-16)",
     "app_shell_and_content_pages": "done (M1-18 to M1-20)",
-    "trials_classes_bookings_payments": "not started, later milestones"
+    "trials_classes_bookings_payments": "trials, classes and bookings not started; payments prepared, see membership_form",
+    "website": "done: home, coaching, membership, about, contact, legal pages (owner's request)",
+    "free_session_form": "done (M3 website form 3)",
+    "membership_form": "done; Stripe tested only with a pretend Stripe, no parent account is created yet",
+    "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'"
   },
   "database": {
     "default": "SQLite, backend/database/database.sqlite, tracked in Git with demo data",
@@ -50,12 +62,14 @@
       "guardians": "parent details; called 'parent' in the API because Parent is a reserved word in PHP",
       "players": "children and adult players, each belongs to a guardian; user_id is set once they have their own login",
       "coaches": "qualification and bio",
-      "membership_plans": "price in pence, billing type, validity, session limit",
+      "membership_plans": "price in pence, billing type, validity, session limit, features (one per line), slug for the website",
       "sports, locations": "choices in the child form",
       "pages, settings": "app texts and contact details",
-      "verification_codes": "hashed one-time codes"
+      "verification_codes": "hashed one-time codes",
+      "session_requests": "free session form",
+      "orders": "memberships sold on the website"
     },
-    "ids": "PAR-, PLY- and COA- followed by the 6-digit row number",
+    "ids": "PAR-, PLY-, COA-, FRE- (free session) and ORD- (order) followed by the 6-digit row number",
     "mysql": "XAMPP on the owner's laptop. php artisan data:mysql writes backend/database/tennisspelthorne.sql (tracked) from SQLite; --import loads it into the local MySQL and replaces what is there. DB_CONNECTION is the only line to change. See README section 5"
   },
   "environment": {
@@ -63,6 +77,7 @@
     "node": "22 or newer",
     "expo_sdk": "58",
     "urls": {
+      "website": "http://localhost:8000",
       "api": "http://localhost:8000/api",
       "admin": "http://localhost:8000/admin/"
     },
@@ -78,16 +93,21 @@
     "Every API change gets a feature test, including who is refused."
   ],
   "todo": [
+    "Test the membership form with the client's Stripe test keys and one real webhook.",
     "Test the app on a real iPhone and Android phone, including the photo picker and the keyboard.",
     "Run php artisan data:mysql --import once on XAMPP itself; so far tested with MariaDB 10.11.",
     "Set up the test server and an email account for real codes.",
-    "Replace the placeholder logo, app icon and texts when the client sends them.",
     "Before the app stores: account deletion from inside the app (Apple requires it), final bundle identifiers, EAS project.",
+    "TestFlight: add a signing and upload step to build-app.yml once the Apple Developer account exists.",
+    "Membership form: create or link the parent's account, and show the membership in the app.",
     "Milestone 2: free trials, classes and bookings."
   ],
   "open_questions": [
-    "Logo, brand colours and final texts from the client.",
-    "The real sports, locations, plans and prices.",
+    "New name and logo, if they change.",
+    "Approval of the legal texts; the refund page is new, and the privacy policy was from 2018.",
+    "Which business receives the Stripe payments: Community Tennis Ltd (courts) or Tennis Focus Academy (coaching)?",
+    "Correct group times: the old website contradicts itself.",
+    "May the photos of the old website be used?",
     "What 'first 5 slots free' means exactly: per child, per class or per club.",
     "Can an adult player register without a parent account?",
     "From which age may a child have their own login?",
@@ -123,6 +143,10 @@
     {
       "date": "2026-12-30",
       "task": "One-command set-up for Windows, .env templates for backend and app, SQLite to MySQL conversion for XAMPP, rewritten README guide."
+    },
+    {
+      "date": "2026-12-30",
+      "task": "Admin moved into backend, public website with two forms, legal pages and Stripe code, club logo everywhere, lighter app design, GitHub builds for Android and iPhone, client.md and install_app_guide.md."
     }
   ]
 }

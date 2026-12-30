@@ -7,17 +7,20 @@
 - **Database:** SQLite only while developing. Never connect to an external or remote database.
 - **Data:** fake demo data only (`@example.com`, mobiles 07700 900000 to 900999). Never ask for or store real client data or real credentials.
 - **Secrets:** never commit `.env`. Production credentials go only in the server's `.env`.
-- **Scope:** build only what is in the quotation and the PRD (`instructions/docs/01-PRD.docx`). Ask before adding anything else.
+- **Scope:** build only what is in the quotation, the PRD (`instructions/docs/01-PRD.docx`) or a later request of the owner. Ask before adding anything else.
+- **Folders:** everything that runs on the domain stays inside `backend/`, so going live means uploading that folder only.
 - **Git:** work on `main`, in small commits, and push at the end of every task. No separate branches unless the owner asks. Commit messages describe the change and do not mention AI tools.
 - **Database snapshot:** `backend/database/database.sqlite` and `tennisspelthorne.sql` (the same data for MySQL) are tracked. After changing a migration or the seeder, run `composer snapshot` in `backend/` with `DB_CONNECTION=sqlite` and commit both.
 - **Migrations must also work on the MySQL in XAMPP:** use `dateTime`, not `timestamp`, for dates that are not nullable.
 - **Settings:** a new setting goes into `.env.example` with a comment, and into the README table.
-- **Design:** flat colours only, no gradients. Colours and fonts live in `mobile/src/theme.ts` and at the top of `admin/src/styles.css`; keep both in step.
-- **Admin Panel:** after changing `admin/`, run `npm run build` and commit `backend/public/admin` too.
+- **Design:** flat colours only, no gradients. The app must stay light and compact, not bulky. Colours live in `backend/public/site/site.css`, `backend/admin/src/styles.css` and `mobile/src/theme.ts`; keep them in step.
+- **Name and logo:** only in `backend/resources/brand`. Run `composer brand` after a change; never edit `mobile/brand.json` or the made pictures.
+- **Admin Panel:** after changing `backend/admin/`, run `npm run build` and commit `backend/public/admin` too.
+- **Texts and plans:** `ClubSeeder` also runs on the live server and only fills in what is missing. Demo people belong in `DatabaseSeeder`.
 - **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version.
 
 ## Before you finish a task
 
-1. `php artisan test` and `vendor/bin/pint` in `backend/`; `npm run build` in `admin/`; `npx tsc --noEmit` in `mobile/` (for the parts you changed).
-2. Update `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now).
+1. `php artisan test` and `vendor/bin/pint` in `backend/`; `npm run build` in `backend/admin/`; `npx tsc --noEmit` in `mobile/` (for the parts you changed).
+2. Update the check marks in `client.md`, `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now).
 3. Check `git status`: `database.sqlite` and `tennisspelthorne.sql` tracked, `.env` not listed. Commit and push.

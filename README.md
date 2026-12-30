@@ -1,12 +1,17 @@
 # Spelthorne Community Tennis
 
-Membership, trials, classes and booking platform. Parents and players use an app for iPhone and Android. The club uses an Admin Panel in the browser. Both talk to the same Laravel API.
+Membership, trials, classes and booking platform. It has a public website, an app for iPhone and Android, and an Admin Panel. All three use the same Laravel backend.
 
-**Status: Milestone 1 is built.** Requirements and build plan: [`instructions/docs`](instructions/docs). Current project state for developers: [`docs/PROJECT_CONTEXT.json`](docs/PROJECT_CONTEXT.json).
+- What is achieved and what is not: [`client.md`](client.md)
+- Install the test app on a phone: [`install_app_guide.md`](install_app_guide.md)
+- Requirements and build plan: [`instructions/docs`](instructions/docs)
+- Project state for developers: [`docs/PROJECT_CONTEXT.json`](docs/PROJECT_CONTEXT.json)
 
-| Welcome | Home | Child profile | Add or edit a child |
+![Website](docs/screenshots/website.png)
+
+| Welcome | Home | Memberships | Add a child |
 | --- | --- | --- | --- |
-| ![Welcome screen](docs/screenshots/app-welcome.png) | ![Home screen](docs/screenshots/app-home.png) | ![Child profile](docs/screenshots/app-child.png) | ![Child form](docs/screenshots/app-form.png) |
+| ![Welcome screen](docs/screenshots/app-welcome.png) | ![Home screen](docs/screenshots/app-home.png) | ![Memberships](docs/screenshots/app-membership.png) | ![Child form](docs/screenshots/app-form.png) |
 
 ![Admin Panel dashboard](docs/screenshots/admin-dashboard.png)
 
@@ -14,18 +19,22 @@ Membership, trials, classes and booking platform. Parents and players use an app
 
 | Folder | What it is |
 | --- | --- |
-| `backend/` | Laravel 13 API on PHP 8.6, database, emails and tests |
-| `backend/public/admin/` | The built Admin Panel. Do not edit: it is made from `admin/` |
-| `admin/` | Admin Panel source (React, Vite, TypeScript) |
+| `backend/` | **Everything that runs on your domain.** Laravel 13 on PHP 8.6: website, API, Admin Panel, database, emails, tests |
+| `backend/resources/views/site/` | Pages of the website. Its design is in `backend/public/site/` |
+| `backend/admin/` | Admin Panel source (React, Vite, TypeScript) |
+| `backend/public/admin/` | The built Admin Panel. Do not edit: it is made from `backend/admin/` |
+| `backend/resources/brand/` | Name and logo of the whole project |
 | `mobile/` | iPhone and Android app (Expo SDK 58, React Native, TypeScript) |
+| `.github/workflows/` | Builds the Android and iPhone app on GitHub |
 | `docs/` | Project context and screenshots |
 | `instructions/` | Quotation, PRD and Milestone 1 build plan |
 
-**What works in Milestone 1**
+**What works**
 
+- Website: home, group coaching with the free session form, memberships with their own sign-up pages, about, contact, terms, privacy policy, refunds. Card payment through Stripe once you add its keys.
 - Parents: register, verify by emailed code, log in, reset a password, edit the profile, accept the terms, unique Parent ID.
 - Children: one or more per parent, photo, sport, location, experience, emergency contact, unique Player ID, own login.
-- Admin Panel: dashboard, parents, players, coaches, membership plans, sports and locations, app content. Add, edit, search, filter, activate and deactivate.
+- Admin Panel: dashboard, parents, players, coaches, membership plans, memberships sold, free session requests, sports and locations, website and app texts. Add, edit, search, filter, activate and deactivate.
 
 **Demo logins** (fake people, created by the seeder; the password is `DEMO_PASSWORD` in `backend/.env`, by default `password`)
 
@@ -72,8 +81,11 @@ composer run setup
 php artisan serve
 ```
 
+- Website: <http://localhost:8000>
 - Admin Panel: <http://localhost:8000/admin/> with `admin@example.com` / `password`
 - API check: <http://localhost:8000/api/health> shows `{"status":"ok"}`
+
+Keep port 8000. Port 8081 belongs to Expo, and the app looks for the backend on 8000.
 
 <details>
 <summary>Do it by hand instead of using the two setup commands</summary>
@@ -95,6 +107,7 @@ Settings and passwords live in two files on your own computer. Git ignores them,
 | | `DB_HOST` to `DB_PASSWORD` | Your MySQL login. The normal XAMPP values are already filled in |
 | | `APP_URL` | The address of the backend, for example `http://192.168.1.20:8000` when you test on a phone |
 | | `MAIL_…` | Your email account, to send real codes |
+| | `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Card payments, see section 6. Empty = the club arranges payment itself |
 | | `DEMO_PASSWORD` | Password of all demo logins |
 | `mobile/.env` | `EXPO_PUBLIC_API_URL` | Empty = finds your laptop by itself. Or the address of the backend, ending in `/api` |
 
@@ -102,15 +115,34 @@ Put real passwords only in `.env`, never in `.env.example`. Everything in `mobil
 
 **Where is the 6-digit code?** With `MAIL_MAILER=log` no email is sent. Each email is written at the end of `backend/storage/logs/laravel.log`: look for `Your code:`. For real emails, set `MAIL_MAILER=smtp` and fill in the other `MAIL_` lines.
 
+> With real emails switched on, the website forms also write to the club's real address. While you test, change it in the Admin Panel under **Website and app texts > Contact details**.
+
 ### Useful commands
 
 | In `backend/` | What it does |
 | --- | --- |
 | `php artisan test` | Run the tests. They never touch your data |
 | `php artisan migrate:fresh --seed` | Delete all data in the database you use now and start again with demo data |
+| `composer brand` | Make all logos and icons again after a change in `resources/brand` |
 | `composer snapshot` | Rebuild `database.sqlite` and `tennisspelthorne.sql` with fresh demo data, before a commit that changes tables. Only with `DB_CONNECTION=sqlite` |
 
-**Change the Admin Panel:** in `admin/`, run `npm install` once, then `npm run dev` while `php artisan serve` runs in another window. When you are done, `npm run build` writes the result to `backend/public/admin`. Commit both.
+**Change the Admin Panel:** in `backend/admin/`, run `npm install` once, then `npm run dev` while `php artisan serve` runs in another window. When you are done, `npm run build` writes the result to `backend/public/admin`. Commit both.
+
+### Change the name and logo
+
+The website, Admin Panel, emails and app all take them from `backend/resources/brand`:
+
+1. Replace `logo.png` (transparent background, at least 1000 pixels wide) and `icon.png` (the part that stays clear as a small app icon).
+2. Change the names in `brand.json`. `app_label` is the text under the app icon, at most about 12 letters.
+3. In `backend/`, run:
+
+   ```bash
+   composer brand
+   ```
+
+4. In `backend/admin/`, run `npm run build`. Commit and push, and GitHub builds the app with the new logo.
+
+New colours: change the values at the top of `backend/public/site/site.css`, `backend/admin/src/styles.css` and `mobile/src/theme.ts`, and the blue in `backend/resources/views/mail/layout.blade.php`. The company name for payments and the links to Instagram, Facebook and court booking are in `backend/config/site.php`.
 
 ## 3. Use MySQL from XAMPP
 
@@ -176,7 +208,7 @@ cd backend
 php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-**5. Check it on the phone.** Connect it to the **same WiFi**, open the phone's browser and go to `http://192.168.1.20:8000/api/health`. It has to show `{"status":"ok"}`. If it does not, the app cannot work either: see section 7 first.
+**5. Check it on the phone.** Connect it to the **same WiFi**, open the phone's browser and go to `http://192.168.1.20:8000/api/health`. It has to show `{"status":"ok"}`. If it does not, the app cannot work either: see section 8 first.
 
 **6. Window two: start the app**
 
@@ -194,9 +226,9 @@ The app finds the laptop by itself. If it does not, set the address in `mobile/.
 EXPO_PUBLIC_API_URL=http://192.168.1.20:8000/api
 ```
 
-If Expo Go reports another SDK version, update it. If the store does not have the matching version yet, make a development build: `npx eas-cli build --profile development`.
+If Expo Go reports another SDK version, use the installed test app instead: [`install_app_guide.md`](install_app_guide.md). It does not need step 6.
 
-**Installed builds and plain HTTP.** Phones block `http://` addresses in installed builds. `mobile/app.config.ts` allows them only when `EXPO_PUBLIC_API_URL` starts with `http://` at build time. Release builds should always use `https://`.
+**Installed builds and plain HTTP.** Phones block `http://` addresses in installed builds. `mobile/app.config.ts` allows them only in test builds, or when `EXPO_PUBLIC_API_URL` starts with `http://` at build time. Release builds should always use `https://`.
 
 **Show the client from anywhere with ngrok**
 
@@ -204,7 +236,7 @@ If Expo Go reports another SDK version, update it. If the store does not have th
 ngrok http 8000
 ```
 
-Use the `https://` address it shows: `https://…/admin/` for the Admin Panel, and `EXPO_PUBLIC_API_URL=https://…/api` in `mobile/.env`. Set your own `DEMO_PASSWORD` first (section 1).
+Use the `https://` address it shows: `https://…` for the website, `https://…/admin/` for the Admin Panel, and type the same address in the test app. Set your own `DEMO_PASSWORD` first (section 1).
 
 ## 5. Convert SQLite to MySQL
 
@@ -259,7 +291,66 @@ Do not use `sqlite3 .dump`: its SQL does not run on MySQL. Player photos are fil
 
 > Tested with MariaDB 10.11, the same kind of database as in XAMPP, but not yet on XAMPP itself.
 
-## 6. API endpoints
+## 6. Website, Stripe and going live
+
+| Address | Page |
+| --- | --- |
+| `/` | Home |
+| `/group-coaching` | Coaching times and the free session form |
+| `/membership`, `/membership/{plan}` | Plans, and the sign-up page of each plan |
+| `/about`, `/contact`, `/terms`, `/privacy-policy`, `/refund-policy` | Texts, edited in the Admin Panel |
+| `/order/{token}` | Thank-you page after signing up |
+| `/product/{plan}` | Old address of a plan, forwards to the new one |
+
+The start texts in `backend/database/content/` come from the club's old website. They are copied into the database once. After that, edit them in the Admin Panel.
+
+### Switch on card payments
+
+You need no products in Stripe. Name, price and billing period come from the plans in the Admin Panel.
+
+1. In the [Stripe Dashboard](https://dashboard.stripe.com), copy the **test** secret key (`sk_test_…`) into `STRIPE_SECRET` in `backend/.env`.
+2. Under **Developers > Webhooks**, add the endpoint `https://YOUR-DOMAIN/stripe/webhook` with these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`. Copy its signing secret (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
+3. Restart the backend, buy a plan with the test card `4242 4242 4242 4242`, any future date and any CVC. It has to show as **Paid** under **Memberships sold**.
+4. For real payments, switch Stripe to live mode, and repeat steps 1 and 2 with the live key.
+
+On your laptop, Stripe cannot reach the webhook. Payments are still confirmed, because the thank-you page asks Stripe itself. Later changes, such as a failed renewal, need the webhook.
+
+**For Stripe to approve the domain**, it looks for: what is sold and the price, contact details, terms, privacy policy, refund and cancellation policy, and `https`. The website has these pages. In Stripe, enter the new domain as the business website, and make the business name match `company` in `backend/config/site.php`.
+
+Refunds, cancellations and plan changes are done in the Stripe Dashboard.
+
+### Go live
+
+Only the `backend` folder goes to the server. It needs PHP 8.6, Composer, and MySQL or SQLite.
+
+1. Upload `backend` without `admin/node_modules`, `vendor` and `.env`.
+2. Point the domain to **`backend/public`**, never to `backend` itself, and switch on HTTPS.
+3. Copy `.env.example` to `.env` and set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://YOUR-DOMAIN`, the database, `MAIL_…` and `STRIPE_…`.
+4. In `backend/`, run these one by one:
+
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
+
+   ```bash
+   php artisan key:generate
+   ```
+
+   ```bash
+   php artisan migrate --seed --force
+   ```
+
+   ```bash
+   php artisan admin:create
+   ```
+
+5. Build the app with `https://YOUR-DOMAIN/api`.
+
+In production, `--seed` adds the plans, texts and venues, but never the demo people. Delete the uploaded `database/database.sqlite` first if you use SQLite there, because it holds the demo logins.
+
+Keep a safe copy of `APP_KEY`. Medical details are encrypted with it, and nobody can read them without it. Passwords and keys go only in the server's `.env`, never in this repository.
+
+## 7. API endpoints
 
 All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer <token>` after login. Lists take `search`, `status`, `page` and `per_page`.
 
@@ -267,7 +358,8 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | --- | --- | --- |
 | Everyone | `GET /health` | Server check |
 | | `GET /options` | Sports and locations for the child form |
-| | `GET /pages/{terms\|privacy\|about\|contact}` | App texts and contact details |
+| | `GET /plans` | Plans on sale |
+| | `GET /pages/{terms\|privacy\|refunds\|about\|contact\|coaching}` | App texts and contact details |
 | | `GET /photos/{player}` | Player photo, only with the signed link from a profile (6 hours) |
 | | `POST /auth/register` | New parent; sends a code |
 | | `POST /auth/verify`, `/auth/resend-code` | Confirm the email address |
@@ -287,12 +379,14 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `PATCH /admin/{parents\|players\|coaches\|plans}/{id}/status` | Activate or deactivate |
 | | `POST /admin/players/{id}/photo` | Set a photo |
 | | `GET POST /admin/plans`, `PUT /admin/plans/{id}` | Membership plans |
+| | `GET /admin/orders`, `GET PUT /admin/orders/{id}` | Memberships sold on the website |
+| | `GET /admin/session-requests`, `PUT …/{id}` | Free session requests |
 | | `GET POST /admin/{sports\|locations}`, `PUT …/{id}` | Choices in the app |
-| | `GET /admin/content`, `PUT /admin/content/contact`, `PUT /admin/content/pages/{name}` | App texts |
+| | `GET /admin/content`, `PUT /admin/content/contact`, `PUT /admin/content/pages/{name}` | Website and app texts |
 
 Errors have a `message`. Form errors (422) also have `errors` for each field. Some have a `code` the app acts on: `email_not_verified`, `account_inactive`, `terms_required`, `too_many_tries`.
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Problem | Solution |
 | --- | --- |
@@ -309,7 +403,7 @@ Errors have a `message`. Form errors (422) also have `errors` for each field. So
 | Works on WiFi at home but not elsewhere | Guest networks often block devices from each other. Use a phone hotspot or ngrok. |
 | No code in the inbox | See "Where is the 6-digit code?" in section 2. |
 | "Too many tries" | Wait one minute, or `php artisan cache:clear` while developing. |
-| Admin Panel shows an old version | `npm run build` in `admin/`, then reload the page. |
+| Admin Panel shows an old version | `npm run build` in `backend/admin/`, then reload the page. |
+| Card payment does not appear | `STRIPE_SECRET` is empty in `backend/.env`. Fill it in and restart. |
+| Paid, but the order stays "Not paid" | Check the endpoint and signing secret under Stripe > Developers > Webhooks. |
 | Photo upload is refused | `php tools/php-setup.php`, then restart `php artisan serve`. |
-
-**Going live.** Production passwords and keys go only in the server's `.env`, never in this repository. On the server set `APP_ENV=production`, `APP_DEBUG=false`, an `https://` `APP_URL`, `CORS_ALLOWED_ORIGINS` and the mail settings, run `php artisan migrate --force`, and create the first Admin with `php artisan admin:create`. Demo data is never seeded in production.
