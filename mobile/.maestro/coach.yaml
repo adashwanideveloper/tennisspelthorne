@@ -54,12 +54,22 @@ appId: com.spelthornecommunitytennis.app
 # iPhones read the example text of an empty long field together with its name.
 - tapOn: 'Remarks.*'
 - inputText: 'Hanna moves well and listens.'
-- hideKeyboard:
-    optional: true
+- waitForAnimationToEnd
+# Closes the keyboard, which covers the next answers: a tap on the empty edge of the page on an iPhone.
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - tapOn: { point: '3%,30%' }
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - hideKeyboard
+- waitForAnimationToEnd
 - scrollUntilVisible: { element: 'Not approved', direction: DOWN }
 - tapOn: 'Approved'
-- scrollUntilVisible: { element: 'Save result', direction: DOWN }
+- extendedWaitUntil: { visible: 'Improver', timeout: 10000 }
 - tapOn: 'Improver'
+- scrollUntilVisible: { element: 'Save result', direction: DOWN }
 - waitForAnimationToEnd
 - takeScreenshot: 34-result
 - tapOn: 'Save result'
