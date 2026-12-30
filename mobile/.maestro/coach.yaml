@@ -51,7 +51,8 @@ appId: com.spelthornecommunitytennis.app
 - waitForAnimationToEnd
 - takeScreenshot: 33-points
 - scrollUntilVisible: { element: 'Not approved', direction: DOWN }
-- tapOn: 'Remarks'
+# iPhones read the example text of an empty long field together with its name.
+- tapOn: 'Remarks.*'
 - inputText: 'Hanna moves well and listens.'
 - hideKeyboard:
     optional: true
