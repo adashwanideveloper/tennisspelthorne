@@ -4,6 +4,12 @@ appId: com.spelthornecommunitytennis.app
 ---
 - launchApp:
     clearState: true
+# A slow Android emulator says that its own home screen "isn't responding".
+- extendedWaitUntil: { visible: 'Create account|Wait', timeout: 60000 }
+- runFlow:
+    when: { visible: 'Wait' }
+    commands:
+      - tapOn: 'Wait'
 - extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
 - takeScreenshot: 01-welcome
 - tapOn: 'Test version.*'
@@ -40,9 +46,10 @@ appId: com.spelthornecommunitytennis.app
 - inputText: 'password'
 - takeScreenshot: 05-login
 - pressKey: Enter
-- extendedWaitUntil: { visible: 'Your players', timeout: 30000 }
-# iPhones offer to save the password.
+# iPhones offer to save the password, a moment after the home screen appears.
+- extendedWaitUntil: { visible: 'Your players|Not Now', timeout: 40000 }
 - tapOn: { text: 'Not Now', optional: true }
+- extendedWaitUntil: { visible: 'Your players', timeout: 20000 }
 - takeScreenshot: 06-home
 - tapOn: 'Membership'
 - extendedWaitUntil: { visible: 'Choose Junior Tots Plan', timeout: 20000 }
