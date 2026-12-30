@@ -26,7 +26,8 @@ export const whenLoggedOut = (handler: typeof onLoggedOut) => {
 };
 
 const TIMEOUT = 20_000;
-const UPLOAD_TIMEOUT = 60_000;
+// A coach's video can take a while on mobile data.
+const UPLOAD_TIMEOUT = 300_000;
 
 export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: Record<string, unknown> | FormData): Promise<T> {
   const isForm = body instanceof FormData;

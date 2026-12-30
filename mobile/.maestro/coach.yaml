@@ -1,0 +1,57 @@
+# A coach takes attendance and writes a trial result. Runs after screens.yaml, on the same phone and server.
+appId: com.spelthornecommunitytennis.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
+- tapOn: 'Test version.*'
+- tapOn: 'Address'
+- inputText: ${SERVER}
+- tapOn: 'Connect'
+- extendedWaitUntil: { visible: 'Create account', timeout: 20000 }
+- tapOn: 'Log in'
+- extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
+- tapOn: 'Email or Player ID'
+- inputText: 'rachel.stone@example.com'
+- tapOn: 'Password'
+- inputText: 'password'
+- waitForAnimationToEnd
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Coming up|Not Now', timeout: 60000 }
+- tapOn: { text: 'Not Now', optional: true }
+- extendedWaitUntil: { visible: 'Coming up', timeout: 20000 }
+- takeScreenshot: 31-coach
+- tapOn: 'To finish.*'
+- extendedWaitUntil: { visible: 'Junior Trial.*', timeout: 10000 }
+- tapOn: 'Junior Trial.*'
+- extendedWaitUntil: { visible: 'Hanna Kowalski.*', timeout: 20000 }
+- scrollUntilVisible: { element: 'Write result for Hanna', direction: DOWN }
+- waitForAnimationToEnd
+- takeScreenshot: 32-roster
+- tapOn: 'Write result for Hanna'
+- extendedWaitUntil: { visible: 'Fitness: 4.*', timeout: 20000 }
+- tapOn: 'Fitness: 4.*'
+- tapOn: 'Skill: 3.*'
+- tapOn: 'Coordination: 4.*'
+- scrollUntilVisible: { element: 'Learning ability: 4.*', direction: DOWN }
+- tapOn: 'Stamina: 3.*'
+- tapOn: 'Discipline: 5.*'
+- tapOn: 'Learning ability: 4.*'
+- waitForAnimationToEnd
+- takeScreenshot: 33-points
+- scrollUntilVisible: { element: 'Remarks', direction: DOWN, centerElement: true }
+- tapOn: 'Remarks'
+- inputText: 'Hanna moves well and listens.'
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible: { element: 'Not approved', direction: DOWN }
+- tapOn: 'Approved'
+- scrollUntilVisible: { element: 'Save result', direction: DOWN }
+- tapOn: 'Improver'
+- waitForAnimationToEnd
+- takeScreenshot: 34-result
+- tapOn: 'Save result'
+- extendedWaitUntil: { visible: 'Result saved|Result for Hanna', timeout: 30000 }
+- waitForAnimationToEnd
+- takeScreenshot: 35-saved

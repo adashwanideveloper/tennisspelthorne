@@ -8,10 +8,11 @@ import { Fact, Group } from './Rows';
 import { Screen } from './Screen';
 
 /** A player's page: seen by the parent, and by the child when they use their own login. */
-export function PlayerProfile({ player, top, children }: { player: Player; top?: boolean; children?: ReactNode }) {
+export function PlayerProfile({ player, top, first, children }: { player: Player; top?: boolean; first?: ReactNode; children?: ReactNode }) {
   return (
     <Screen top={top}>
       <View className="mb-8"><PlayerPass player={player} /></View>
+      {first}
       <Group title="Details">
         <Fact icon={CircleCheck} label="Status" value={player.status} />
         <Fact icon={Cake} label="Date of birth" value={longDate(player.date_of_birth)} />

@@ -1,9 +1,32 @@
+import { router } from 'expo-router';
+import { View } from 'react-native';
 import { ClubLinks } from '../components/ClubLinks';
 import { PlayerProfile } from '../components/PlayerProfile';
+import { BookingCard } from '../components/Sessions';
+import { Body, Section } from '../components/Type';
 import { useSession } from '../lib/session';
+import { useLoad } from '../lib/useLoad';
+import type { Overview } from '../types';
 
-/** What a child sees with their own login: their profile, and nothing they can change. */
+/** What a child sees with their own login: their card and their next sessions, and nothing they can change. */
 export default function PlayerHome() {
   const { user } = useSession();
-  return user?.role === 'player' ? <PlayerProfile player={user.player} top><ClubLinks /></PlayerProfile> : null;
+  const { data } = useLoad<Overview>('/overview');
+  if (user?.role !== 'player') return null;
+
+  return (
+    <PlayerProfile
+      player={user.player}
+      top
+      first={data && (
+        <View className="mb-7">
+          <Section className="mb-3">Next up</Section>
+          {data.next.length === 0 && <Body muted>Nothing is booked right now.</Body>}
+          {data.next.map((booking) => <BookingCard key={booking.id} booking={booking} showPlayer={false} onPress={() => router.push(`/booking/${booking.id}`)} />)}
+        </View>
+      )}
+    >
+      <ClubLinks />
+    </PlayerProfile>
+  );
 }

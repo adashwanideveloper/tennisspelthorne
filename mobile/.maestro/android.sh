@@ -8,6 +8,8 @@ adb root && adb wait-for-device
 adb shell mkdir -p "$app/lib/arm64" && adb push libs/lib/arm64-v8a/. "$app/lib/arm64/" && adb shell "chmod 755 $app/lib $app/lib/arm64 $app/lib/arm64/*; restorecon -R $app/lib"
 mkdir screens && cd screens
 # An emulator reaches the computer it runs on at 10.0.2.2.
-maestro test -e SERVER=10.0.2.2:8000 ../mobile/.maestro/screens.yaml || { adb exec-out screencap -p > 99-stopped-here.png; touch failed; }
+for flow in screens coach; do
+  maestro test -e SERVER=10.0.2.2:8000 "../mobile/.maestro/$flow.yaml" || { adb exec-out screencap -p > "99-$flow-stopped-here.png"; touch failed; }
+done
 adb logcat -b crash -d > crash.txt
 adb logcat -d | grep -iE 'spelthorne|ReactNative|SoLoader|hermes|FATAL|am_|libc  ' | tail -300 > logcat.txt

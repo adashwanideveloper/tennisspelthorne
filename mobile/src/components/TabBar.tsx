@@ -1,4 +1,4 @@
-import { CircleUserRound, House, type LucideIcon, TicketCheck } from '../icons';
+import { CalendarDays, CalendarPlus, CircleUserRound, House, type LucideIcon, TicketCheck } from '../icons';
 import type { ComponentProps } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { Tabs } from 'expo-router/js-tabs';
@@ -8,8 +8,12 @@ import { tick } from './Toast';
 
 const TABS: Record<string, { title: string; icon: LucideIcon }> = {
   home: { title: 'Home', icon: House },
+  book: { title: 'Book', icon: CalendarPlus },
   membership: { title: 'Membership', icon: TicketCheck },
   account: { title: 'Account', icon: CircleUserRound },
+  // Coaches
+  sessions: { title: 'Sessions', icon: CalendarDays },
+  me: { title: 'Account', icon: CircleUserRound },
 };
 
 type Props = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];

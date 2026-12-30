@@ -2,10 +2,14 @@ import { Tabs } from 'expo-router/js-tabs';
 import { TabBar } from '../../components/TabBar';
 import { color } from '../../theme';
 
+// Every login starts on Home.
+export const unstable_settings = { initialRouteName: 'home' };
+
 export default function TabLayout() {
   return (
     <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.white } }} tabBar={(props) => <TabBar {...props} />}>
       <Tabs.Screen name="home" options={{ title: 'Home' }} />
+      <Tabs.Screen name="book" options={{ title: 'Book' }} />
       <Tabs.Screen name="membership" options={{ title: 'Membership' }} />
       <Tabs.Screen name="account" options={{ title: 'Account' }} />
     </Tabs>

@@ -29,3 +29,29 @@ export function age(iso: string, today = new Date()) {
   const hadBirthday = today.getMonth() > month - 1 || (today.getMonth() === month - 1 && today.getDate() >= day);
   return today.getFullYear() - year - (hadBirthday ? 0 : 1);
 }
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const utc = (iso: string) => new Date(`${iso}T12:00:00Z`);
+
+/* Dates at the club, written as "2027-01-31". Read as UTC, so the phone's time zone cannot shift them. */
+export const weekday = (iso: string) => DAYS[utc(iso).getUTCDay()];
+export const month = (iso: string) => MONTHS[Number(iso.slice(5, 7)) - 1];
+export const dayNumber = (iso: string) => Number(iso.slice(8, 10));
+export const addDays = (iso: string, days: number) => new Date(utc(iso).getTime() + days * 86_400_000).toISOString().slice(0, 10);
+/** "Monday 4 January" */
+export const dayName = (iso: string) => `${weekday(iso)} ${dayNumber(iso)} ${month(iso)}`;
+/** "Mon 4 Jan" */
+export const shortDay = (iso: string) => `${weekday(iso).slice(0, 3)} ${dayNumber(iso)} ${month(iso).slice(0, 3)}`;
+
+/** "2 hours ago", for messages. */
+export function ago(moment: string, now = Date.now()) {
+  const minutes = Math.max(0, Math.round((now - new Date(moment).getTime()) / 60_000));
+  const show = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return show(minutes, 'minute');
+  if (minutes < 1440) return show(Math.round(minutes / 60), 'hour');
+  return minutes < 43_200 ? show(Math.round(minutes / 1440), 'day') : longDate(moment.slice(0, 10));
+}
+
+/** 24 becomes "1 day". */
+export const hours = (count: number) => (count >= 24 && count % 24 === 0 ? (count === 24 ? '1 day' : `${count / 24} days`) : count === 1 ? '1 hour' : `${count} hours`);

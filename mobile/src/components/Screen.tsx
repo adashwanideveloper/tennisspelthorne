@@ -1,11 +1,11 @@
-import { CloudOff, TriangleAlert } from '../icons';
+import { CloudOff, TriangleAlert, type LucideIcon } from '../icons';
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, contentWidth, tabBarSpace } from '../theme';
 import { Button } from './Button';
 import { IconTile } from './Icon';
-import { Body, Heading } from './Type';
+import { Body, Heading, Section } from './Type';
 
 type Props = Omit<ScrollViewProps, 'contentContainerStyle'> & {
   title?: string;
@@ -69,6 +69,18 @@ export function Problem({ message, retry, children }: { message: string; retry: 
       <Heading className="mt-6 text-center text-[24px] leading-[30px]">This did not load</Heading>
       <Body muted className="mb-7 mt-2 max-w-[320px] text-center">{message}</Body>
       <Button title="Try again" onPress={retry} className="min-w-[180px]" />
+      {children}
+    </View>
+  );
+}
+
+/** For a list that has nothing in it yet. */
+export function Empty({ icon, title, text, children }: { icon: LucideIcon; title: string; text: string; children?: ReactNode }) {
+  return (
+    <View className="items-center rounded-[28px] bg-mist px-6 py-9" style={{ borderCurve: 'continuous' }}>
+      <IconTile icon={icon} size={60} tint="bg-white" />
+      <Section className="mt-4 text-center">{title}</Section>
+      <Body muted className="mb-5 mt-1 text-center">{text}</Body>
       {children}
     </View>
   );

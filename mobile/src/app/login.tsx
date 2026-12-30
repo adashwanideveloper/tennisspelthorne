@@ -29,7 +29,7 @@ export default function Login() {
     });
 
   return (
-    <Screen title="Welcome back" intro="Parents use their email. Children use their Player ID." message={form.message ?? notice}>
+    <Screen title="Welcome back" intro="Parents and coaches use their email. Children use their Player ID." message={form.message ?? notice}>
       <Field label="Email or Player ID" icon={UserRound} placeholder="name@example.com or PLY-000123" {...form.field('login')} keyboardType="email-address" autoComplete="username" textContentType="username" autoCapitalize="none" autoCorrect={false} />
       <Field label="Password" icon={Lock} password placeholder="Your password" {...form.field('password')} autoComplete="current-password" textContentType="password" onSubmitEditing={save} returnKeyType="go" />
       <Button title="Log in" onPress={save} busy={form.busy} className="mt-2" />

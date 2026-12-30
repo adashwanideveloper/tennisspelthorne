@@ -6,7 +6,7 @@
  *     php tools/php-setup.php
  */
 $needed = ['curl', 'fileinfo', 'gd', 'mbstring', 'openssl', 'pdo_mysql', 'pdo_sqlite', 'sqlite3', 'zip'];
-$settings = ['upload_max_filesize' => '10M', 'post_max_size' => '12M'];
+$settings = ['upload_max_filesize' => '50M', 'post_max_size' => '55M'];
 
 echo 'PHP '.PHP_VERSION.' in '.PHP_BINARY.PHP_EOL;
 

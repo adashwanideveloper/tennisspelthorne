@@ -22,8 +22,10 @@ class BookingController
     /** Everything that fits the child in the next three weeks. The app sorts it by day and filters it. */
     public function sessions(Request $request, Timetable $timetable): JsonResponse
     {
-        $data = $request->validate(['kind' => ['required', 'in:trial,class'], 'player_id' => ['nullable', 'integer']]);
+        $data = $request->validate(['kind' => ['required', 'in:trial,class'], 'player_id' => ['nullable', 'integer'], 'booking_id' => ['nullable', 'integer']]);
         $player = isset($data['player_id']) ? $this->player($request, $data['player_id']) : null;
+        // Looking for another date for a booking that exists.
+        $moving = isset($data['booking_id']) ? $this->booking($request, $data['booking_id']) : null;
         $held = $player ? $this->bookings->held($player) : null;
         $timetable->keepFilled();
 
@@ -38,8 +40,11 @@ class BookingController
             });
 
         return response()->json([
-            'data' => $sessions->map(fn (ClubSession $session) => $this->forPlayer($session, $player, $held))->values(),
-            'meta' => ['notice' => $player && $data['kind'] === 'trial' ? $this->bookings->trialProblem($player) : null],
+            'data' => [
+                'today' => now(config('club.timezone'))->toDateString(),
+                'sessions' => $sessions->map(fn (ClubSession $session) => $this->forPlayer($session, $player, $held, $moving))->values(),
+                'notice' => $player && ! $moving && $data['kind'] === 'trial' ? $this->bookings->trialProblem($player) : null,
+            ],
         ]);
     }
 
@@ -113,9 +118,9 @@ class BookingController
         return new BookingResource($booking->unsetRelation('session')->load(BookingResource::WITH));
     }
 
-    private function forPlayer(ClubSession $session, ?Player $player, $held): array
+    private function forPlayer(ClubSession $session, ?Player $player, $held, ?Booking $moving = null): array
     {
-        $problem = $player ? $this->bookings->problem($session, $player, $held) : null;
+        $problem = $player ? $this->bookings->problem($session, $player, $held, moving: $moving) : null;
 
         return [
             ...(new SessionResource($session))->resolve(),

@@ -63,7 +63,7 @@ class BookingTest extends TestCase
 
     public function test_parent_finds_trials_for_the_age_of_the_child_in_the_next_three_weeks(): void
     {
-        $sessions = collect($this->loginAs($this->parent)->getJson("/api/sessions?kind=trial&player_id={$this->leo->id}")->assertOk()->assertJsonPath('meta.notice', null)->json('data'));
+        $sessions = collect($this->loginAs($this->parent)->getJson("/api/sessions?kind=trial&player_id={$this->leo->id}")->assertOk()->assertJsonPath('data.notice', null)->json('data.sessions'));
 
         // Leo is 11: no tots and no adults.
         $this->assertEqualsCanonicalizing(['Junior Trial', 'Junior Trial Staines'], $sessions->pluck('name')->unique()->values()->all());
@@ -184,6 +184,10 @@ class BookingTest extends TestCase
         $this->loginAs($this->parent);
         $booking = $this->book($first, $this->leo)->json('data');
 
+        // While looking for another date, the trial that moves does not stand in the way.
+        $this->getJson("/api/sessions?kind=trial&player_id={$this->leo->id}")->assertJsonPath('data.notice', 'Leo already has a trial. You can move or cancel it in My bookings.');
+        $others = collect($this->getJson("/api/sessions?kind=trial&player_id={$this->leo->id}&booking_id={$booking['id']}")->assertJsonPath('data.notice', null)->json('data.sessions'));
+        $this->assertSame(['booked', 'open'], [$others->firstWhere('id', $first->id)['state'], $others->firstWhere('id', $second->id)['state']]);
         $this->postJson("/api/bookings/{$booking['id']}/move", ['session_id' => $this->nextOf('Junior Improvers')->id, 'price_pence' => 0])->assertConflict();
         $this->postJson("/api/bookings/{$booking['id']}/move", ['session_id' => $second->id, 'price_pence' => 0])->assertOk()->assertJsonPath('data.code', $booking['code'])->assertJsonPath('data.session.id', $second->id);
         $this->assertSame([0, 1], [$this->seats($first), $this->seats($second)]);

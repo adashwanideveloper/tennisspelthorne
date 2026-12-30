@@ -111,7 +111,7 @@ Keep port 8000. Port 8081 belongs to Expo, and the app looks for the backend on 
 <summary>Do it by hand instead of using the two setup commands</summary>
 
 1. Run `php --ini`. If it says `Loaded Configuration File: (none)`, copy `php.ini-development` to `php.ini` in your PHP folder.
-2. In `php.ini`, remove the `;` in front of `extension_dir = "ext"` and of `extension=` for `curl`, `fileinfo`, `gd`, `mbstring`, `openssl`, `pdo_mysql`, `pdo_sqlite`, `sqlite3` and `zip`. Set `upload_max_filesize = 10M` and `post_max_size = 12M`.
+2. In `php.ini`, remove the `;` in front of `extension_dir = "ext"` and of `extension=` for `curl`, `fileinfo`, `gd`, `mbstring`, `openssl`, `pdo_mysql`, `pdo_sqlite`, `sqlite3` and `zip`. Set `upload_max_filesize = 50M` and `post_max_size = 55M`, because coaches can send videos.
 3. In `backend`: `composer install`, `copy .env.example .env`, `php artisan key:generate`, `php artisan migrate --seed`.
 4. In `mobile`: `copy .env.example .env`.
 

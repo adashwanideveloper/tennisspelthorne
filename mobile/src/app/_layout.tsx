@@ -62,7 +62,7 @@ function Screens() {
 
   const parent = user?.role === 'parent' ? user : null;
   // Where someone lands when the screen they were on is not theirs, for example after logging in or out.
-  const first = !user ? 'welcome' : user.role === 'player' ? 'player' : user.terms_accepted ? '(tabs)' : 'accept-terms';
+  const first = !user ? 'welcome' : user.role === 'player' ? 'player' : user.role === 'coach' ? '(coach)' : user.terms_accepted ? '(tabs)' : 'accept-terms';
 
   return (
     <Stack
@@ -97,9 +97,26 @@ function Screens() {
         <Stack.Screen name="child/[id]/index" />
         <Stack.Screen name="child/[id]/edit" />
         <Stack.Screen name="child/[id]/login" />
+        <Stack.Screen name="child/[id]/result" />
+        <Stack.Screen name="session/[id]" />
+        <Stack.Screen name="booking/[id]/move" />
+        <Stack.Screen name="notices" />
         <Stack.Screen name="profile/edit" />
         <Stack.Screen name="profile/email" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={user?.role === 'coach'} redirectTo={first}>
+        <Stack.Screen name="(coach)" options={{ headerShown: false }} />
+        <Stack.Screen name="coach/session/[id]" />
+        <Stack.Screen name="coach/result/[id]" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!!parent?.terms_accepted || user?.role === 'coach'} redirectTo={first}>
         <Stack.Screen name="profile/password" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={!!parent?.terms_accepted || user?.role === 'player'} redirectTo={first}>
+        <Stack.Screen name="booking/[id]/index" />
       </Stack.Protected>
 
       <Stack.Protected guard={CAN_CHANGE_SERVER && !user} redirectTo={first}>

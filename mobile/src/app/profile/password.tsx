@@ -5,16 +5,18 @@ import { Field } from '../../components/Field';
 import { Screen } from '../../components/Screen';
 import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
+import { useSession } from '../../lib/session';
 import { useForm } from '../../lib/useForm';
 import { filled, newPassword } from '../../lib/validate';
 
 export default function ChangePassword() {
   const toast = useToast();
+  const { user } = useSession();
   const form = useForm({ current_password: '', password: '' }, { current_password: filled('Please fill in your current password.'), password: newPassword });
 
   const save = () =>
     form.submit(async () => {
-      await api('PUT', '/profile/password', form.values);
+      await api('PUT', user?.role === 'coach' ? '/coach/password' : '/profile/password', form.values);
       toast('Password changed');
       router.back();
     });
