@@ -17,7 +17,7 @@
 - **Name and logo:** only in `backend/resources/brand`. Run `composer brand` after a change; never edit `mobile/brand.json` or the made pictures.
 - **Admin Panel:** after changing `backend/admin/`, run `npm run build` and commit `backend/public/admin` too.
 - **Texts and plans:** `ClubSeeder` also runs on the live server and only fills in what is missing. Demo people belong in `DatabaseSeeder`.
-- **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version.
+- **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version. `react-native-worklets`, `react-native-reanimated` and `react-native-gesture-handler` are only in `package.json` to hold them at the versions Expo expects; newer ones break the Android build.
 
 ## Before you finish a task
 
