@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // A tunnel (ngrok) or web server on this same machine may say that the visitor used https.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->prepend(ForceJsonResponse::class);
         $middleware->throttleApi();
         $middleware->preventRequestForgery(except: ['stripe/webhook']);
