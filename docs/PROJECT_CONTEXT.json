@@ -1,0 +1,88 @@
+{
+  "project": {
+    "name": "Spelthorne Community Tennis",
+    "goal": "Membership, trials, classes and booking platform: a Laravel API and Admin Panel, and one Expo app for iPhone and Android.",
+    "owner": "Ashwani Tiwari, AD App, E-Commerce & CRM Developer",
+    "source_of_truth": ["instructions/Quotation - Spelthorne Community Tennis.pdf", "instructions/docs/01-PRD.docx", "instructions/docs/02-Milestone-1-Build-Plan.docx"],
+    "current_milestone": "Milestone 1: built and tested in a browser. Waiting for a test on real phones, a test server and client approval.",
+    "folders": {"backend": "Laravel API", "admin": "Admin Panel source", "backend/public/admin": "built Admin Panel, committed", "mobile": "Expo app", "docs": "context and screenshots", "instructions": "quotation, PRD, build plan"}
+  },
+  "decisions": [
+    "Laravel 13 on PHP 8.6, the latest stable versions, as the owner asked.",
+    "The Admin Panel is a React app that uses the same API. Its build is committed, so php artisan serve is enough to show it at /admin/.",
+    "Logins use Sanctum bearer tokens only, no cookies. App tokens last 180 days, Admin tokens 12 hours.",
+    "Verification is a 6-digit code by email: 10 minutes, 5 tries, 60 seconds between emails. SMS is not in the quotation.",
+    "Parents log in by email, children by Player ID and a password the parent sets. A child can only see their own profile.",
+    "Accounts are deactivated, never deleted.",
+    "UK formats: pounds, mobiles stored as +44, dates as day month year, time zone Europe/London.",
+    "Player photos are private files, stored as 640 px JPEG without location data, and opened through links that expire after 6 hours.",
+    "SQLite transactions are IMMEDIATE, because two sign-ups at once failed with 'database is locked' under DEFERRED.",
+    "A date of birth is typed as day, month and year instead of a date wheel.",
+    "Design: tennis court idea with flat court blue, ball yellow, clay and grass. No gradients. Each child has one court colour (id modulo 3), the same in the app and the Admin Panel."
+  ],
+  "modules": {
+    "parent_account": "done (M1-01 to M1-06)",
+    "children": "done (M1-07 to M1-11)",
+    "admin_login_and_dashboard": "done (M1-12, M1-13)",
+    "admin_parents_players_coaches": "done (M1-14, M1-15, M1-17)",
+    "membership_plans": "done (M1-16)",
+    "app_shell_and_content_pages": "done (M1-18 to M1-20)",
+    "trials_classes_bookings_payments": "not started, later milestones"
+  },
+  "database": {
+    "default": "SQLite, backend/database/database.sqlite, tracked in Git with demo data",
+    "later": "MySQL through XAMPP. Move data with data:export and data:import, see README section 5",
+    "tables": {
+      "users": "login, role (admin, parent, player, coach), name, email, mobile, active, terms",
+      "guardians": "parent details; called 'parent' in the API because Parent is a reserved word in PHP",
+      "players": "children and adult players, each belongs to a guardian; user_id is set once they have their own login",
+      "coaches": "qualification and bio",
+      "membership_plans": "price in pence, billing type, validity, session limit",
+      "sports, locations": "choices in the child form",
+      "pages, settings": "app texts and contact details",
+      "verification_codes": "hashed one-time codes"
+    },
+    "ids": "PAR-, PLY- and COA- followed by the 6-digit row number"
+  },
+  "environment": {
+    "php": "8.6 with curl, fileinfo, gd, mbstring, openssl, pdo_sqlite, sqlite3, zip",
+    "node": "22 or newer",
+    "expo_sdk": "58",
+    "urls": {"api": "http://localhost:8000/api", "admin": "http://localhost:8000/admin/"},
+    "demo_logins": "README section 1; password is DEMO_PASSWORD",
+    "email": "MAIL_MAILER=log writes emails to backend/storage/logs/laravel.log"
+  },
+  "conventions": [
+    "Work on main in small commits. Messages describe the change and do not mention AI tools.",
+    "All API routes are under /api and answer in JSON. Errors: message, errors per field, sometimes a code.",
+    "Money is a whole number of pence.",
+    "User-visible text is short and plain: 'Log in', 'Add child', 'Please choose a location.'",
+    "Every API change gets a feature test, including who is refused."
+  ],
+  "todo": [
+    "Test the app on a real iPhone and Android phone, including the photo picker and the keyboard.",
+    "Run the MySQL set-up and data:import once on a machine with XAMPP.",
+    "Set up the test server and an email account for real codes.",
+    "Replace the placeholder logo, app icon and texts when the client sends them.",
+    "Before the app stores: account deletion from inside the app (Apple requires it), final bundle identifiers, EAS project.",
+    "Milestone 2: free trials, classes and bookings."
+  ],
+  "open_questions": [
+    "Logo, brand colours and final texts from the client.",
+    "The real sports, locations, plans and prices.",
+    "What 'first 5 slots free' means exactly: per child, per class or per club.",
+    "Can an adult player register without a parent account?",
+    "From which age may a child have their own login?",
+    "Which consents and medical details have to be recorded and imported?",
+    "How long before a class can a booking be cancelled?",
+    "Payment gateway, and who owns the Apple and Google developer accounts."
+  ],
+  "history": [
+    {"date": "2026-12-30", "task": "Foundation: Laravel API, SQLite snapshot, health check, data:export and data:import."},
+    {"date": "2026-12-30", "task": "PRD and Milestone 1 build plan."},
+    {"date": "2026-12-30", "task": "Milestone 1 API with 46 tests, moved to PHP 8.6."},
+    {"date": "2026-12-30", "task": "Admin Panel for parents, players, coaches, plans, lists and app content."},
+    {"date": "2026-12-30", "task": "Expo app for parents and children, tested end to end in a phone-sized browser; iOS and Android bundles build."},
+    {"date": "2026-12-30", "task": "README, project context and session instructions."}
+  ]
+}
