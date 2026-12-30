@@ -1,0 +1,157 @@
+# Spelthorne Community Tennis: milestone checklist
+
+Every module of the quotation (revised version, 18 December 2026) and whether it is achieved.
+
+✅ built and tested on the computer &nbsp;&nbsp; ❌ not built yet, or waiting for something
+
+| Stage | Achieved | Payment |
+| --- | --- | --- |
+| Advance | | ₹30,000 |
+| **Milestone 1** | **17 of 20** | ₹30,000 after the client approves the demo |
+| Milestone 2 | 1 of 20 | ₹30,000 |
+| Milestone 3 | 4 of 22 | ₹30,000 |
+| Final stage | 0 of 8 | ₹30,000 |
+
+Last updated: 30 December 2026. Update this file whenever a line is finished.
+
+---
+
+## Milestone 1: core platform, Admin Panel, parents and players
+
+| | Feature | Note |
+| --- | --- | --- |
+| | **1. Project set-up** | |
+| ✅ | Requirements finalised | `instructions/docs/01-PRD.docx` |
+| ❌ | Design approved by the client | Show the app, Admin Panel and website, then ask for approval by email |
+| ✅ | Database and backend | Laravel, SQLite or MySQL |
+| ❌ | Staging (test) server | Needs hosting. Until then it runs on the laptop |
+| | **2. Admin Panel foundation** | |
+| ✅ | Secure Admin login | |
+| ✅ | Admin Panel structure and menus | Works on desktop, tablet and phone |
+| | **3. Mobile app foundation** | |
+| ✅ | Android and iOS app with the club's logo and colours | Built on GitHub for both |
+| ❌ | Tried on a real Android phone and a real iPhone | Follow [install_app_guide.md](install_app_guide.md) |
+| | **4. Parent account (UC-01)** | |
+| ✅ | Registration with name, mobile and email | |
+| ✅ | Verification with a one-time code by email | Real emails need the client's mail account in `.env` |
+| ✅ | Login, profile, forgotten password | |
+| ✅ | Unique Parent ID | PAR-000001 |
+| ✅ | Accepting the terms and privacy policy | The accepted version is saved |
+| | **5. Child / player profiles (UC-02)** | |
+| ✅ | One or more children under one parent | |
+| ✅ | Details, optional photo, sport, location, experience, emergency contact | Age is calculated |
+| ✅ | Unique Player ID, and an own login for the child | PLY-000001 |
+| | **6. Admin user management** | |
+| ✅ | Parents: add, edit, search, activate, deactivate | |
+| ✅ | Players: add, edit, search, activate, deactivate | |
+| ✅ | Coaches: add, edit, search, activate, deactivate | |
+| | **7. Membership plans** | |
+| ✅ | Plans with price, billing type and validity | Filled with the club's five real plans |
+
+**What to show the client:** register as a parent in the app, add a child, then find both in the Admin Panel. Change a plan's price and show it on the website and in the app.
+
+## Milestone 2: trials, classes, booking and coach assessment
+
+| | Feature | Note |
+| --- | --- | --- |
+| | **1. Classes and trial sessions** | |
+| ❌ | Classes and beginner trials with coach, location, age group, capacity, booking rules | |
+| ❌ | One-time and weekly recurring sessions | |
+| | **2. Trial search and booking (UC-03 to UC-06)** | |
+| ❌ | Search by location, sport, time and age group | |
+| ❌ | Three-week trial calendar with available seats | |
+| ❌ | Book a free trial, with Trial Booking ID and confirmation | |
+| | **3. Provisional membership and seats (UC-07, UC-08)** | |
+| ❌ | Provisional membership after a trial booking | |
+| ❌ | Seat reserved, no double booking or overbooking, seat released on cancellation | |
+| | **4. Coach login, attendance, assessment (UC-09, UC-10)** | |
+| ❌ | Coach login with the list of trial players | Coach records already exist |
+| ❌ | Attendance: Present, Absent or Cancelled | |
+| ❌ | Assessment with remarks, files, and Approved / Not Approved | |
+| | **5. Membership offer or journey closed (UC-11, UC-12)** | |
+| ❌ | Approved: offer with plans, fees and class timings | |
+| ❌ | Not Approved: journey closed, parent notified, seat released | |
+| | **6. Class booking** | |
+| ❌ | Class timetable and booking by availability in the app | |
+| ❌ | Cancel or reschedule, My Bookings | |
+| ❌ | Admin bookings, attendance, calendar and recurring batches | |
+| | **7. Notifications** | |
+| ❌ | Booking confirmations | |
+| ❌ | Trial and class reminders | |
+| ❌ | Assessment results | |
+| | **Built early, on your request** | |
+| ✅ | Free session request on the website, answered in the Admin Panel | A request only. It does not reserve a seat yet |
+| ❌ | "First 5 slots free, then paid" | The client must explain: 5 per child, per class or for the club? |
+
+## Milestone 3: payments, membership, website forms, API and reports
+
+| | Feature | Note |
+| --- | --- | --- |
+| | **1. Payments and subscription (UC-13)** | |
+| ❌ | Payment gateway live | The Stripe code is built and tested with a pretend Stripe. It needs the client's Stripe keys and one real test payment |
+| ❌ | Plan renewal and purchase in the app | The app shows the plans and opens the website |
+| ❌ | Receipts with transaction ID, failed and pending payments | Paid, failed and cancelled already show in the Admin Panel |
+| | **2. Permanent membership (UC-14)** | |
+| ❌ | Provisional becomes permanent after payment | |
+| ❌ | Membership ID, coach and training batch | |
+| | **3. Recurring classes and subscriptions (UC-15)** | |
+| ❌ | Recurring class schedule and attendance | |
+| ❌ | Recurring billing, payment reminders and payment history | Monthly billing through Stripe is prepared |
+| | **4. Website forms** | |
+| ✅ | Membership form | `/membership`. Without Stripe keys the club arranges the payment |
+| ❌ | Membership form creates or links the parent's account | |
+| ❌ | Class / slot booking form | Needs Milestone 2 |
+| ✅ | Enquiry / free trial form | `/group-coaching` |
+| ❌ | Link and embed code for the client's website | |
+| | **5. API key integration** | |
+| ❌ | Create, renew and revoke API keys | |
+| ❌ | Forms on other websites with the API key, and an integration guide | |
+| | **6. Enquiries, banners, notifications** | |
+| ✅ | Enquiries with status and notes | Admin Panel > Free sessions |
+| ❌ | Banners, announcements and push notifications | |
+| | **7. Login options** | |
+| ✅ | Email with a one-time code | For verification and forgotten passwords |
+| ❌ | Google login (and Sign in with Apple, which Apple then requires) | |
+| ❌ | Mobile code | Needs the client's SMS provider |
+| | **8. Dashboard and reports** | |
+| ❌ | Trial conversion, filters, Excel / CSV export | A first dashboard with counts exists |
+| | **9. Existing data import** | |
+| ❌ | Trial import of the client's members | Needs the client's file |
+| | **10. Testing** | |
+| ❌ | Full testing on Android and iOS, UAT build | |
+
+## Final stage: go-live and handover
+
+| | Feature | Note |
+| --- | --- | --- |
+| ❌ | Backend, Admin Panel and forms on the live domain | Upload only the `backend` folder, see the README |
+| ❌ | Final data import on the live system | |
+| ❌ | Android app in the Google Play Store | Needs the Google Play account in the client's name |
+| ❌ | iPhone app in the App Store | Needs the Apple Developer account in the client's name |
+| ❌ | Admin login handed over | |
+| ❌ | Online walkthrough for the client's team | |
+| ❌ | Documentation | |
+| ❌ | Source code after full payment | |
+
+---
+
+## Extra work that is not in the quotation
+
+The quotation says that the client's website is **not** redeveloped, and that medical records are not included. These were built anyway, on your request. Decide whether to mention them to the client as a free extra or to charge for them.
+
+- ✅ Public website: home, group coaching, membership, about, contact
+- ✅ Terms, privacy policy, refunds and cancellation pages, which Stripe asks for
+- ✅ Medical conditions question in the membership form, copied from the old website and stored encrypted
+
+## What we need from the client
+
+- ❌ Approval of the design and of Milestone 1, by email
+- ❌ New name and logo, if they change. Then follow "Change the name and logo" in the README
+- ❌ Approval of the legal texts. The refund page is new, because the old website has none. The privacy policy was from 2018 and is updated for the app and Stripe
+- ❌ Who receives the payments. The old terms name two businesses: Community Tennis Ltd (courts) and Tennis Focus Academy (coaching). One Stripe account pays one of them
+- ❌ Stripe account, with the new domain added
+- ❌ Correct group times. The old website shows different times on its coaching page and its adult timetable, and "Sundays 9:30-10:30pm" was changed to am
+- ❌ Apple Developer account (a company also needs a D-U-N-S number) and Google Play account
+- ❌ Domain and hosting access, email account for sending
+- ❌ Member data in Excel or CSV
+- ❌ Permission to use the photos from the old website, some of which look like stock photos
