@@ -5,7 +5,7 @@ name: Build the app
 on:
   push:
     branches: [main]
-    paths: ['mobile/**', '.github/workflows/build-app.yml']
+    paths: ['mobile/**', '!mobile/.maestro/**', '.github/workflows/build-app.yml']
   workflow_dispatch:
     inputs:
       api_url:

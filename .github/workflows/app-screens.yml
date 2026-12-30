@@ -74,6 +74,7 @@ jobs:
         run: |
           system=$([ "$RUNNER_OS" = macOS ] && echo iphone || echo android)
           gh release view app-screens >/dev/null 2>&1 || gh release create app-screens --prerelease --title 'Pictures of the app' --notes 'Made by the workflow "Test the app on simulated phones".' --target "$GITHUB_SHA" || true
+          find ~/.maestro/tests -name '*.png' -exec cp {} screens/ \;
           tar -czf "$system.tar.gz" screens backend/serve.log
           gh release upload app-screens "$system.tar.gz" --clobber
           test ! -e screens/failed

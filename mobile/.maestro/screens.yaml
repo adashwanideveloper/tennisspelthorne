@@ -7,14 +7,14 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
 - takeScreenshot: 01-welcome
 - tapOn: 'Test version.*'
-- tapOn: 'Address'
+- tapOn: { text: 'Address', index: 1 } # 0 is the label above it
 - inputText: ${SERVER}
 - takeScreenshot: 02-server
 - tapOn: 'Connect'
 - extendedWaitUntil: { visible: 'Create account', timeout: 20000 }
 - tapOn: 'Create account'
 - extendedWaitUntil: { visible: 'Create your account', timeout: 10000 }
-- tapOn: 'First name'
+- tapOn: { text: 'First name', index: 1 } # 0 is the label above it
 - inputText: 'Nina'
 - takeScreenshot: 03-register-typing
 - hideKeyboard:
@@ -28,9 +28,9 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Log in', timeout: 60000 }
 - tapOn: 'Log in'
 - extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
-- tapOn: 'Email or Player ID'
+- tapOn: { text: 'Email or Player ID', index: 1 } # 0 is the label above it
 - inputText: 'alex.morgan@example.com'
-- tapOn: 'Password'
+- tapOn: { text: 'Password', index: 1 } # 0 is the label above it
 - inputText: 'password'
 - takeScreenshot: 05-login
 - pressKey: Enter
@@ -58,9 +58,9 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Add child', timeout: 60000 }
 - tapOn: 'Add child'
 - extendedWaitUntil: { visible: 'Who is playing\?', timeout: 20000 }
-- tapOn: 'First name'
+- tapOn: { text: 'First name', index: 1 } # 0 is the label above it
 - inputText: 'Zoe'
-- tapOn: 'Date of birth'
+- tapOn: { text: 'Date of birth', index: 1 } # 0 is the label above it
 - inputText: '14052019'
 - takeScreenshot: 11-add-typing
 - tapOn: 'Who is playing\?'
@@ -76,9 +76,9 @@ appId: com.spelthornecommunitytennis.app
 - scrollUntilVisible: { element: 'Continue', direction: DOWN }
 - tapOn: 'Continue'
 - extendedWaitUntil: { visible: 'Emergency contact', timeout: 10000 }
-- tapOn: 'Name'
+- tapOn: { text: 'Name', index: 1 } # 0 is the label above it
 - inputText: 'Pat Morgan'
-- tapOn: 'Phone'
+- tapOn: { text: 'Phone', index: 1 } # 0 is the label above it
 - inputText: '07700900300'
 - tapOn: 'Emergency contact'
 - takeScreenshot: 13-emergency
