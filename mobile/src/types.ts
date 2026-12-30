@@ -55,3 +55,6 @@ export type Page = {
   body: string;
   contact?: { email: string | null; phone: string | null; address: string | null };
 };
+
+/** A membership on sale. `path` is its page on the website. */
+export type Plan = { id: number; name: string; price: string; period: string; path: string };

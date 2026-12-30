@@ -1,11 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Button } from '../../../components/Button';
 import { PlayerProfile } from '../../../components/PlayerProfile';
 import { Group, LinkRow } from '../../../components/Rows';
 import { Loading, Problem } from '../../../components/Screen';
 import { useSession } from '../../../lib/session';
-import { color, font } from '../../../theme';
 
 export default function ChildProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,7 +18,6 @@ export default function ChildProfile() {
   if (!player) {
     return (
       <>
-        <Stack.Screen options={{ headerTintColor: color.courtDeep }} />
         {players ? <Problem message="This child is no longer on your account." retry={reloadPlayers} /> : playersError ? <Problem message={playersError} retry={reloadPlayers} /> : <Loading />}
       </>
     );
@@ -30,9 +28,7 @@ export default function ChildProfile() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable onPress={() => router.push(`/child/${id}/edit`)} hitSlop={12} style={styles.edit} accessibilityRole="button" accessibilityLabel={`Edit ${player.first_name}`}>
-              <Text style={styles.editText}>Edit</Text>
-            </Pressable>
+            <Button small kind="plain" title="Edit" accessibilityLabel={`Edit ${player.first_name}`} onPress={() => router.push(`/child/${id}/edit`)} />
           ),
         }}
       />
@@ -48,8 +44,3 @@ export default function ChildProfile() {
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  edit: { paddingHorizontal: 12, paddingVertical: 6 },
-  editText: { color: color.white, fontFamily: font.label, fontSize: 17 },
-});

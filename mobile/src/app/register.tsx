@@ -9,7 +9,7 @@ import { api } from '../lib/api';
 import { useForm } from '../lib/useForm';
 import { color } from '../theme';
 
-const link = { color: color.courtDeep, fontWeight: '600' } as const;
+const link = { color: color.brand, fontWeight: '600' } as const;
 
 export default function Register() {
   const form = useForm({ first_name: '', last_name: '', email: '', mobile: '', password: '' });

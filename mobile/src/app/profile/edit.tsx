@@ -3,7 +3,7 @@ import { Button } from '../../components/Button';
 import { Field, Pair } from '../../components/Field';
 import { Screen } from '../../components/Screen';
 import { useToast } from '../../components/Toast';
-import { Heading } from '../../components/Type';
+import { Section } from '../../components/Type';
 import { api } from '../../lib/api';
 import { phone } from '../../lib/format';
 import { useParent } from '../../lib/session';
@@ -45,7 +45,7 @@ export default function EditProfile() {
       <Field label="Email" {...form.field('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} hint="We send a code to a new address before it replaces the old one." />
       <Field label="Mobile number" {...form.field('mobile')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
       <Field label="Telephone" optional {...form.field('telephone')} keyboardType="phone-pad" />
-      <Heading style={{ fontSize: 20, lineHeight: 25, marginTop: 14, marginBottom: 12 }}>Address</Heading>
+      <Section style={{ marginTop: 8, marginBottom: 12 }}>Address</Section>
       <Field label="Address line 1" optional {...form.field('address_line_1')} autoComplete="address-line1" textContentType="streetAddressLine1" />
       <Field label="Address line 2" optional {...form.field('address_line_2')} autoComplete="address-line2" textContentType="streetAddressLine2" />
       <Field label="Town" optional {...form.field('town')} textContentType="addressCity" />

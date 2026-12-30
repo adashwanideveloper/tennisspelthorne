@@ -1,12 +1,13 @@
 import { Children, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { color } from '../theme';
+import { color, hairline, radius } from '../theme';
 import { Icon } from './Icon';
+import { Section } from './Type';
 
-export function Group({ title, children }: { title?: string; children: ReactNode }) {
+export function Group({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <View style={styles.wrap}>
-      {title && <Text style={styles.title} accessibilityRole="header">{title}</Text>}
+      {(title || action) && <View style={styles.head}><Section>{title}</Section>{action}</View>}
       <View style={styles.group}>
         {Children.toArray(children).map((child, index) => <View key={index} style={index > 0 && styles.divided}>{child}</View>)}
       </View>
@@ -29,29 +30,31 @@ export function Fact({ label, value, href }: { label: string; value: string; hre
   );
 }
 
-export function LinkRow({ title, note, onPress }: { title: string; note?: string; onPress: () => void }) {
+export function LinkRow({ title, note, value, onPress }: { title: string; note?: string; value?: string; onPress: () => void }) {
   return (
-    <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={note ? `${title}, ${note}` : title} onPress={onPress}>
+    <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={[title, value, note].filter(Boolean).join(', ')} onPress={onPress}>
       <View style={styles.flex}>
         <Text style={styles.linkTitle}>{title}</Text>
         {note && <Text style={styles.note}>{note}</Text>}
       </View>
-      <Icon name="next" size={18} color={color.fieldLine} />
+      {value && <Text style={styles.price}>{value}</Text>}
+      <Icon name="next" size={16} color={color.faint} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  wrap: { marginBottom: 18 },
-  title: { fontSize: 15, color: color.slate, fontWeight: '500', marginBottom: 8, marginLeft: 4 },
-  group: { backgroundColor: color.white, borderRadius: 16, overflow: 'hidden' },
-  divided: { borderTopWidth: 1, borderTopColor: color.line },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 52, paddingHorizontal: 16, paddingVertical: 13 },
-  pressed: { backgroundColor: color.courtTint },
-  label: { fontSize: 16.5, lineHeight: 22, color: color.slate, alignSelf: 'flex-start' },
-  value: { flex: 1, textAlign: 'right', fontSize: 16.5, lineHeight: 22, color: color.ink },
-  linkText: { color: color.courtDeep, fontWeight: '500' },
-  linkTitle: { fontSize: 17, color: color.ink },
-  note: { fontSize: 14.5, lineHeight: 20, color: color.slate, marginTop: 1 },
+  wrap: { marginBottom: 20 },
+  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  group: { backgroundColor: color.white, borderRadius: radius, borderWidth: hairline, borderColor: color.fieldLine, overflow: 'hidden' },
+  divided: { borderTopWidth: hairline, borderTopColor: color.line },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 46, paddingHorizontal: 14, paddingVertical: 11 },
+  pressed: { backgroundColor: color.brandTint },
+  label: { fontSize: 15, lineHeight: 20, color: color.slate, alignSelf: 'flex-start' },
+  value: { flex: 1, textAlign: 'right', fontSize: 15, lineHeight: 20, color: color.ink },
+  linkText: { color: color.brand, fontWeight: '500' },
+  linkTitle: { fontSize: 15.5, lineHeight: 21, color: color.ink },
+  note: { fontSize: 13.5, lineHeight: 18, color: color.slate, marginTop: 1 },
+  price: { fontSize: 15, fontWeight: '600', color: color.ink },
 });

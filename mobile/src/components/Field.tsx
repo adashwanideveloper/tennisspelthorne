@@ -1,8 +1,7 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { color, font } from '../theme';
+import { color, hairline } from '../theme';
 import { Icon } from './Icon';
-import { Body } from './Type';
 
 export function FieldError({ text }: { text?: string }) {
   return text ? <Text style={styles.error} accessibilityLiveRegion="polite">{text}</Text> : null;
@@ -19,28 +18,26 @@ export function Field({ label, error, hint, optional, password, style, ...input 
 
   return (
     <View style={styles.wrap}>
-      <Pressable onPress={() => ref.current?.focus()} accessible={false} style={[styles.box, focused && styles.focused, !!error && styles.wrong]}>
-        <Text style={[styles.label, focused && { color: color.courtDeep }]}>{label}{optional ? ' (optional)' : ''}</Text>
-        <View style={styles.line}>
-          <TextInput
-            ref={ref}
-            accessibilityLabel={label}
-            accessibilityHint={error ?? hint}
-            style={[styles.input, input.multiline && styles.multiline, style]}
-            selectionColor={color.court}
-            cursorColor={color.court}
-            {...(password ? { secureTextEntry: !visible, autoCapitalize: 'none', autoCorrect: false } : {})}
-            {...input}
-            onFocus={(event) => { setFocused(true); input.onFocus?.(event); }}
-            onBlur={(event) => { setFocused(false); input.onBlur?.(event); }}
-          />
-          {password && (
-            <Pressable onPress={() => setVisible(!visible)} hitSlop={12} accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}>
-              <Text style={styles.show}>{visible ? 'Hide' : 'Show'}</Text>
-            </Pressable>
-          )}
-        </View>
-      </Pressable>
+      <Text style={styles.label} onPress={() => ref.current?.focus()} accessible={false}>{label}{optional && <Text style={styles.optional}> (optional)</Text>}</Text>
+      <View style={[styles.box, input.multiline && styles.tall, focused && styles.focused, !!error && styles.wrong]}>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          accessibilityHint={error ?? hint}
+          style={[styles.input, input.multiline && styles.multiline, style]}
+          selectionColor={color.brand}
+          cursorColor={color.brand}
+          {...(password ? { secureTextEntry: !visible, autoCapitalize: 'none', autoCorrect: false } : {})}
+          {...input}
+          onFocus={(event) => { setFocused(true); input.onFocus?.(event); }}
+          onBlur={(event) => { setFocused(false); input.onBlur?.(event); }}
+        />
+        {password && (
+          <Pressable onPress={() => setVisible(!visible)} hitSlop={12} accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}>
+            <Text style={styles.show}>{visible ? 'Hide' : 'Show'}</Text>
+          </Pressable>
+        )}
+      </View>
       {error ? <FieldError text={error} /> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
@@ -70,36 +67,43 @@ export function DateField({ label, value, onChange, error }: { label: string; va
   };
 
   const box = (part: keyof typeof parts, name: string, length: number, ref?: typeof monthRef) => (
-    <View style={[styles.box, !!error && styles.wrong, { flex: length === 4 ? 1.4 : 1 }]}>
-      <Text style={styles.label}>{name}</Text>
-      <TextInput ref={ref} style={styles.input} value={parts[part]} onChangeText={(text) => update(part, text)} maxLength={length} keyboardType="number-pad" accessibilityLabel={`${label}, ${name}`} selectionColor={color.court} cursorColor={color.court} />
+    <View style={[styles.box, styles.part, !!error && styles.wrong, { flex: length === 4 ? 1.4 : 1 }]}>
+      <TextInput ref={ref} style={styles.input} placeholder={name} placeholderTextColor={color.faint} value={parts[part]} onChangeText={(text) => update(part, text)} maxLength={length} keyboardType="number-pad" accessibilityLabel={`${label}, ${name}`} selectionColor={color.brand} cursorColor={color.brand} />
     </View>
   );
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.group}>{label}</Text>
+      <Text style={styles.label}>{label}</Text>
       <View style={styles.date}>{box('day', 'Day', 2)}{box('month', 'Month', 2, monthRef)}{box('year', 'Year', 4, yearRef)}</View>
       <FieldError text={error} />
     </View>
   );
 }
 
-/** Shows every option at once, so nothing is hidden behind a menu. */
+/** Shows every option at once: short ones as small buttons in a row, ones with a note as a list. */
 export function Choice<T extends string | number>({ label, options, value, onChange, error }: { label: string; options: { value: T; text: string; note?: string | null }[]; value: T | null; onChange: (value: T) => void; error?: string }) {
+  const list = options.some((option) => option.note);
   return (
     <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <Text style={styles.group}>{label}</Text>
-      <View style={[styles.options, !!error && styles.wrong]}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={list ? [styles.list, !!error && styles.wrong] : styles.chips}>
         {options.map((option, index) => {
           const chosen = option.value === value;
           return (
-            <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="radio" accessibilityState={{ checked: chosen }} accessibilityLabel={option.text} style={({ pressed }) => [styles.option, index > 0 && styles.divided, (pressed || chosen) && { backgroundColor: color.courtTint }]}>
-              <View style={styles.flex}>
-                <Body style={chosen && styles.chosen}>{option.text}</Body>
+            <Pressable
+              key={option.value}
+              onPress={() => onChange(option.value)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: chosen }}
+              accessibilityLabel={option.text}
+              style={({ pressed }) => (list ? [styles.option, index > 0 && styles.divided, pressed && styles.pressed] : [styles.chip, !!error && styles.wrong, pressed && styles.pressed, chosen && styles.chipOn])}
+            >
+              <View style={list && styles.flex}>
+                <Text style={[styles.optionText, chosen && styles.chosen]}>{option.text}</Text>
                 {!!option.note && <Text style={styles.note}>{option.note}</Text>}
               </View>
-              <View style={[styles.radio, chosen && styles.radioOn]}>{chosen && <View style={styles.dot} />}</View>
+              {list && chosen && <Icon name="check" size={18} color={color.brand} />}
             </Pressable>
           );
         })}
@@ -114,7 +118,7 @@ export function Check({ checked, onChange, error, children, label }: { checked: 
     <View style={styles.wrap}>
       <View style={styles.check}>
         <Pressable onPress={() => onChange(!checked)} hitSlop={12} accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label} style={[styles.square, checked && styles.squareOn, !!error && !checked && styles.wrong]}>
-          {checked && <Icon name="check" size={17} color={color.white} />}
+          {checked && <Icon name="check" size={15} color={color.white} />}
         </Pressable>
         <View style={styles.flex}>{children}</View>
       </View>
@@ -125,31 +129,34 @@ export function Check({ checked, onChange, error, children, label }: { checked: 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  wrap: { marginBottom: 12 },
+  wrap: { marginBottom: 14 },
+  label: { fontSize: 14, lineHeight: 19, fontWeight: '500', color: color.ink, marginBottom: 6 },
+  optional: { fontWeight: '400', color: color.slate },
   // The border width never changes, so nothing moves when a field gets the focus.
-  box: { backgroundColor: color.white, borderWidth: 1.5, borderColor: color.fieldLine, borderRadius: 13, paddingHorizontal: 14, paddingTop: 9, paddingBottom: 7, minHeight: 62 },
-  focused: { borderColor: color.court },
+  box: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.white, borderWidth: 1, borderColor: color.fieldLine, borderRadius: 10, paddingHorizontal: 12, minHeight: 46 },
+  tall: { alignItems: 'flex-start', paddingVertical: 10 },
+  part: { minWidth: 0 },
+  focused: { borderColor: color.brand },
   wrong: { borderColor: color.red },
-  label: { fontSize: 13, lineHeight: 17, color: color.slate },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  input: { flex: 1, fontSize: 17, color: color.ink, padding: 0, minHeight: 26, outlineStyle: 'none' } as object,
-  multiline: { minHeight: 72, textAlignVertical: 'top', lineHeight: 23 },
-  show: { fontFamily: font.label, fontSize: 15, color: color.courtDeep },
-  error: { color: color.red, fontSize: 14.5, lineHeight: 20, marginTop: 5, marginHorizontal: 2 },
-  hint: { color: color.slate, fontSize: 14.5, lineHeight: 20, marginTop: 5, marginHorizontal: 2 },
+  input: { flex: 1, minWidth: 0, fontSize: 16, color: color.ink, padding: 0, minHeight: 24, outlineStyle: 'none' } as object,
+  multiline: { minHeight: 64, textAlignVertical: 'top', lineHeight: 22 },
+  show: { fontSize: 14, fontWeight: '600', color: color.brand },
+  error: { color: color.red, fontSize: 13.5, lineHeight: 18, marginTop: 5 },
+  hint: { color: color.slate, fontSize: 13.5, lineHeight: 18, marginTop: 5 },
   pair: { flexDirection: 'row', gap: 10 },
-  half: { flex: 1 },
-  date: { flexDirection: 'row', gap: 10 },
-  group: { fontFamily: font.label, fontSize: 16, color: color.ink, marginTop: 8, marginBottom: 8 },
-  options: { borderWidth: 1.5, borderColor: color.fieldLine, borderRadius: 13, overflow: 'hidden', backgroundColor: color.white },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 50 },
-  divided: { borderTopWidth: 1, borderTopColor: color.line },
-  chosen: { fontWeight: '600', color: color.courtDeep },
-  note: { fontSize: 14, color: color.slate, marginTop: 1 },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: color.fieldLine, alignItems: 'center', justifyContent: 'center', backgroundColor: color.white },
-  radioOn: { borderColor: color.court, backgroundColor: color.court },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: color.white },
-  check: { flexDirection: 'row', gap: 12, paddingVertical: 6 },
-  square: { width: 26, height: 26, borderRadius: 8, borderWidth: 1.5, borderColor: color.fieldLine, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
-  squareOn: { backgroundColor: color.court, borderColor: color.court },
+  half: { flex: 1, minWidth: 0 },
+  date: { flexDirection: 'row', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderWidth: 1, borderColor: color.fieldLine, borderRadius: 10, backgroundColor: color.white, paddingHorizontal: 13, minHeight: 44, justifyContent: 'center' },
+  chipOn: { borderColor: color.brand, backgroundColor: color.brandTint },
+  list: { borderWidth: 1, borderColor: color.fieldLine, borderRadius: 10, overflow: 'hidden', backgroundColor: color.white },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 9, minHeight: 46 },
+  divided: { borderTopWidth: hairline, borderTopColor: color.line },
+  pressed: { backgroundColor: color.brandTint },
+  optionText: { fontSize: 15, lineHeight: 20, color: color.ink },
+  chosen: { fontWeight: '600', color: color.brandDeep },
+  note: { fontSize: 13, lineHeight: 17, color: color.slate, marginTop: 1 },
+  check: { flexDirection: 'row', gap: 11, paddingVertical: 4 },
+  square: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: color.faint, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
+  squareOn: { backgroundColor: color.brand, borderColor: color.brand },
 });

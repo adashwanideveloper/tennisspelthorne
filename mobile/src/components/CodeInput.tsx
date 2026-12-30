@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { color, font } from '../theme';
+import { color } from '../theme';
 import { Button } from './Button';
 import { FieldError } from './Field';
 
@@ -63,11 +63,11 @@ export function ResendButton({ wait, onResend }: { wait: number; onResend: () =>
 }
 
 const styles = StyleSheet.create({
-  wrap: { marginBottom: 18 },
+  wrap: { marginBottom: 16 },
   boxes: { flexDirection: 'row', gap: 8 },
-  box: { flex: 1, height: 62, borderRadius: 13, borderWidth: 1.5, borderColor: color.fieldLine, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
-  active: { borderColor: color.court, backgroundColor: color.courtTint },
+  box: { flex: 1, height: 52, borderRadius: 10, borderWidth: 1, borderColor: color.fieldLine, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
+  active: { borderColor: color.brand, backgroundColor: color.brandTint },
   wrong: { borderColor: color.red },
-  digit: { fontFamily: font.heading, fontSize: 25, color: color.ink },
+  digit: { fontSize: 22, fontWeight: '600', color: color.ink },
   input: { ...StyleSheet.absoluteFill, color: 'transparent', fontSize: 1, outlineStyle: 'none' } as object,
 });

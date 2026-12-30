@@ -10,7 +10,7 @@ import { Choice, DateField, Field, Pair } from './Field';
 import { Avatar } from './Players';
 import { Loading, Problem, Screen } from './Screen';
 import { useToast } from './Toast';
-import { Heading } from './Type';
+import { Section } from './Type';
 
 /** Adds a child, or changes one when `player` is given. */
 export function ChildForm({ player, lastName, onSaved }: { player?: Player; lastName?: string; onSaved: (player: Player) => void }) {
@@ -83,10 +83,10 @@ function Form({ player, lastName, onSaved, options }: { player?: Player; lastNam
   return (
     <Screen title={player ? `Edit ${player.first_name}` : 'Add a child'} message={form.message}>
       <View style={styles.photo}>
-        <Avatar player={face} size={84} localPhoto={photo} />
+        <Avatar player={face} size={60} localPhoto={photo} />
         <View style={styles.photoButtons}>
-          <Button kind="plain" title={hasPhoto ? 'Change photo' : 'Add a photo (optional)'} onPress={choose} style={styles.photoButton} />
-          {hasPhoto && <Button kind="danger" title="Remove photo" onPress={() => { setPhoto(null); setRemovePhoto(true); }} style={styles.photoButton} />}
+          <Button kind="plain" title={hasPhoto ? 'Change photo' : 'Add a photo (optional)'} small onPress={choose} />
+          {hasPhoto && <Button kind="danger" title="Remove photo" onPress={() => { setPhoto(null); setRemovePhoto(true); }} small />}
         </View>
       </View>
 
@@ -100,7 +100,7 @@ function Form({ player, lastName, onSaved, options }: { player?: Player; lastNam
       <Choice label="Training location" options={withCurrent(options.locations, player?.location).map((place) => ({ value: String(place.id), text: place.name, note: place.address }))} value={form.values.location_id || null} onChange={(value) => form.set('location_id', value)} error={form.errors.location_id} />
       <Field label="Playing experience" optional multiline {...form.field('experience')} hint="For example: school club for one year." />
 
-      <Heading style={styles.section}>Emergency contact</Heading>
+      <Section style={styles.section}>Emergency contact</Section>
       <Field label="Name" {...form.field('emergency_name')} autoCapitalize="words" autoComplete="off" />
       <Field label="Phone" {...form.field('emergency_phone')} keyboardType="phone-pad" autoComplete="off" />
       <Field label="Relationship" optional {...form.field('emergency_relationship')} hint="For example: grandparent." />
@@ -110,9 +110,8 @@ function Form({ player, lastName, onSaved, options }: { player?: Player; lastNam
 }
 
 const styles = StyleSheet.create({
-  photo: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, marginBottom: 16 },
+  photo: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
   photoButtons: { flexShrink: 1, alignItems: 'flex-start' },
-  photoButton: { minHeight: 44, paddingVertical: 8, paddingHorizontal: 12 },
-  section: { fontSize: 20, lineHeight: 25, marginTop: 14, marginBottom: 12 },
+  section: { marginTop: 8, marginBottom: 12 },
   save: { marginTop: 8 },
 });

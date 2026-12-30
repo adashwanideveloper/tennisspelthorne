@@ -1,4 +1,4 @@
-import { API_URL } from '../config';
+import { getApiUrl } from '../config';
 
 export class ApiError extends Error {
   constructor(
@@ -37,11 +37,13 @@ export async function api<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: st
   let status: number;
   let json: any;
   try {
-    const response = await fetch(`${API_URL}${path}`, {
+    const response = await fetch(`${getApiUrl()}${path}`, {
       method,
       signal: abort.signal,
       headers: {
         Accept: 'application/json',
+        // Without this, a free ngrok address answers with its own warning page.
+        'ngrok-skip-browser-warning': '1',
         ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}),
         ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}),
       },

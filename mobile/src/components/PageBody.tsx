@@ -1,18 +1,27 @@
 import { StyleSheet, View } from 'react-native';
-import { font } from '../theme';
-import { Body, Heading } from './Type';
+import { Body, Section } from './Type';
 
-/** Paragraphs are split by an empty line. A short first line above more text is that paragraph's heading. */
+/**
+ * The same rules as the website (backend/app/Support/PageText.php): an empty line starts a new paragraph,
+ * a short first line above more text is its heading, and lines that start with "- " are a list.
+ */
 export function PageBody({ text }: { text: string }) {
   return (
     <View>
       {text.trim().split(/\r?\n\s*\r?\n/).map((block, index) => {
         const [first, ...rest] = block.split(/\r?\n/);
-        const hasHeading = rest.length > 0 && first.length <= 60 && !/[.,:;]$/.test(first);
+        const hasHeading = rest.length > 0 && first.length <= 80 && !/^- |[.,:;]$/.test(first);
+        const lines = hasHeading ? rest : [first, ...rest];
         return (
           <View key={index} style={styles.block}>
-            {hasHeading && <Heading style={styles.heading}>{first}</Heading>}
-            <Body selectable>{(hasHeading ? rest : [first, ...rest]).join('\n')}</Body>
+            {hasHeading && <Section style={styles.heading}>{first}</Section>}
+            {lines.map((line, position) =>
+              line.startsWith('- ') ? (
+                <View key={position} style={styles.item}><Body>{'\u2022'}</Body><Body selectable style={styles.flex}>{line.slice(2)}</Body></View>
+              ) : (
+                <Body key={position} selectable>{line}</Body>
+              ),
+            )}
           </View>
         );
       })}
@@ -21,6 +30,8 @@ export function PageBody({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  block: { marginBottom: 18 },
-  heading: { fontFamily: font.label, fontSize: 19, lineHeight: 25, letterSpacing: 0, marginBottom: 4 },
+  flex: { flex: 1 },
+  block: { marginBottom: 14 },
+  heading: { marginBottom: 3 },
+  item: { flexDirection: 'row', gap: 9, paddingLeft: 2, marginTop: 2 },
 });

@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={(message) => setToast({ message })}>
       {children}
       {toast && (
-        <View style={[styles.place, { bottom: insets.bottom + 76 }]} pointerEvents="none">
+        <View style={[styles.place, { bottom: insets.bottom + 66 }]} pointerEvents="none">
           <Text style={styles.toast}>{toast.message}</Text>
         </View>
       )}
@@ -32,5 +32,5 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   place: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
-  toast: { backgroundColor: color.ink, color: color.white, fontSize: 16, lineHeight: 22, fontWeight: '600', paddingHorizontal: 20, paddingVertical: 13, borderRadius: 13, overflow: 'hidden', textAlign: 'center' },
+  toast: { backgroundColor: color.ink, color: color.white, fontSize: 14.5, lineHeight: 20, fontWeight: '500', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, overflow: 'hidden', textAlign: 'center' },
 });

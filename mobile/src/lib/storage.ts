@@ -1,12 +1,15 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-const KEY = 'session_token';
 const web = Platform.OS === 'web';
 
-/** The login token lives in the iOS Keychain or Android Keystore. The web preview has neither. */
-export const tokenStore = {
-  get: async () => (web ? localStorage.getItem(KEY) : SecureStore.getItemAsync(KEY)),
-  set: async (token: string) => (web ? localStorage.setItem(KEY, token) : SecureStore.setItemAsync(KEY, token)),
-  clear: async () => (web ? localStorage.removeItem(KEY) : SecureStore.deleteItemAsync(KEY)),
-};
+/** Values live in the iOS Keychain or Android Keystore. The web preview has neither. */
+const store = (key: string) => ({
+  get: async () => (web ? localStorage.getItem(key) : SecureStore.getItemAsync(key)),
+  set: async (value: string) => (web ? localStorage.setItem(key, value) : SecureStore.setItemAsync(key, value)),
+  clear: async () => (web ? localStorage.removeItem(key) : SecureStore.deleteItemAsync(key)),
+});
+
+export const tokenStore = store('session_token');
+/** Only used by test builds, see CAN_CHANGE_SERVER. */
+export const serverStore = store('server_address');

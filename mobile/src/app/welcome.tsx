@@ -1,39 +1,46 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { brand } from '../brand';
 import { Button } from '../components/Button';
-import { CourtScene } from '../components/Court';
 import { ScreenStatusBar } from '../components/Screen';
-import { Body, Heading } from '../components/Type';
-import { color, contentWidth, font } from '../theme';
+import { Body } from '../components/Type';
+import { CAN_CHANGE_SERVER, getApiUrl } from '../config';
+import { color } from '../theme';
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  // Beside the photo on tablets and phones held sideways, under it otherwise.
+  const beside = width > height && width >= 640;
+
   return (
-    <View style={styles.page}>
+    <View style={[styles.page, beside && styles.row]}>
       <ScreenStatusBar style="light" />
-      <View style={styles.scene}><CourtScene /></View>
-      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 20) + 6 }]}>
-        <View style={styles.inner}>
-          <Text style={styles.club}>Spelthorne Community Tennis</Text>
-          <Heading style={styles.title}>Tennis for the whole family</Heading>
-          <Body muted style={styles.text}>Set up your account, add your children and keep everything in one place.</Body>
-          <Button title="Create account" kind="ball" onPress={() => router.push('/register')} />
-          <Button title="Log in" kind="plain" onPress={() => router.push('/login')} style={styles.second} />
-        </View>
+      <View style={styles.half} aria-hidden>
+        <Image source={require('../../assets/welcome.jpg')} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
       </View>
+      <ScrollView style={beside ? styles.half : styles.panel} contentContainerStyle={[styles.content, beside && styles.centre, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]} bounces={false}>
+        <Image source={brand.logo} style={{ height: 92, width: 92 * brand.logoShape }} resizeMode="contain" accessibilityLabel={brand.name} />
+        <Body muted style={styles.text}>Your family's players, memberships and club details in one place.</Body>
+        <View style={styles.buttons}>
+          <Button title="Create account" onPress={() => router.push('/register')} />
+          <Button title="Log in" kind="outline" onPress={() => router.push('/login')} />
+          {CAN_CHANGE_SERVER && <Button title={getApiUrl() ? 'Test version: change server' : 'Test version: enter server address'} kind="plain" small onPress={() => router.push('/server')} />}
+        </View>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.white },
-  // Runs a little under the sheet, so its rounded corners show the court.
-  scene: { flex: 1, marginBottom: -28 },
-  sheet: { backgroundColor: color.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 30 },
-  inner: { width: '100%', maxWidth: contentWidth, alignSelf: 'center' },
-  club: { fontFamily: font.label, fontSize: 15, color: color.courtDeep },
-  title: { fontSize: 35, lineHeight: 39, marginTop: 9, marginBottom: 12 },
-  text: { marginBottom: 24 },
-  second: { marginTop: 4 },
+  row: { flexDirection: 'row' },
+  half: { flex: 1, overflow: 'hidden' },
+  photo: { position: 'absolute', width: '100%', height: '100%' },
+  panel: { flexGrow: 0, flexShrink: 0 },
+  content: { width: '100%', maxWidth: 400, alignSelf: 'center', alignItems: 'center', paddingHorizontal: 24, paddingTop: 24 },
+  centre: { flexGrow: 1, justifyContent: 'center' },
+  text: { marginTop: 14, marginBottom: 22, textAlign: 'center', maxWidth: 300 },
+  buttons: { gap: 10, alignSelf: 'stretch' },
 });

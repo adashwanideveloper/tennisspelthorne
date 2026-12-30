@@ -1,10 +1,16 @@
 import type { ExpoConfig } from 'expo/config';
+import brand from './brand.json';
 
-const name = 'Spelthorne Community Tennis';
+// The names and icons are made by "composer brand" in the backend folder.
+const name = brand.name;
 
 // Phones block plain http:// in installed builds. It is only allowed when the build is
 // pointed at a laptop or test server, never when the API address uses https://.
-const usesPlainHttp = process.env.EXPO_PUBLIC_API_URL?.startsWith('http://') ?? false;
+// Test builds also allow it, because there the tester types the address of a laptop.
+const usesPlainHttp = process.env.EXPO_PUBLIC_TEST_BUILD === '1' || (process.env.EXPO_PUBLIC_API_URL?.startsWith('http://') ?? false);
+
+// The GitHub build passes its run number, so every new build installs over the previous one.
+const buildNumber = Number(process.env.BUILD_NUMBER) || 1;
 
 const config: ExpoConfig = {
   name,
@@ -13,28 +19,29 @@ const config: ExpoConfig = {
   version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
-  backgroundColor: '#F3F6FA',
+  backgroundColor: '#F5F7F9',
   icon: './assets/icon.png',
   ios: {
+    buildNumber: String(buildNumber),
     bundleIdentifier: 'com.spelthornecommunitytennis.app',
     supportsTablet: true,
     infoPlist: {
-      CFBundleDisplayName: 'Spelthorne',
+      CFBundleDisplayName: brand.app_label,
       ITSAppUsesNonExemptEncryption: false,
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: usesPlainHttp, NSAllowsLocalNetworking: true },
     },
   },
   android: {
+    versionCode: buildNumber,
     package: 'com.spelthornecommunitytennis.app',
-    adaptiveIcon: { backgroundColor: '#1668E3', foregroundImage: './assets/adaptive-icon.png', monochromeImage: './assets/adaptive-icon-mono.png' },
+    adaptiveIcon: { backgroundColor: '#FFFFFF', foregroundImage: './assets/adaptive-icon.png' },
   },
   web: { favicon: './assets/favicon.png', bundler: 'metro', output: 'single' },
   plugins: [
     'expo-router',
     'expo-secure-store',
-    'expo-font',
     'expo-system-ui',
-    ['expo-splash-screen', { backgroundColor: '#1668E3', image: './assets/splash.png', imageWidth: 140 }],
+    ['expo-splash-screen', { backgroundColor: '#FFFFFF', image: './assets/splash.png', imageWidth: 200 }],
     ['expo-image-picker', { photosPermission: `${name} uses the photo you choose as your child's profile picture.`, cameraPermission: false, microphonePermission: false }],
     ['expo-build-properties', { android: { usesCleartextTraffic: usesPlainHttp } }],
   ],

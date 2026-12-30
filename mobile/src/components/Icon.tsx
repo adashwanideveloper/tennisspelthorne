@@ -1,5 +1,5 @@
 import type { ColorValue } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 const LINES = {
   back: 'm15 5-7 7 7 7',
@@ -18,12 +18,11 @@ export function Icon({ name, size = 22, color }: { name: keyof typeof LINES; siz
 
 const TABS = {
   home: <Path d="M3 10.500 12 3l9 7.500V21h-6v-6H9v6H3z" />,
-  children: (
+  membership: (
     <>
-      <Circle cx="8.500" cy="8" r="3.700" />
-      <Path d="M1.500 20.500c0-4 3-6.500 7-6.500s7 2.500 7 6.500z" />
-      <Circle cx="17.500" cy="9.500" r="2.800" />
-      <Path d="M17.500 14.200c3 0 5 2 5 5.300h-5" />
+      <Rect x="2.500" y="5" width="19" height="14" rx="2.500" />
+      <Path d="M6 15h5" strokeLinecap="round" />
+      <Path d="M2.500 9.500h19" />
     </>
   ),
   account: (
@@ -36,19 +35,8 @@ const TABS = {
 
 export function TabIcon({ name, color, focused }: { name: keyof typeof TABS; color: ColorValue; focused: boolean }) {
   return (
-    <Svg width={26} height={26} viewBox="0 0 24 24" fill={focused ? color : 'none'} stroke={color} strokeWidth={1.7} strokeLinejoin="round">
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={focused ? 2.200 : 1.700} strokeLinejoin="round">
       {TABS[name]}
-    </Svg>
-  );
-}
-
-export function Ball({ size, seam = '#0E1B2E' }: { size: number; seam?: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="-20 -20 40 40">
-      <Circle r="19" fill="#DDF044" />
-      <G fill="none" stroke={seam} strokeWidth={2.2}>
-        <Path d="M-11.800-14.800C-.400-5.700-.400 5.700-11.800 14.800M11.800-14.800C.400-5.700.400 5.700 11.800 14.800" />
-      </G>
     </Svg>
   );
 }

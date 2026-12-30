@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ParentUser, Player, User } from '../types';
 import { api, ApiError, setToken, whenLoggedOut } from './api';
-import { tokenStore } from './storage';
+import { CAN_CHANGE_SERVER, setApiUrl } from '../config';
+import { serverStore, tokenStore } from './storage';
 
 type Session = {
   /** "offline" means there is a saved login, but the server could not be reached to open it. */
@@ -55,6 +56,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const start = useCallback(async () => {
     setStatus('starting');
+    const server = CAN_CHANGE_SERVER ? await serverStore.get().catch(() => null) : null;
+    if (server) setApiUrl(server);
     const token = await tokenStore.get().catch(() => null);
     if (!token) return setStatus('ready');
     setToken(token);

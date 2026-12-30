@@ -11,7 +11,7 @@ export default function Account() {
   const insets = useSafeAreaInsets();
 
   return (
-    <Screen title={user.name} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 28 }}>
+    <Screen title={user.name} contentContainerStyle={{ paddingTop: insets.top + 18, paddingBottom: 24 }}>
       <Group>
         <Fact label="Parent ID" value={user.code} />
         <Fact label="Status" value={user.status} />
