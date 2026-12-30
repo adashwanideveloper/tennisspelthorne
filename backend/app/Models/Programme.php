@@ -24,6 +24,9 @@ class Programme extends Model
         return [
             'kind' => ProgrammeKind::class, 'level' => Level::class, 'weekly' => 'boolean', 'is_active' => 'boolean',
             'starts_on' => 'date:Y-m-d', 'ends_on' => 'date:Y-m-d',
+            // Forms send numbers as text.
+            'sport_id' => 'integer', 'location_id' => 'integer', 'coach_id' => 'integer', 'age_min' => 'integer', 'age_max' => 'integer', 'capacity' => 'integer',
+            'duration_minutes' => 'integer', 'free_places' => 'integer', 'price_pence' => 'integer', 'booking_hours' => 'integer', 'cancel_hours' => 'integer',
         ];
     }
 

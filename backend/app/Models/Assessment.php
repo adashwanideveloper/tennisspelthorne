@@ -18,7 +18,7 @@ class Assessment extends Model
 
     protected function casts(): array
     {
-        return ['approved' => 'boolean', 'level' => Level::class];
+        return [...array_fill_keys(array_keys(self::MARKS), 'integer'), 'approved' => 'boolean', 'level' => Level::class];
     }
 
     /** @return list<array{label: string, points: int}> */

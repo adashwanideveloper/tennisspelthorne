@@ -352,6 +352,8 @@ class BookingTest extends TestCase
         $this->loginAs($this->admin);
         $this->postJson('/api/admin/programmes', [...$form, 'age_max' => 5, 'starts_on' => 'soon', 'capacity' => 0])->assertJsonValidationErrors(['age_max', 'starts_on', 'capacity']);
         $this->postJson('/api/admin/programmes', [...$form, 'starts_on' => '2027-01-01'])->assertJsonValidationErrors('starts_on');
+        // The form in the Admin Panel sends numbers as text.
+        $form = array_map(fn ($value) => is_int($value) ? (string) $value : $value, $form);
         $id = $this->postJson('/api/admin/programmes', $form)->assertCreated()->assertJsonPath('data.coming_count', 1)->json('data.id');
         $session = ClubSession::where('programme_id', $id)->sole();
 
@@ -382,7 +384,7 @@ class BookingTest extends TestCase
         // A full date is skipped, and the answer says so.
         $answer = $this->postJson("/api/admin/programmes/{$class->id}/players", ['player_id' => $this->leo->id])->assertCreated()->json('data');
         $this->assertSame($answer['dates'] - 1, $answer['booked']);
-        $this->putJson("/api/admin/calendar/{$this->nextOf('Junior Improvers', 1)->id}", ['coach_id' => null, 'capacity' => 1])->assertOk()->assertJsonPath('data.session.coach', null);
+        $this->putJson("/api/admin/calendar/{$this->nextOf('Junior Improvers', 1)->id}", ['coach_id' => null, 'capacity' => '1'])->assertOk()->assertJsonPath('data.session.coach', null);
 
         $this->deleteJson("/api/admin/programmes/{$class->id}/players/{$this->leo->id}")->assertOk();
         $this->assertSame(0, $this->leo->bookings()->live()->count());

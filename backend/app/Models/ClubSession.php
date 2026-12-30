@@ -17,7 +17,7 @@ class ClubSession extends Model
 
     protected function casts(): array
     {
-        return ['held_on' => 'date:Y-m-d', 'starts_at' => 'datetime', 'ends_at' => 'datetime', 'cancelled_at' => 'datetime'];
+        return ['capacity' => 'integer', 'coach_id' => 'integer', 'seats_taken' => 'integer', 'held_on' => 'date:Y-m-d', 'starts_at' => 'datetime', 'ends_at' => 'datetime', 'cancelled_at' => 'datetime'];
     }
 
     public function scopeUpcoming(Builder $query): void
