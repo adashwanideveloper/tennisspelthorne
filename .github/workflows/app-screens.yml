@@ -38,7 +38,7 @@ jobs:
           cp .env.example .env
           composer install --no-interaction --no-progress --quiet
           php artisan key:generate --force
-          PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --port 8000 --no-reload > serve.log 2>&1 &
+          PHP_CLI_SERVER_WORKERS=4 nohup php -d opcache.enable_cli=1 artisan serve --port 8000 --no-reload > serve.log 2>&1 &
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:8000/api/health
       - name: Install Maestro
         run: |
@@ -52,6 +52,7 @@ jobs:
           xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone" -b
           xcrun simctl status_bar "$phone" override --time 9:41 --batteryLevel 100 --batteryState charged
           xcrun simctl install "$phone" app/*.app
+          for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8000/api/health; done
           mkdir screens && cd screens
           maestro --device "$phone" test -e SERVER=localhost:8000 ../mobile/.maestro/screens.yaml || { xcrun simctl io "$phone" screenshot 99-stopped-here.png; touch failed; }
       - name: Allow the Android emulator to use the processor's fast mode

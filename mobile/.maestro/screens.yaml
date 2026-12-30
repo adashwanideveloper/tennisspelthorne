@@ -11,6 +11,12 @@ appId: com.spelthornecommunitytennis.app
 - inputText: ${SERVER}
 - takeScreenshot: 02-server
 - tapOn: 'Connect'
+# GitHub's computers can be slow with the first answer.
+- extendedWaitUntil: { visible: 'Create account', timeout: 15000, optional: true }
+- runFlow:
+    when: { visible: 'Server address' }
+    commands:
+      - tapOn: 'Connect'
 - extendedWaitUntil: { visible: 'Create account', timeout: 20000 }
 - tapOn: 'Create account'
 - extendedWaitUntil: { visible: 'Create your account', timeout: 10000 }
