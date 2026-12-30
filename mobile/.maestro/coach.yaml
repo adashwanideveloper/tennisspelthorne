@@ -1,6 +1,10 @@
 # A coach takes attendance and writes a trial result. Runs after screens.yaml, on the same phone and server.
 appId: com.spelthornecommunitytennis.app
 ---
+# Android needs a moment to close the app before its data is cleared, or it also closes the new start.
+- stopApp
+- waitForAnimationToEnd: { timeout: 5000 }
+- extendedWaitUntil: { visible: 'never shown', timeout: 3000, optional: true }
 - launchApp:
     clearState: true
     clearKeychain: true
@@ -40,7 +44,7 @@ appId: com.spelthornecommunitytennis.app
 - tapOn: 'Learning ability: 4.*'
 - waitForAnimationToEnd
 - takeScreenshot: 33-points
-- scrollUntilVisible: { element: 'Remarks', direction: DOWN, centerElement: true }
+- scrollUntilVisible: { element: 'Not approved', direction: DOWN }
 - tapOn: 'Remarks'
 - inputText: 'Hanna moves well and listens.'
 - hideKeyboard:

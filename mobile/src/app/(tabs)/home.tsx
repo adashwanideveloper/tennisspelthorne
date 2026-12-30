@@ -50,6 +50,12 @@ export default function Home() {
             {players.length === 0 ? <NoPlayers /> : <Passes players={players} stacked={wide} />}
           </View>
           <View className={wide ? 'min-w-0 flex-1' : ''}>
+            <View className="mb-8 flex-row gap-2.5">
+              {players.length > 0 && <Quick icon={UserRoundPlus} title="Add child" onPress={addChild} />}
+              <Quick icon={CalendarClock} title="Coaching" onPress={() => router.push('/page/coaching')} />
+              <Quick icon={TicketCheck} title="Plans" onPress={() => router.navigate('/membership')} />
+              <Quick icon={MessageCircle} title="Contact" onPress={() => router.push('/page/contact')} />
+            </View>
             {!!overview?.next.length && (
               <View className="mb-7">
                 <View className="mb-3 flex-row items-center justify-between">
@@ -59,12 +65,6 @@ export default function Home() {
                 {overview.next.slice(0, 2).map((booking) => <BookingCard key={booking.id} booking={booking} onPress={() => router.push(`/booking/${booking.id}`)} />)}
               </View>
             )}
-            <View className="mb-8 flex-row gap-2.5">
-              {players.length > 0 && <Quick icon={UserRoundPlus} title="Add child" onPress={addChild} />}
-              <Quick icon={CalendarClock} title="Coaching" onPress={() => router.push('/page/coaching')} />
-              <Quick icon={TicketCheck} title="Plans" onPress={() => router.navigate('/membership')} />
-              <Quick icon={MessageCircle} title="Contact" onPress={() => router.push('/page/contact')} />
-            </View>
             <FreeSession />
           </View>
         </View>

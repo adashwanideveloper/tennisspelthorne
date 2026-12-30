@@ -43,7 +43,8 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-system-ui',
-    ['expo-splash-screen', { backgroundColor: '#FFFFFF', image: './assets/splash.png', imageWidth: 200 }],
+    // Android shows only what fits in a circle of 192.
+    ['expo-splash-screen', { backgroundColor: '#FFFFFF', image: './assets/splash.png', imageWidth: 200, android: { imageWidth: 145 } }],
     ['expo-image-picker', { photosPermission: `${name} uses the photo you choose as your child's profile picture.`, cameraPermission: false, microphonePermission: false }],
     ['expo-build-properties', { android: { usesCleartextTraffic: usesPlainHttp } }],
   ],
