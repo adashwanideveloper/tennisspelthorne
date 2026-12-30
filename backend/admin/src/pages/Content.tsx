@@ -16,7 +16,7 @@ export function Content() {
 
   return (
     <>
-      <PageHead title="App content" sub="Changes appear in the app straight away" />
+      <PageHead title="Website and app texts" sub="Changes appear on the website and in the app straight away" />
       <div className="split even">
         <section className="panel">
           <h2>Pages</h2>
@@ -46,7 +46,7 @@ export function Content() {
           reload();
         }}>
           <Input label="Title" name="title" defaultValue={page.title} />
-          <TextArea label="Text" name="body" rows={18} defaultValue={page.body} hint="Leave an empty line between paragraphs. A short line on top of a paragraph becomes its heading." />
+          <TextArea label="Text" name="body" rows={18} defaultValue={page.body} hint="Leave an empty line between paragraphs. A short line on top of a paragraph becomes its heading. Start a line with - to make a list." />
         </FormDrawer>
       )}
       {editingContact && (

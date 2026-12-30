@@ -78,6 +78,7 @@ function PlanForm({ plan, onClose, onSaved }: { plan?: Plan; onClose: () => void
     >
       <Input label="Plan name" name="name" defaultValue={plan?.name} />
       <TextArea label="Description" name="description" defaultValue={plan?.description ?? ''} optional />
+      <TextArea label="What is included" name="features" rows={6} defaultValue={plan?.features ?? ''} hint="One point per line. Shown on the website." optional />
       <div className="pair">
         <Input label="Price in pounds" name="price" inputMode="decimal" defaultValue={plan ? (plan.price_pence / 100).toFixed(2) : ''} />
         <Select

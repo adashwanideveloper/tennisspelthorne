@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api, session, useApi } from '../api';
-import { Ball, Icon } from './ui';
+import { Icon, Logo } from './ui';
 
 const MENU = [
   ['/', 'Dashboard'],
@@ -9,8 +9,10 @@ const MENU = [
   ['/players', 'Players'],
   ['/coaches', 'Coaches'],
   ['/plans', 'Membership plans'],
+  ['/orders', 'Memberships sold'],
+  ['/free-sessions', 'Free sessions'],
   ['/lists', 'Sports and locations'],
-  ['/content', 'App content'],
+  ['/content', 'Website and app texts'],
 ];
 
 export function Layout() {
@@ -31,8 +33,7 @@ export function Layout() {
     <div className="shell">
       <aside className={open ? 'side open' : 'side'}>
         <div className="brand">
-          <Ball />
-          <span>Spelthorne<br />Community Tennis</span>
+          <a href="/" title="Open the website"><Logo height={64} /></a>
           <button className="icon-button menu-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu"><Icon name={open ? 'close' : 'menu'} /></button>
         </div>
         <nav aria-label="Main">

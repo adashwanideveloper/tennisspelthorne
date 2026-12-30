@@ -6,6 +6,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: '/admin/',
   plugins: [react()],
-  build: { outDir: '../backend/public/admin', emptyOutDir: true },
-  server: { proxy: { '/api': 'http://127.0.0.1:8000' } },
+  build: { outDir: '../public/admin', emptyOutDir: true },
+  server: { proxy: { '^/(api|brand|site)/': 'http://127.0.0.1:8000' } },
 });

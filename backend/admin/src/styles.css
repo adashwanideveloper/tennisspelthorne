@@ -1,17 +1,17 @@
 /* Brand colours: change them here to rebrand the whole Admin Panel. All colours are flat. */
 :root {
-  --court: #1668e3;
-  --court-deep: #0f55c2;
-  --court-tint: #e6f0ff;
-  --ball: #ddf044;
+  --court: #0069a8;
+  --court-deep: #00507f;
+  --court-tint: #e8f2f8;
+  --ball: #92d60a;
   --clay: #c94f26;
   --grass: #23823f;
   --red: #d92d20;
-  --ink: #0e1b2e;
-  --slate: #56647a;
-  --line: #dee4ec;
+  --ink: #15212b;
+  --slate: #55636f;
+  --line: #dbe3e9;
   --field-line: #8a97aa;
-  --bg: #f3f6fa;
+  --bg: #f5f7f9;
   --radius: 14px;
 }
 
@@ -32,6 +32,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
 .side { background: #fff; border-right: 1px solid var(--line); padding: 22px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
 .brand { display: flex; gap: 10px; align-items: center; padding: 0 10px 22px; font-weight: 720; line-height: 1.15; }
+.logo { display: block; width: auto; }
 .icon-button.menu-button { display: none; }
 .side nav a { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 9px; margin-bottom: 2px; color: var(--slate); font-weight: 520; }
 .side nav a:hover { background: var(--bg); text-decoration: none; }
@@ -100,6 +101,9 @@ a.person:hover { text-decoration: none; color: var(--court-deep); }
 .facts > div { display: grid; grid-template-columns: 150px 1fr; padding: 11px 18px; border-top: 1px solid var(--line); }
 .facts dt { color: var(--slate); }
 .facts dd { overflow-wrap: anywhere; }
+/* Inside a drawer the padding already comes from the drawer. */
+.facts.in-drawer { margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.facts.in-drawer > div { padding: 10px 0; }
 .facts .line { display: block; }
 .text { white-space: pre-line; }
 .pager { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
@@ -119,6 +123,7 @@ a.person:hover { text-decoration: none; color: var(--court-deep); }
 .status.off { color: var(--slate); }
 .status.off::before { background: none; border: 2px solid var(--field-line); }
 .status.wait::before { background: #e8a317; }
+.status.bad::before { background: var(--red); }
 
 .player-card { position: relative; overflow: hidden; color: #fff; border-radius: 18px; padding: 26px; margin-bottom: 18px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 .player-card > * { position: relative; }
@@ -193,10 +198,9 @@ dialog::backdrop { background: rgb(14 27 46 / 45%); }
 
 /* Login */
 .login { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; background: #fff; }
-.login-court { position: relative; overflow: hidden; }
-.login-court svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.login-photo { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .login-form { width: min(380px, 100%); margin: auto; padding: 24px; }
-.login-form h1 { font-size: 36px; margin-top: 18px; }
+.login-form h1 { font-size: 30px; margin: 18px 0 22px; }
 .login-form > p { color: var(--slate); margin: 6px 0 28px; }
 .login-form .form-error { color: var(--red); margin: 0 0 14px; }
 .login-form input { min-height: 48px; }

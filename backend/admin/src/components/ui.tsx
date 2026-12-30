@@ -1,16 +1,13 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import brand from '../../../resources/brand/brand.json';
 import { ApiError } from '../api';
 import { initials } from '../format';
 
 /* ---------- Brand ---------- */
 
-export function Ball({ size = 34 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="-20 -20 40 40" aria-hidden="true">
-      <circle r="19" fill="#DDF044" />
-      <path d="M-11-15C-1-6-1 6-11 15M11-15C1-6 1 6 11 15" fill="none" stroke="#0E1B2E" strokeWidth="2" />
-    </svg>
-  );
+/** The same picture as on the website. "composer brand" makes it from resources/brand/logo.png. */
+export function Logo({ height }: { height: number }) {
+  return <img className="logo" src="/brand/logo.png" alt={brand.name} height={height} />;
 }
 
 const SURFACES = ['hard', 'clay', 'grass'];
@@ -23,8 +20,11 @@ export function Avatar({ name, id, photo, size }: { name: string; id: number; ph
   return photo ? <img className={className} src={photo} alt="" /> : <span className={className} aria-hidden="true">{initials(name)}</span>;
 }
 
+const OFF = ['Deactivated', 'Switched off', 'Cancelled', 'Closed'];
+const WAITING = ['Not verified', 'New', 'Payment to arrange', 'Not paid'];
+
 export function Status({ text }: { text: string }) {
-  const tone = text === 'Deactivated' || text === 'Switched off' ? 'off' : text === 'Not verified' ? 'wait' : 'on';
+  const tone = OFF.includes(text) ? 'off' : WAITING.includes(text) ? 'wait' : text === 'Payment failed' ? 'bad' : 'on';
   return <span className={`status ${tone}`}>{text}</span>;
 }
 

@@ -71,6 +71,7 @@ export type Plan = {
   id: number;
   name: string;
   description: string | null;
+  features: string | null;
   price_pence: number;
   billing_type: BillingType;
   validity_count: number;
@@ -89,3 +90,51 @@ export type Paged<T> = { data: T[]; meta: { current_page: number; last_page: num
 export type Gender = 'female' | 'male' | 'other' | 'not_said';
 export type BillingType = 'one_time' | 'monthly' | 'quarterly' | 'yearly';
 export type ValidityUnit = 'day' | 'week' | 'month' | 'year';
+
+/** Someone who asked for a free session on the website. */
+export type SessionRequest = {
+  id: number;
+  code: string;
+  name: string;
+  email: string;
+  phone: string;
+  programme: string;
+  experience: string;
+  days: string;
+  message: string | null;
+  heard_from: string | null;
+  status: 'new' | 'contacted' | 'booked' | 'closed';
+  notes: string | null;
+  created_at: string;
+};
+
+/** A membership bought on the website. */
+export type Order = {
+  id: number;
+  code: string;
+  plan_name: string;
+  price_pence: number;
+  billing_type: BillingType;
+  name: string;
+  email: string;
+  phone: string;
+  status: 'pending' | 'requested' | 'active' | 'payment_failed' | 'cancelled';
+  status_label: string;
+  paid_online: boolean;
+  created_at: string;
+};
+
+/** Everything the form on the website asked for. */
+export type OrderDetail = Order & {
+  gender: Gender;
+  date_of_birth: string;
+  school_year: string | null;
+  guardian_name: string | null;
+  home_phone: string | null;
+  emergency_name: string;
+  emergency_phone: string;
+  medical: string;
+  photo_consent: boolean;
+  marketing_consent: boolean;
+  lta_registration: boolean;
+};

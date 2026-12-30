@@ -10,11 +10,13 @@ import { Content } from './pages/Content';
 import { Dashboard } from './pages/Dashboard';
 import { Lists } from './pages/Lists';
 import { Login } from './pages/Login';
+import { Orders } from './pages/Orders';
 import { ParentDetail } from './pages/ParentDetail';
 import { Parents } from './pages/Parents';
 import { Plans } from './pages/Plans';
 import { PlayerDetail } from './pages/PlayerDetail';
 import { Players } from './pages/Players';
+import { SessionRequests } from './pages/SessionRequests';
 import './styles.css';
 
 function App() {
@@ -45,6 +47,8 @@ function App() {
           <Route path="players/:id" element={<PlayerDetail />} />
           <Route path="coaches" element={<Coaches />} />
           <Route path="plans" element={<Plans />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="free-sessions" element={<SessionRequests />} />
           <Route path="lists" element={<Lists />} />
           <Route path="content" element={<Content />} />
           <Route path="*" element={<Navigate to="/" replace />} />

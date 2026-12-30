@@ -1,9 +1,12 @@
 * text=auto eol=lf
 *.png binary
+*.jpg binary
+*.ico binary
+*.sqlite binary
 *.ttf binary
 *.woff2 binary
 *.docx binary
 *.pdf binary
 
-# Built from admin/, so GitHub hides it in reviews.
+# Built from backend/admin/, so GitHub hides it in reviews.
 backend/public/admin/** linguist-generated -diff
