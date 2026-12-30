@@ -33,8 +33,9 @@ return new class extends Migration
             $table->string('purpose', 20);
             $table->string('code_hash');
             $table->unsignedTinyInteger('attempts')->default(0);
-            $table->timestamp('sent_at');
-            $table->timestamp('expires_at');
+            // Not timestamp: the MySQL in XAMPP would change the first one on every update and refuse the second.
+            $table->dateTime('sent_at');
+            $table->dateTime('expires_at');
             $table->unique(['email', 'purpose']);
         });
 
