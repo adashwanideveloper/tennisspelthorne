@@ -3,16 +3,11 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api, session, useApi } from '../api';
 import { Icon, Logo } from './ui';
 
-const MENU = [
-  ['/', 'Dashboard'],
-  ['/parents', 'Parents'],
-  ['/players', 'Players'],
-  ['/coaches', 'Coaches'],
-  ['/plans', 'Membership plans'],
-  ['/orders', 'Memberships sold'],
-  ['/free-sessions', 'Free sessions'],
-  ['/lists', 'Sports and locations'],
-  ['/content', 'Website and app texts'],
+const MENU: [string, [string, string][]][] = [
+  ['', [['/', 'Dashboard'], ['/calendar', 'Calendar'], ['/classes', 'Classes and trials'], ['/bookings', 'Bookings'], ['/results', 'Trial results']]],
+  ['People', [['/parents', 'Parents'], ['/players', 'Players'], ['/coaches', 'Coaches']]],
+  ['Memberships', [['/plans', 'Plans'], ['/orders', 'Sold on the website'], ['/free-sessions', 'Free session requests']]],
+  ['Settings', [['/lists', 'Sports and locations'], ['/content', 'Website and app texts']]],
 ];
 
 export function Layout() {
@@ -37,7 +32,12 @@ export function Layout() {
           <button className="icon-button menu-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu"><Icon name={open ? 'close' : 'menu'} /></button>
         </div>
         <nav aria-label="Main">
-          {MENU.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
+          {MENU.map(([group, links]) => (
+            <div key={group}>
+              {group && <h2>{group}</h2>}
+              {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
+            </div>
+          ))}
         </nav>
         <div className="me">
           <strong>{me.data?.data.name ?? '\u00a0'}</strong>

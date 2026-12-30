@@ -4,6 +4,7 @@ import { api, ApiError, useApi } from '../api';
 import { Avatar, Confirm, Icon, Loading, Problem, surface, useToast } from '../components/ui';
 import { date, genders, phone } from '../format';
 import type { AdminPlayer } from '../types';
+import { JourneyPanel } from './JourneyPanel';
 import { PlayerForm } from './PlayerForm';
 
 export function PlayerDetail() {
@@ -51,6 +52,8 @@ export function PlayerDetail() {
         </div>
       </header>
 
+      <JourneyPanel player={player} onChange={reload} />
+
       <div className="split even">
         <section className="panel">
           <h2>Player</h2>
@@ -83,7 +86,7 @@ export function PlayerDetail() {
       {open === 'status' && (
         <Confirm
           title={player.is_active ? `Deactivate ${player.name}?` : `Activate ${player.name}?`}
-          text={player.is_active ? 'Their own login stops working. The parent keeps access and nothing is deleted.' : 'The player becomes active again.'}
+          text={player.is_active ? 'Their own login stops working. Their coming bookings are cancelled. The parent keeps access and nothing is deleted.' : 'The player becomes active again.'}
           action={player.is_active ? 'Deactivate' : 'Activate'}
           danger={player.is_active}
           onClose={() => setOpen(null)}

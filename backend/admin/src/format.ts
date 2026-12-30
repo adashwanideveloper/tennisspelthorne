@@ -22,3 +22,14 @@ export const initials = (name: string) =>
     .filter((_, index, all) => index === 0 || index === all.length - 1)
     .join('')
     .toUpperCase();
+
+/* Days without a time, written as 2027-01-31. Noon keeps them on the same day in every time zone. */
+export const day = (iso: string) => new Date(`${iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: iso.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' });
+/** Today at the club, wherever this computer is. */
+export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+export const addDays = (iso: string, days: number) => {
+  const date = new Date(`${iso}T12:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+export const monday = (iso: string) => addDays(iso, -((new Date(`${iso}T12:00Z`).getUTCDay() + 6) % 7));

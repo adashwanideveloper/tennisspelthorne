@@ -5,6 +5,8 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { session } from './api';
 import { Layout } from './components/Layout';
 import { ToastProvider } from './components/ui';
+import { Bookings, Results } from './pages/Bookings';
+import { Calendar } from './pages/Calendar';
 import { Coaches } from './pages/Coaches';
 import { Content } from './pages/Content';
 import { Dashboard } from './pages/Dashboard';
@@ -16,6 +18,8 @@ import { Parents } from './pages/Parents';
 import { Plans } from './pages/Plans';
 import { PlayerDetail } from './pages/PlayerDetail';
 import { Players } from './pages/Players';
+import { ProgrammeDetail, Programmes } from './pages/Programmes';
+import { SessionPage } from './pages/SessionPage';
 import { SessionRequests } from './pages/SessionRequests';
 import './styles.css';
 
@@ -41,6 +45,12 @@ function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
+          <Route path="calendar" element={<Calendar />} />
+          <Route path="sessions/:id" element={<SessionPage />} />
+          <Route path="classes" element={<Programmes />} />
+          <Route path="classes/:id" element={<ProgrammeDetail />} />
+          <Route path="bookings" element={<Bookings />} />
+          <Route path="results" element={<Results />} />
           <Route path="parents" element={<Parents />} />
           <Route path="parents/:id" element={<ParentDetail />} />
           <Route path="players" element={<Players />} />

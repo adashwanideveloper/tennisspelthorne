@@ -18,6 +18,7 @@ export type Player = {
   photo_url: string | null;
   joined_on: string;
   is_active: boolean;
+  stage: Stage;
   status: string;
   has_login: boolean;
 };
@@ -137,4 +138,112 @@ export type OrderDetail = Order & {
   photo_consent: boolean;
   marketing_consent: boolean;
   lta_registration: boolean;
+};
+
+export type Kind = 'trial' | 'class';
+export type Stage = 'registered' | 'provisional' | 'offered' | 'closed' | 'member';
+export type Attendance = 'present' | 'absent' | 'cancelled';
+
+/** A class or trial, once or every week. */
+export type Programme = {
+  id: number;
+  kind: Kind;
+  name: string;
+  description: string | null;
+  sport_id: number;
+  location_id: number;
+  coach_id: number | null;
+  level: string;
+  age_min: number;
+  age_max: number;
+  capacity: number;
+  weekly: boolean;
+  starts_on: string;
+  ends_on: string | null;
+  start_time: string;
+  duration_minutes: number;
+  open_to: 'all' | 'members';
+  free_places: number | null;
+  price_pence: number;
+  booking_hours: number;
+  cancel_hours: number;
+  is_active: boolean;
+  sport: string;
+  location: string;
+  coach: string | null;
+  level_name: string;
+  ages: string;
+  days: string;
+  times: string;
+  status: string;
+  players_count: number;
+  coming_count: number;
+};
+
+export type ProgrammeDetail = Programme & {
+  players: { id: number; code: string; name: string; age: number; status: string }[];
+  sessions: { id: number; date: string; times: string; seats_taken: number; capacity: number }[];
+};
+
+/** One date of a class or trial. */
+export type Session = {
+  id: number;
+  programme_id: number;
+  kind: Kind;
+  name: string;
+  location: { id: number; name: string; address: string | null };
+  coach: string | null;
+  coach_id: number | null;
+  level: string;
+  date: string;
+  times: string;
+  starts_at: string;
+  capacity: number;
+  seats_taken: number;
+  seats_left: number;
+  cancelled: boolean;
+  cancel_reason: string | null;
+  is_over: boolean;
+  can_mark: boolean;
+};
+
+export type Assessment = {
+  id: number;
+  approved: boolean;
+  result: string;
+  marks: { label: string; points: number }[];
+  fitness: number;
+  skill: number;
+  coordination: number;
+  stamina: number;
+  discipline: number;
+  learning: number;
+  level: string | null;
+  level_name: string | null;
+  remarks: string;
+  coach: string | null;
+  date: string;
+  files: { id: number; name: string; mime: string; size: number; url: string }[];
+};
+
+export type Booking = {
+  id: number;
+  code: string;
+  session: Session;
+  status: string;
+  attendance: Attendance | null;
+  is_live: boolean;
+  price: string;
+  owes_payment: boolean;
+};
+
+export type RosterBooking = Booking & {
+  player: { id: number; code: string; name: string; first_name: string; age: number; photo_url: string | null; parent: { name: string; mobile: string | null; email: string } };
+  assessment: Assessment | null;
+};
+
+export type Journey = {
+  trial: Booking | null;
+  assessment: Assessment | null;
+  offer: { id: number; code: string; level: string; expires_on: string; has_expired: boolean } | null;
 };

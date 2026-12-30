@@ -14,6 +14,7 @@ const NAMES = ['first_name', 'last_name', 'emergency_name'];
 export function problemWith(field: Field): string | null {
   const value = field.value.trim();
   if (field.type === 'checkbox' || field.type === 'hidden' || !field.name) return null;
+  if (field.type === 'radio') return field.validity.valueMissing ? 'Please choose one.' : null;
   if (!value) return field.validity.badInput ? 'Enter a valid value.' : field.required ? (field instanceof HTMLSelectElement ? 'Please choose one.' : 'Please fill this in.') : null;
   if (field.type === 'email') return /^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(value) ? null : 'Enter a valid email address, for example name@example.com.';
   if (field.type === 'tel') return isPhone(value, field.name === 'mobile') ? null : `Enter a valid ${field.name === 'mobile' ? 'mobile' : 'phone'} number, for example 07700 900123.`;

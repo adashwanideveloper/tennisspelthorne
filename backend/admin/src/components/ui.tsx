@@ -21,8 +21,8 @@ export function Avatar({ name, id, photo, size }: { name: string; id: number; ph
   return photo ? <img className={className} src={photo} alt="" /> : <span className={className} aria-hidden="true">{initials(name)}</span>;
 }
 
-const OFF = ['Deactivated', 'Switched off', 'Cancelled', 'Closed'];
-const WAITING = ['Not verified', 'New', 'Payment to arrange', 'Not paid'];
+const OFF = ['Deactivated', 'Switched off', 'Cancelled', 'Closed', 'Journey Closed', 'Not Approved', 'Missed'];
+const WAITING = ['Not verified', 'New', 'Payment to arrange', 'Not paid', 'Provisional Member', 'Membership Offered', 'Assessment Pending', 'Trial Place Reserved'];
 
 export function Status({ text }: { text: string }) {
   const tone = OFF.includes(text) ? 'off' : WAITING.includes(text) ? 'wait' : text === 'Payment failed' ? 'bad' : 'on';
@@ -129,7 +129,7 @@ export function FormDrawer({ title, save, submit, onClose, children }: { title: 
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fields = [...event.currentTarget.elements].filter((field) => 'validity' in field) as HTMLInputElement[];
+    const fields = [...event.currentTarget.elements].filter((field) => 'validity' in field && !(field instanceof HTMLFieldSetElement)) as HTMLInputElement[];
     const found = Object.fromEntries(fields.map((field) => [field.name, problemWith(field)]).filter(([, problem]) => problem));
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -211,6 +211,25 @@ export function Select({ label, hint, error, optional, options, placeholder, ...
         {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </select>
     </Wrap>
+  );
+}
+
+/** A few options side by side. With `value` the page keeps the choice, otherwise the form does. */
+export function Choice({ label, name, options, value, defaultValue, onChange }: { label: string; name: string; options: [string, string][]; value?: string; defaultValue?: string; onChange?: (value: string) => void }) {
+  const { id, message } = useField({ name });
+  return (
+    <fieldset className="field choice" aria-describedby={message ? `${id}-note` : undefined}>
+      <legend>{label}</legend>
+      <div>
+        {options.map(([key, text]) => (
+          <label key={key}>
+            <input type="radio" name={name} value={key} required aria-invalid={message ? true : undefined} {...(value === undefined ? { defaultChecked: defaultValue === key } : { checked: value === key, onChange: () => onChange?.(key) })} />
+            <span>{text}</span>
+          </label>
+        ))}
+      </div>
+      {message && <p id={`${id}-note`} className="field-error">{message}</p>}
+    </fieldset>
   );
 }
 

@@ -74,7 +74,7 @@ function CoachForm({ coach, onClose, onSaved }: { coach?: Coach; onClose: () => 
       save={coach ? 'Save changes' : 'Add coach'}
       onClose={onClose}
       submit={async (values) => {
-        await api(coach ? 'PUT' : 'POST', coach ? `/coaches/${coach.id}` : '/coaches', values);
+        await api(coach ? 'PUT' : 'POST', coach ? `/coaches/${coach.id}` : '/coaches', { ...values, send_invite: values.send_invite === 'on' });
         toast(coach ? 'Changes saved' : 'Coach added');
         onSaved();
       }}
@@ -86,7 +86,8 @@ function CoachForm({ coach, onClose, onSaved }: { coach?: Coach; onClose: () => 
       <Input label="Email" name="email" placeholder="name@example.com" type="email" defaultValue={coach?.email} />
       <Input label="Mobile" name="mobile" placeholder="07700 900123" type="tel" defaultValue={phone(coach?.mobile ?? null)} />
       <Input label="Qualification" name="qualification" placeholder="For example: LTA Level 3" defaultValue={coach?.qualification ?? ''} optional />
-      <TextArea label="About" name="bio" placeholder="A few words about experience and style" defaultValue={coach?.bio ?? ''} hint="Parents will see this next to trial sessions." optional />
+      <TextArea label="About" name="bio" placeholder="A few words about experience and style" defaultValue={coach?.bio ?? ''} hint="For the club." optional />
+      <label className="check"><input type="checkbox" name="send_invite" defaultChecked={!coach} /> Email them how to set a password and log in to the app</label>
     </FormDrawer>
   );
 }
