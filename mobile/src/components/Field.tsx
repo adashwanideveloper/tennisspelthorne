@@ -1,6 +1,5 @@
 import { Checkbox } from 'heroui-native/checkbox';
 import { InputGroup } from 'heroui-native/input-group';
-import { Label } from 'heroui-native/label';
 import { TextField } from 'heroui-native/text-field';
 import { Check as CheckIcon, CalendarDays, Eye, EyeOff, type LucideIcon } from '../icons';
 import { useState, type ReactNode } from 'react';
@@ -14,8 +13,9 @@ export function FieldError({ text }: { text?: string }) {
   return text ? <Text className="mt-1.5 px-1 text-[14px] leading-[19px] font-medium text-danger" accessibilityLiveRegion="polite">{text}</Text> : null;
 }
 
-const LabelText = ({ children, optional }: { children: string; optional?: boolean }) => (
-  <Text className="mb-2 px-1 text-[15px] leading-[20px] font-semibold text-ink" maxFontSizeMultiplier={1.4}>{children}{optional && <Text className="font-normal text-slate"> (optional)</Text>}</Text>
+/** `hidden`: a screen reader already hears the label from the field itself. */
+const LabelText = ({ children, optional, hidden }: { children: string; optional?: boolean; hidden?: boolean }) => (
+  <Text aria-hidden={hidden} className="mb-2 px-1 text-[15px] leading-[20px] font-semibold text-ink" maxFontSizeMultiplier={1.4}>{children}{optional && <Text className="font-normal text-slate"> (optional)</Text>}</Text>
 );
 
 type FieldProps = TextInputProps & { label: string; icon?: LucideIcon; error?: string; hint?: string; optional?: boolean; password?: boolean; suffix?: ReactNode };
@@ -30,7 +30,7 @@ export function Field({ label, icon: Icon, error, hint, optional, password, suff
 
   return (
     <TextField isInvalid={!!error} className="mb-4 gap-0">
-      <LabelText optional={optional}>{label}</LabelText>
+      <LabelText optional={optional} hidden>{label}</LabelText>
       <InputGroup>
         {Icon && <InputGroup.Prefix isDecorative className={`pl-4 pr-3 ${input.multiline ? 'justify-start pt-[17px]' : ''}`}><Icon size={20} color={error ? color.red : color.slate} strokeWidth={1.9} /></InputGroup.Prefix>}
         <InputGroup.Input
