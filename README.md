@@ -7,11 +7,31 @@ Membership, trials, classes and booking platform. It has a public website, an ap
 - Requirements and build plan: [`instructions/docs`](instructions/docs)
 - Project state for developers: [`docs/PROJECT_CONTEXT.json`](docs/PROJECT_CONTEXT.json)
 
-![Website](docs/screenshots/website.png)
+## Download the latest app
 
-| Welcome | Home | Memberships | Add a child |
-| --- | --- | --- | --- |
-| ![Welcome screen](docs/screenshots/app-welcome.png) | ![Home screen](docs/screenshots/app-home.png) | ![Memberships](docs/screenshots/app-membership.png) | ![Child form](docs/screenshots/app-form.png) |
+These links always give the newest build.
+
+| Phone | Direct download | How to open it |
+| --- | --- | --- |
+| **Android** | [**Download APK**](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-android.apk) | Open the file on the phone and choose **Install** |
+| **iPhone, in the browser** | [**Download simulator ZIP**](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-iphone-simulator.zip) | Upload it to [Appetize](https://appetize.io), no iPhone needed |
+| **iPhone, on the phone** | [**Download IPA**](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-iphone-unsigned.ipa) | Install it with [Sideloadly](https://sideloadly.io) and an Apple ID. Apple does not allow a direct install |
+
+On first start, tap **Test version: enter server address** and type the address of your backend. Every step is in [`install_app_guide.md`](install_app_guide.md).
+
+The links work without a login only while this repository is public.
+
+## Screens
+
+| Welcome | Home | Child profile |
+| --- | --- | --- |
+| ![Welcome screen](docs/screenshots/app-welcome.png) | ![Home screen](docs/screenshots/app-home.png) | ![Child profile](docs/screenshots/app-child.png) |
+
+| Add a child, step 1 | Add a child, step 2 | Memberships |
+| --- | --- | --- |
+| ![Name, birthday and gender](docs/screenshots/app-form.png) | ![Sport and location](docs/screenshots/app-form-sport.png) | ![Memberships](docs/screenshots/app-membership.png) |
+
+![Website](docs/screenshots/website.png)
 
 ![Admin Panel dashboard](docs/screenshots/admin-dashboard.png)
 
@@ -24,8 +44,8 @@ Membership, trials, classes and booking platform. It has a public website, an ap
 | `backend/admin/` | Admin Panel source (React, Vite, TypeScript) |
 | `backend/public/admin/` | The built Admin Panel. Do not edit: it is made from `backend/admin/` |
 | `backend/resources/brand/` | Name and logo of the whole project |
-| `mobile/` | iPhone and Android app (Expo SDK 58, React Native, TypeScript) |
-| `.github/workflows/` | Builds the Android and iPhone app on GitHub |
+| `mobile/` | iPhone and Android app (Expo SDK 58, React Native, TypeScript). Ready-made parts from [HeroUI Native](https://heroui.com), styled with Tailwind classes (Uniwind), Lucide icons, Figtree typeface |
+| `.github/workflows/` | `build-app.yml` builds the Android and iPhone app. `app-screens.yml` tries the newest build on a simulated iPhone and Android phone and takes pictures; start it by hand under **Actions** |
 | `docs/` | Project context and screenshots |
 | `instructions/` | Quotation, PRD and Milestone 1 build plan |
 
@@ -142,7 +162,7 @@ The website, Admin Panel, emails and app all take them from `backend/resources/b
 
 4. In `backend/admin/`, run `npm run build`. Commit and push, and GitHub builds the app with the new logo.
 
-New colours: change the values at the top of `backend/public/site/site.css`, `backend/admin/src/styles.css` and `mobile/src/theme.ts`, and the blue in `backend/resources/views/mail/layout.blade.php`. The company name for payments and the links to Instagram, Facebook and court booking are in `backend/config/site.php`.
+New colours: change the values at the top of `backend/public/site/site.css`, `backend/admin/src/styles.css`, `mobile/src/global.css` and `mobile/src/theme.ts`, and the blue in `backend/resources/views/mail/layout.blade.php`. The company name for payments and the links to Instagram, Facebook and court booking are in `backend/config/site.php`.
 
 ## 3. Use MySQL from XAMPP
 
@@ -215,8 +235,10 @@ php artisan serve --host=0.0.0.0 --port=8000
 ```bash
 cd mobile
 npm install
-npx expo start
+npx expo start -c
 ```
+
+`-c` clears the old cache, which is needed after `git pull` brought a new design. To see the app in the browser of your laptop, press `w`.
 
 **7. Open it.** Install **Expo Go** from the App Store or Google Play. Scan the QR code with the Camera on iPhone, or inside Expo Go on Android. On iPhone, choose **Allow** when it asks to find devices on your network.
 
@@ -358,7 +380,7 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | --- | --- | --- |
 | Everyone | `GET /health` | Server check |
 | | `GET /options` | Sports and locations for the child form |
-| | `GET /plans` | Plans on sale |
+| | `GET /plans` | Plans on sale, with what each one includes |
 | | `GET /pages/{terms\|privacy\|refunds\|about\|contact\|coaching}` | App texts and contact details |
 | | `GET /photos/{player}` | Player photo, only with the signed link from a profile (6 hours) |
 | | `POST /auth/register` | New parent; sends a code |

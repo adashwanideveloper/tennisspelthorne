@@ -13,10 +13,11 @@
 - **Database snapshot:** `backend/database/database.sqlite` and `tennisspelthorne.sql` (the same data for MySQL) are tracked. After changing a migration or the seeder, run `composer snapshot` in `backend/` with `DB_CONNECTION=sqlite` and commit both.
 - **Migrations must also work on the MySQL in XAMPP:** use `dateTime`, not `timestamp`, for dates that are not nullable.
 - **Settings:** a new setting goes into `.env.example` with a comment, and into the README table.
-- **Design:** flat colours only, no gradients. The app must stay light and compact, not bulky. Colours live in `backend/public/site/site.css`, `backend/admin/src/styles.css` and `mobile/src/theme.ts`; keep them in step.
+- **Design:** flat colours only, no gradients. The app must look modern and stay simple: white pages, soft filled fields, rounded cards, one main button per screen. Colours live in `backend/public/site/site.css`, `backend/admin/src/styles.css`, `mobile/src/global.css` and `mobile/src/theme.ts`; keep them in step.
 - **Name and logo:** only in `backend/resources/brand`. Run `composer brand` after a change; never edit `mobile/brand.json` or the made pictures.
 - **Admin Panel:** after changing `backend/admin/`, run `npm run build` and commit `backend/public/admin` too.
 - **Texts and plans:** `ClubSeeder` also runs on the live server and only fills in what is missing. Demo people belong in `DatabaseSeeder`.
+- **App parts:** use HeroUI Native through the wrappers in `mobile/src/components` (`Button`, `Field`, `Rows`, `Toast`…), style with Tailwind class names (Uniwind), and add icons only to `mobile/src/icons.ts`. Do not install `@lodev09/react-native-true-sheet` (needed by HeroUI's BottomSheet and Select): it does not run in Expo Go, which the owner uses.
 - **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version. `react-native-worklets`, `react-native-reanimated` and `react-native-gesture-handler` are only in `package.json` to hold them at the versions Expo expects; newer ones break the Android build.
 
 ## Before you finish a task

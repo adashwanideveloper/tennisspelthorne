@@ -30,8 +30,8 @@
     "UK formats: pounds, mobiles stored as +44, dates as day month year, time zone Europe/London.",
     "Player photos are private files, stored as 640 px JPEG without location data, and opened through links that expire after 6 hours.",
     "SQLite transactions are IMMEDIATE, because two sign-ups at once failed with 'database is locked' under DEFERRED.",
-    "A date of birth is typed as day, month and year instead of a date wheel.",
-    "Design: blue and lime from the club's logo, flat, no gradients. The app uses the phone's own font, small headings, 46 px fields and buttons, thin borders; the owner found the first design too bulky. Two columns from 760 px.",
+    "A date of birth is typed in one field (DD / MM / YYYY, the slashes come by themselves) instead of a date wheel.",
+    "Design: blue and lime from the club's logo, flat, no gradients. Third app design, because the owner found the earlier ones bulky, then outdated: HeroUI Native + Uniwind (Tailwind classes), Figtree, Lucide icons, white pages, filled 56 px fields, pill buttons, a coloured pass per child, child form in three steps, floating tab bar. Always light, also in dark mode. Two columns from 760 px.",
     "The SQLite path is set with SQLITE_DATABASE, not DB_DATABASE, so .env can hold the MySQL values all the time.",
     "data:mysql --import refuses any DB_HOST that is not this computer.",
     "The repository is public while the app is being tested, so GitHub builds are free, and becomes private afterwards. The owner does not want the Git history rewritten.",
@@ -147,6 +147,10 @@
     {
       "date": "2026-12-30",
       "task": "Admin moved into backend, public website with two forms, legal pages and Stripe code, club logo everywhere, lighter app design, GitHub builds for Android and iPhone, client.md and install_app_guide.md."
+    },
+    {
+      "date": "2026-12-30",
+      "task": "App redesigned with HeroUI Native, direct app downloads in the README, app-screens.yml to try a build on simulated phones. Fixed: children did not load after a second login without closing the app."
     }
   ]
 }

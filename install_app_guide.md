@@ -4,11 +4,11 @@ GitHub builds the app after every change. Download the newest files here:
 
 **https://github.com/adashwanideveloper/tennisspelthorne/releases/tag/test-app**
 
-| File | For |
+| File (tap to download) | For |
 | --- | --- |
-| `spelthorne-tennis-android.apk` | Any Android phone |
-| `spelthorne-tennis-iphone-simulator.zip` | Showing the iPhone app in a browser (Appetize) |
-| `spelthorne-tennis-iphone-unsigned.ipa` | A real iPhone, with Sideloadly |
+| [`spelthorne-tennis-android.apk`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-android.apk) | Any Android phone |
+| [`spelthorne-tennis-iphone-simulator.zip`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-iphone-simulator.zip) | Showing the iPhone app in a browser (Appetize) |
+| [`spelthorne-tennis-iphone-unsigned.ipa`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-iphone-unsigned.ipa) | A real iPhone, with Sideloadly |
 
 Which way should you use?
 
