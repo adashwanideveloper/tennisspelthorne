@@ -1,0 +1,4 @@
+# database.sqlite IS committed as a convenience snapshot of fake demo data.
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
