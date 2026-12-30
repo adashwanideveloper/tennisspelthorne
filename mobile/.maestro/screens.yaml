@@ -12,6 +12,10 @@ appId: com.spelthornecommunitytennis.app
       - tapOn: 'Wait'
 - extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
 - takeScreenshot: 01-welcome
+- runFlow:
+    when: { visible: 'Wait' }
+    commands:
+      - tapOn: 'Wait'
 - tapOn: 'Test version.*'
 - tapOn: 'Address'
 - inputText: ${SERVER}
@@ -73,6 +77,8 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Who is playing\?', timeout: 20000 }
 - tapOn: 'First name'
 - inputText: 'Zoe'
+# Closes the keyboard, which covers the next field on an iPhone.
+- tapOn: 'Who is playing\?'
 - tapOn: 'Date of birth'
 - inputText: '14052019'
 - takeScreenshot: 11-add-typing
@@ -91,6 +97,7 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Emergency contact', timeout: 10000 }
 - tapOn: 'Name'
 - inputText: 'Pat Morgan'
+- tapOn: 'Emergency contact'
 - tapOn: 'Phone'
 - inputText: '07700900300'
 - tapOn: 'Emergency contact'
