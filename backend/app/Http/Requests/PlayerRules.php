@@ -31,6 +31,9 @@ class PlayerRules
             'emergency_phone' => ['required', 'string', Phone::RULE],
             ...$extra,
         ], [
+            'gender.required' => 'Please choose a gender.',
+            'sport_id.required' => 'Please choose a sport.',
+            'location_id.required' => 'Please choose a location.',
             'date_of_birth.before' => 'The date of birth must be in the past.',
             'emergency_phone.regex' => 'Enter a valid phone number.',
         ], [

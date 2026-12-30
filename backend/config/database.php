@@ -38,11 +38,12 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
+            'busy_timeout' => 5000,
             // DELETE keeps everything in one file (no -wal / -shm), so database.sqlite can be committed.
             'journal_mode' => env('DB_JOURNAL_MODE', 'DELETE'),
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Waits its turn at the start, instead of failing with "database is locked" when two people save at once.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

@@ -17,4 +17,10 @@ return [
         'string' => 'Use at least :min characters.',
         'numeric' => 'Enter :min or more.',
     ],
+    'attributes' => [
+        'email' => 'email address',
+        'mobile' => 'mobile number',
+        'price_pence' => 'price',
+        'validity_count' => 'number',
+    ],
 ];
