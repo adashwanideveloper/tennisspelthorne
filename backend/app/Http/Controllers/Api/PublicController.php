@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Location;
+use App\Models\MembershipPlan;
 use App\Models\Page;
 use App\Models\Player;
 use App\Models\Setting;
 use App\Models\Sport;
+use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,6 +23,18 @@ class PublicController
             'sports' => Sport::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'locations' => Location::where('is_active', true)->orderBy('name')->get(['id', 'name', 'address']),
         ]]);
+    }
+
+    /** Memberships on sale. The app opens `url` in the browser, where people can buy one. */
+    public function plans(): JsonResponse
+    {
+        return response()->json(['data' => MembershipPlan::onSale()->get()->map(fn (MembershipPlan $plan) => [
+            'id' => $plan->id,
+            'name' => $plan->name,
+            'price' => Money::show($plan->price_pence),
+            'period' => Money::period($plan->billing_type),
+            'path' => route('site.plan', $plan->slug, absolute: false),
+        ])]);
     }
 
     public function page(string $slug): JsonResponse

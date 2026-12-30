@@ -25,4 +25,10 @@ class Phone
             default => '+'.$digits,
         };
     }
+
+    /** "+447956493529" is shown as "07956 493529". Other countries keep their code. */
+    public static function show(string $number): string
+    {
+        return preg_replace('/^\+44(\d{4})(\d{6})$/', '0$1 $2', $number);
+    }
 }

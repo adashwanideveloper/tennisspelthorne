@@ -2,6 +2,12 @@
 
 return [
 
+    // Keys from the Stripe Dashboard. Without them, the website still takes orders and the club arranges payment itself.
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

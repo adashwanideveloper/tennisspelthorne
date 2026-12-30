@@ -42,7 +42,7 @@ class AdminTest extends TestCase
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with($route->uri(), 'api/admin/') && $route->uri() !== 'api/admin/login');
         $this->assertGreaterThan(25, $routes->count());
 
-        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.strtr($route->uri(), ['{list}' => 'sports', '{slug}' => 'terms', '{id}' => '1', '{parent}' => '1', '{player}' => '1', '{coach}' => '1', '{plan}' => '1'])]);
+        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.strtr($route->uri(), ['{list}' => 'sports', '{slug}' => 'terms', '{id}' => '1', '{parent}' => '1', '{player}' => '1', '{coach}' => '1', '{plan}' => '1', '{session_request}' => '1', '{order}' => '1'])]);
 
         $urls->each(fn ($url) => $this->json(...$url)->assertUnauthorized());
 
@@ -56,7 +56,7 @@ class AdminTest extends TestCase
 
         $this->assertSame(Player::where('is_active', true)->count(), $data['players']['active']);
         $this->assertSame($data['players']['active'], array_sum(array_column($data['age_groups'], 'count')));
-        $this->assertSame(['active' => 4, 'inactive' => 1], $data['plans']);
+        $this->assertSame(['active' => 5, 'inactive' => 0], $data['plans']);
         $this->assertSame('Leo Morgan', $data['newest_players'][0]['name']);
     }
 

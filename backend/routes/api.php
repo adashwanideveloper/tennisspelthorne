@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
 Route::get('/options', [PublicController::class, 'options']);
+Route::get('/plans', [PublicController::class, 'plans']);
 Route::get('/pages/{slug}', [PublicController::class, 'page'])->whereIn('slug', Page::SLUGS);
 Route::get('/photos/{player}', [PublicController::class, 'photo'])->middleware('signed:relative')->name('players.photo');
 
@@ -76,6 +77,10 @@ Route::middleware(['auth:sanctum', 'account:admin'])->prefix('admin')->group(fun
 
     Route::apiResource('plans', Admin\PlanController::class)->only('index', 'store', 'update');
     Route::patch('/plans/{plan}/status', [Admin\PlanController::class, 'updateStatus']);
+
+    // From the website: requests for a free session and memberships sold
+    Route::apiResource('session-requests', Admin\SessionRequestController::class)->only('index', 'update');
+    Route::apiResource('orders', Admin\OrderController::class)->only('index', 'show', 'update');
 
     Route::controller(Admin\ListController::class)->whereIn('list', ['sports', 'locations'])->group(function () {
         Route::get('/{list}', 'index');

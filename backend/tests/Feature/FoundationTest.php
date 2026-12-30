@@ -23,7 +23,7 @@ class FoundationTest extends TestCase
 
     public function test_unknown_url_returns_json_404(): void
     {
-        $this->get('/not-a-page', ['Accept' => 'text/html'])->assertNotFound()->assertHeader('Content-Type', 'application/json');
+        $this->get('/api/not-a-page', ['Accept' => 'text/html'])->assertNotFound()->assertHeader('Content-Type', 'application/json');
     }
 
     public function test_api_allows_cross_origin_requests(): void
@@ -47,7 +47,7 @@ class FoundationTest extends TestCase
 
         $this->getJson('/api/options')->assertOk()->assertJsonCount(3, 'data.sports')->assertJsonCount(3, 'data.locations');
         $this->getJson('/api/pages/terms')->assertOk()->assertJsonPath('data.title', 'Terms and conditions');
-        $this->getJson('/api/pages/contact')->assertOk()->assertJsonPath('data.contact.email', 'hello@example.com');
+        $this->getJson('/api/pages/contact')->assertOk()->assertJsonPath('data.contact.email', 'tennisspelthorne@gmail.com');
         $this->getJson('/api/pages/secret')->assertNotFound();
     }
 

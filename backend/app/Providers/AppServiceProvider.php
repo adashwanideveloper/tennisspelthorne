@@ -33,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(60)->by('login:'.$request->ip())->response($tooMany),
         ]);
 
+        // The forms on the website. These answers are pages, not JSON.
+        RateLimiter::for('forms', fn (Request $request) => [
+            Limit::perMinute(6)->by('forms:'.$request->ip())->response(fn () => back()->withInput()->with('problem', 'Too many tries. Please wait a minute and try again.')),
+        ]);
+
         // Requests that send an email.
         RateLimiter::for('codes', fn (Request $request) => [
             Limit::perMinute(10)->by('codes:'.$request->ip())->response($tooMany),

@@ -2,22 +2,25 @@
 
 namespace Database\Seeders;
 
-use App\Enums\BillingType;
 use App\Enums\Gender;
+use App\Enums\OrderStatus;
 use App\Enums\Role;
 use App\Models\Location;
 use App\Models\MembershipPlan;
+use App\Models\Order;
 use App\Models\Page;
 use App\Models\Player;
-use App\Models\Setting;
+use App\Models\SessionRequest;
 use App\Models\Sport;
 use App\Models\User;
 use App\Services\Accounts;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
- * Fake demo data only. Never put real client data here.
+ * The club's public information (see ClubSeeder), and fake people for the demo. Never put real people here.
  *
  * Safe to run more than once: the committed database.sqlite is already seeded,
  * so `php artisan migrate --seed` on a fresh clone must not fail or add duplicates.
@@ -50,19 +53,13 @@ class DatabaseSeeder extends Seeder
         ['Owen', 'Fraser', 'Level 2 coach', 'Weekend groups and holiday camps.'],
     ];
 
-    private const PLANS = [
-        ['Junior monthly', 'One group session a week in term time.', 3200, BillingType::Monthly, 1, 'month', 4],
-        ['Junior quarterly', 'One group session a week, paid each quarter.', 9000, BillingType::Quarterly, 3, 'month', 12],
-        ['Family yearly', 'Unlimited group sessions for one child, all year.', 34000, BillingType::Yearly, 1, 'year', null],
-        ['Holiday camp', 'Five days of coaching in the school holidays.', 11500, BillingType::OneTime, 5, 'day', 5],
-        ['Summer trial pass', 'Last summer only.', 4500, BillingType::OneTime, 6, 'week', 6],
-    ];
-
     public function run(Accounts $accounts): void
     {
-        // These accounts share a published password, so they must never reach a live server.
+        $this->call(ClubSeeder::class);
+
+        // The demo accounts share a published password, so they must never reach a live server.
         if (app()->isProduction()) {
-            $this->command?->warn('Demo data is not seeded in production. Use php artisan admin:create for the first login.');
+            $this->command?->warn('The demo people are not added in production. Use php artisan admin:create for the first login.');
 
             return;
         }
@@ -75,21 +72,8 @@ class DatabaseSeeder extends Seeder
 
         User::create(['role' => Role::Admin, 'first_name' => 'Demo', 'last_name' => 'Admin', 'email' => 'admin@example.com', 'password' => $password, 'email_verified_at' => now()]);
 
-        $this->content();
-        $sports = collect(['Tennis', 'Mini tennis', 'Pickleball'])->map(fn (string $name) => Sport::create(['name' => $name]));
-        $locations = collect([
-            ['name' => 'Riverside Courts', 'address' => '1 Example Lane, Staines-upon-Thames'],
-            ['name' => 'Oakfield School', 'address' => '2 Example Road, Ashford'],
-            ['name' => 'Meadow Park', 'address' => '3 Example Way, Shepperton'],
-        ])->map(fn (array $location) => Location::create($location));
-
-        foreach (self::PLANS as $index => [$name, $description, $price, $billing, $count, $unit, $limit]) {
-            MembershipPlan::create([
-                'name' => $name, 'description' => $description, 'price_pence' => $price, 'billing_type' => $billing,
-                'validity_count' => $count, 'validity_unit' => $unit, 'session_limit' => $limit,
-                'is_active' => $index < 4,
-            ]);
-        }
+        $sports = Sport::orderBy('id')->get();
+        $locations = Location::orderBy('id')->get();
 
         foreach (self::COACHES as $index => [$first, $last, $qualification, $bio]) {
             $accounts->addCoach(
@@ -126,23 +110,38 @@ class DatabaseSeeder extends Seeder
         Player::where('first_name', 'Finn')->sole()->update(['is_active' => false]);
         $accounts->addParent(['first_name' => 'Billie', 'last_name' => 'Ford', 'email' => 'billie.ford@example.com', 'mobile' => '+447700900150'], ['town' => 'Ashford'], invite: false);
         $accounts->enablePlayerLogin(Player::where('first_name', 'Mia')->sole(), config('club.demo_password'));
+        $this->website();
     }
 
-    private function content(): void
+    /** What the two website forms look like in the Admin Panel. */
+    private function website(): void
     {
-        $note = 'This is placeholder text for the demo. The club will supply the final wording.';
-
         foreach ([
-            ['terms', 'Terms and conditions', "{$note}\n\nYour account\nKeep your details up to date and your password private. You are responsible for the profiles you add for your children.\n\nBookings and payments\nBooking, cancellation and refund rules will appear here before bookings open."],
-            ['privacy', 'Privacy policy', "{$note}\n\nWhat we collect\nYour name and contact details, and your children's names, dates of birth, optional photos and emergency contacts.\n\nHow we use it\nTo run sessions safely, manage memberships and contact you about them.\n\nYour choices\nYou can see and correct your details in the app at any time. Contact the club to have your data removed."],
-            ['about', 'About us', "{$note}\n\nWe run friendly tennis sessions for children, teenagers and adults at several local venues, from first-time players to club regulars."],
-            ['contact', 'Contact us', 'Send us a message or call us. We usually reply within one working day.'],
-        ] as [$slug, $title, $body]) {
-            Page::create(compact('slug', 'title', 'body'));
+            ['Erin', 'Lane', 'Adult tennis', 'Some', 'Mondays, Wednesdays', 'I played at school and would like to start again.', 'new', 1],
+            ['Theo', 'Marsh', 'Pickleball', 'None', 'Fridays', null, 'contacted', 4],
+            ['Imani', 'Cole', 'Junior tennis', 'None', 'Saturdays', 'For my son, he is 8.', 'booked', 9],
+        ] as $index => [$first, $last, $programme, $experience, $days, $message, $status, $daysAgo]) {
+            $entry = new SessionRequest([
+                'first_name' => $first, 'last_name' => $last, 'email' => mb_strtolower("{$first}.{$last}@example.com"), 'phone' => '+44770090040'.$index,
+                'programme' => $programme, 'experience' => $experience, 'days' => $days, 'message' => $message, 'status' => $status,
+            ]);
+            $entry->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
         }
 
-        foreach (['contact_email' => 'hello@example.com', 'contact_phone' => '+447700900999', 'contact_address' => "Riverside Courts\n1 Example Lane\nStaines-upon-Thames"] as $key => $value) {
-            Setting::create(compact('key', 'value'));
+        foreach ([
+            ['Nadia', 'Frost', 'female', 34, null, 'adult-plan', OrderStatus::Requested, 1],
+            ['Eli', 'Barnes', 'male', 9, 'Karen Barnes', 'junior-tots-plan', OrderStatus::Active, 6],
+        ] as $index => [$first, $last, $gender, $age, $guardian, $slug, $status, $daysAgo]) {
+            $plan = MembershipPlan::firstWhere('slug', $slug);
+            $order = new Order([
+                'token' => Str::random(40), 'membership_plan_id' => $plan->id, 'plan_name' => $plan->name, 'price_pence' => $plan->price_pence, 'billing_type' => $plan->billing_type,
+                'first_name' => $first, 'last_name' => $last, 'gender' => $gender, 'date_of_birth' => now()->subYears($age)->subMonths(2)->toDateString(), 'guardian_name' => $guardian,
+                'email' => mb_strtolower("{$first}.{$last}@example.com"), 'phone' => '+44770090050'.$index, 'emergency_name' => "Pat {$last}", 'emergency_phone' => '+44770090060'.$index,
+                'medical' => 'None', 'status' => $status, 'terms_accepted_at' => now()->subDays($daysAgo), 'paid_at' => $status === OrderStatus::Active ? now()->subDays($daysAgo) : null,
+            ]);
+            $order->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
+            // Not encrypted, so the demo can be read with any APP_KEY.
+            DB::table('orders')->where('id', $order->id)->update(['medical' => 'None']);
         }
     }
 }

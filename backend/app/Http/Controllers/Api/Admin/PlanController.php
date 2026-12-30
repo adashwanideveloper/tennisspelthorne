@@ -13,7 +13,7 @@ class PlanController
 {
     public function index(): JsonResponse
     {
-        return response()->json(['data' => MembershipPlan::orderByDesc('is_active')->orderBy('price_pence')->get()]);
+        return response()->json(['data' => MembershipPlan::orderByDesc('is_active')->orderBy('position')->orderBy('price_pence')->get()]);
     }
 
     public function store(Request $request): JsonResponse
@@ -40,6 +40,7 @@ class PlanController
         return $request->validate([
             'name' => ['required', 'string', 'max:120', Rule::unique('membership_plans')->ignore($plan?->id)],
             'description' => ['nullable', 'string', 'max:1000'],
+            'features' => ['nullable', 'string', 'max:2000'],
             'price_pence' => ['required', 'integer', 'between:0,10000000'],
             'billing_type' => ['required', Rule::enum(BillingType::class)],
             'validity_count' => ['required', 'integer', 'between:1,366'],
