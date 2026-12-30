@@ -24,6 +24,10 @@ class ProfileResource extends JsonResource
             return [...$profile, 'player' => new PlayerResource($this->player->load('sport', 'location'))];
         }
 
+        if ($this->role === Role::Coach) {
+            return [...$profile, 'code' => $this->coach->code, 'email' => $this->email, 'mobile' => $this->mobile, 'qualification' => $this->coach->qualification];
+        }
+
         return [
             ...$profile,
             'code' => $this->guardian->code,

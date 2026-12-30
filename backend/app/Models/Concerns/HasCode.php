@@ -13,12 +13,13 @@ trait HasCode
     protected static function bootHasCode(): void
     {
         static::created(function (self $model) {
-            $model->forceFill(['code' => static::codeFor($model->getKey())])->saveQuietly();
+            $model->forceFill(['code' => $model->ownPrefix().'-'.str_pad((string) $model->getKey(), 6, '0', STR_PAD_LEFT)])->saveQuietly();
         });
     }
 
-    public static function codeFor(int $id): string
+    /** Models with more than one kind of ID choose here. */
+    protected function ownPrefix(): string
     {
-        return static::codePrefix().'-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+        return static::codePrefix();
     }
 }

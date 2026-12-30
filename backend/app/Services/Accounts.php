@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Mail;
 /** Creating accounts and switching them on and off, shared by the app and the Admin Panel. */
 class Accounts
 {
+    public function __construct(private Bookings $bookings) {}
+
     /**
      * Removes sign-ups that were never verified and use this email or mobile,
      * so a mistyped or abandoned attempt cannot block it for good.
@@ -52,15 +54,34 @@ class Accounts
         $guardian = DB::transaction(fn () => User::create([...$user, 'role' => Role::Parent])->guardian()->create($details));
 
         if ($invite) {
-            Mail::to($guardian->user->email)->send(new InviteMail($guardian->user->first_name));
+            $this->invite($guardian->user);
         }
 
         return $guardian;
     }
 
+    /** Coaches log in to the app and, like parents added by the Admin, choose their password through "Forgot password". */
     public function addCoach(array $user, array $details): Coach
     {
         return DB::transaction(fn () => User::create([...$user, 'role' => Role::Coach])->coach()->create($details));
+    }
+
+    public function invite(User $user): void
+    {
+        Mail::to($user->email)->send(new InviteMail($user->first_name));
+    }
+
+    /** A player who is switched off is logged out and gives back all future seats. */
+    public function setPlayerActive(Player $player, bool $active): void
+    {
+        DB::transaction(function () use ($player, $active) {
+            $player->update(['is_active' => $active]);
+
+            if (! $active) {
+                $player->user?->tokens()->delete();
+                $this->bookings->releaseAll($player);
+            }
+        });
     }
 
     /** Lets a child log in with their Player ID and this password. Also used to change the password. */
@@ -88,14 +109,17 @@ class Accounts
         $player->refresh();
     }
 
-    /** Switching a person off logs them out everywhere. For a parent, that includes their children. */
+    /** Switching a person off logs them out everywhere. For a parent, that includes their children and their future bookings. */
     public function setActive(User $user, bool $active): void
     {
         $user->update(['is_active' => $active]);
 
         if (! $active) {
             $user->tokens()->delete();
-            $user->guardian?->players()->with('user')->get()->each(fn (Player $player) => $player->user?->tokens()->delete());
+            $user->guardian?->players()->with('user')->get()->each(function (Player $player) {
+                $player->user?->tokens()->delete();
+                $this->bookings->releaseAll($player);
+            });
         }
     }
 }

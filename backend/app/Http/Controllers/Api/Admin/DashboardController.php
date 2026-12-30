@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Enums\Attendance;
 use App\Enums\Role;
+use App\Enums\Stage;
 use App\Http\Resources\AdminPlayerResource;
+use App\Http\Resources\SessionResource;
+use App\Models\Booking;
+use App\Models\ClubSession;
 use App\Models\Guardian;
 use App\Models\MembershipPlan;
 use App\Models\Player;
@@ -19,6 +24,8 @@ class DashboardController
         $monthStart = now(config('club.timezone'))->startOfMonth()->utc();
         $ages = Player::where('is_active', true)->get(['id', 'date_of_birth'])->map->age;
         $coaches = User::where('role', Role::Coach);
+        $trials = fn () => Booking::live()->whereHas('session.programme', fn ($programme) => $programme->where('kind', 'trial'));
+        $stages = Player::where('is_active', true)->toBase()->selectRaw('stage, count(*) as total')->groupBy('stage')->pluck('total', 'stage');
 
         return response()->json(['data' => [
             'parents' => [
@@ -37,6 +44,15 @@ class DashboardController
                 'active' => MembershipPlan::where('is_active', true)->count(),
                 'inactive' => MembershipPlan::where('is_active', false)->count(),
             ],
+            'today' => SessionResource::collection(ClubSession::where('held_on', now(config('club.timezone'))->toDateString())->with(SessionResource::WITH)->withFreeCount()->orderBy('starts_at')->get()),
+            'bookings' => [
+                'next_week' => Booking::live()->whereHas('session', fn ($session) => $session->whereBetween('starts_at', [now(), now()->addWeek()]))->count(),
+                'trials_booked' => $trials()->whereNull('attendance')->whereHas('session', fn ($session) => $session->upcoming())->count(),
+                'to_mark' => ClubSession::goingAhead()->where('ends_at', '<', now())->whereHas('bookings', fn ($booking) => $booking->live()->whereNull('attendance'))->count(),
+                'to_assess' => $trials()->where('attendance', Attendance::Present)->whereDoesntHave('assessment')->count(),
+                'to_pay' => Booking::live()->where('price_pence', '>', 0)->whereNull('paid_at')->count(),
+            ],
+            'stages' => collect(Stage::cases())->map(fn (Stage $stage) => ['stage' => $stage, 'label' => $stage->label(), 'count' => (int) ($stages[$stage->value] ?? 0)]),
             'age_groups' => collect(self::AGE_GROUPS)
                 ->map(fn (array $range, string $label) => ['label' => $label, 'count' => $ages->filter(fn (int $age) => $age >= $range[0] && $age <= $range[1])->count()])
                 ->values(),

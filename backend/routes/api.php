@@ -2,7 +2,10 @@
 
 use App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\ChildController;
+use App\Http\Controllers\Api\CoachAreaController;
+use App\Http\Controllers\Api\OverviewController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PublicController;
 use App\Models\Page;
@@ -19,6 +22,7 @@ Route::get('/options', [PublicController::class, 'options']);
 Route::get('/plans', [PublicController::class, 'plans']);
 Route::get('/pages/{slug}', [PublicController::class, 'page'])->whereIn('slug', Page::SLUGS);
 Route::get('/photos/{player}', [PublicController::class, 'photo'])->middleware('signed:relative')->name('players.photo');
+Route::get('/assessment-files/{file}', [PublicController::class, 'assessmentFile'])->middleware('signed:relative')->name('assessments.file');
 
 // Mobile app: sign-up and login
 Route::prefix('auth')->controller(AuthController::class)->group(function () {
@@ -35,8 +39,15 @@ Route::prefix('auth')->controller(AuthController::class)->group(function () {
     Route::post('/logout', 'logout')->middleware('auth:sanctum');
 });
 
-// Mobile app: parents and children
-Route::middleware(['auth:sanctum', 'account:parent,player'])->get('/profile', [ProfileController::class, 'show']);
+// Mobile app: everyone who is logged in
+Route::middleware(['auth:sanctum', 'account:parent,player,coach'])->get('/profile', [ProfileController::class, 'show']);
+
+// Mobile app: parents and children. A child only sees their own bookings.
+Route::middleware(['auth:sanctum', 'account:parent,player'])->group(function () {
+    Route::get('/overview', [OverviewController::class, 'show']);
+    Route::get('/bookings', [BookingController::class, 'index']);
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking');
+});
 
 Route::middleware(['auth:sanctum', 'account:parent'])->group(function () {
     Route::post('/profile/accept-terms', [ProfileController::class, 'acceptTerms']);
@@ -47,6 +58,18 @@ Route::middleware(['auth:sanctum', 'account:parent'])->group(function () {
             Route::put('/password', 'updatePassword')->middleware('throttle:login');
             Route::post('/verify-email', 'verifyEmail')->middleware('throttle:login');
         });
+
+        Route::controller(BookingController::class)->whereNumber(['session', 'booking', 'child'])->group(function () {
+            Route::get('/sessions', 'sessions');
+            Route::get('/sessions/{session}', 'session');
+            Route::post('/bookings', 'store');
+            Route::post('/bookings/{booking}/cancel', 'cancel');
+            Route::post('/bookings/{booking}/move', 'move');
+            Route::get('/children/{child}/journey', 'journey');
+        });
+
+        Route::get('/notices', [OverviewController::class, 'notices']);
+        Route::post('/notices/read', [OverviewController::class, 'read']);
 
         Route::controller(ChildController::class)->prefix('children')->whereNumber('child')->group(function () {
             Route::get('/', 'index');
@@ -59,6 +82,17 @@ Route::middleware(['auth:sanctum', 'account:parent'])->group(function () {
             Route::delete('/{child}/login', 'disableLogin');
         });
     });
+});
+
+// Mobile app: coaches
+Route::middleware(['auth:sanctum', 'account:coach'])->prefix('coach')->controller(CoachAreaController::class)->group(function () {
+    Route::get('/sessions', 'sessions');
+    Route::get('/sessions/{session}', 'session')->whereNumber('session');
+    Route::put('/bookings/{booking}/attendance', 'attendance');
+    Route::put('/bookings/{booking}/assessment', 'assess');
+    Route::post('/bookings/{booking}/files', 'storeFile');
+    Route::delete('/files/{file}', 'destroyFile');
+    Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:login');
 });
 
 // Admin Panel
@@ -74,6 +108,35 @@ Route::middleware(['auth:sanctum', 'account:admin'])->prefix('admin')->group(fun
         Route::patch("/{$name}/{".str($name)->singular().'}/status', [$controller, 'updateStatus']);
     }
     Route::post('/players/{player}/photo', [Admin\PlayerController::class, 'storePhoto']);
+    Route::get('/players/{player}/journey', [Admin\PlayerController::class, 'journey']);
+    Route::patch('/players/{player}/stage', [Admin\PlayerController::class, 'updateStage']);
+    Route::post('/players/{player}/another-trial', [Admin\PlayerController::class, 'allowTrial']);
+    Route::patch('/players/{player}/offers/{offer}', [Admin\PlayerController::class, 'updateOffer']);
+
+    // Classes and trials, their dates and who is booked
+    Route::apiResource('programmes', Admin\ProgrammeController::class)->except('destroy');
+    Route::controller(Admin\ProgrammeController::class)->prefix('programmes/{programme}')->group(function () {
+        Route::patch('/status', 'updateStatus');
+        Route::post('/players', 'addPlayer');
+        Route::delete('/players/{player}', 'removePlayer');
+    });
+    Route::controller(Admin\CalendarController::class)->prefix('calendar')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/{session}', 'show');
+        Route::put('/{session}', 'update');
+        Route::post('/{session}/cancel', 'cancel');
+    });
+    Route::controller(Admin\BookingController::class)->group(function () {
+        Route::get('/bookings', 'index');
+        Route::post('/bookings', 'store');
+        Route::post('/bookings/{booking}/cancel', 'cancel');
+        Route::put('/bookings/{booking}/attendance', 'attendance');
+        Route::put('/bookings/{booking}/paid', 'paid');
+        Route::put('/bookings/{booking}/assessment', 'assess');
+        Route::post('/bookings/{booking}/files', 'storeFile');
+        Route::delete('/files/{file}', 'destroyFile');
+        Route::get('/assessments', 'assessments');
+    });
 
     Route::apiResource('plans', Admin\PlanController::class)->only('index', 'store', 'update');
     Route::patch('/plans/{plan}/status', [Admin\PlanController::class, 'updateStatus']);

@@ -124,12 +124,10 @@ class ParentAccountTest extends TestCase
             ->assertTooManyRequests()->assertJsonPath('code', 'too_many_tries');
     }
 
-    public function test_admin_and_coach_accounts_cannot_use_the_app_login(): void
+    public function test_admin_accounts_cannot_use_the_app_login(): void
     {
-        foreach (['admin', 'coach'] as $role) {
-            $user = User::factory()->{$role}()->create(['password' => 'password']);
-            $this->postJson('/api/auth/login', ['login' => $user->email, 'password' => 'password'])->assertUnprocessable();
-        }
+        $user = User::factory()->admin()->create(['password' => 'password']);
+        $this->postJson('/api/auth/login', ['login' => $user->email, 'password' => 'password'])->assertUnprocessable();
     }
 
     public function test_forgotten_password_can_be_reset_and_logs_out_other_devices(): void

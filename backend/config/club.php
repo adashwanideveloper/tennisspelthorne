@@ -18,6 +18,14 @@ return [
         'resend_seconds' => 60,
     ],
 
+    'booking' => [
+        // How far ahead families can look and book, and how far ahead dates are made for weekly classes.
+        'days_ahead' => 21,
+        'weeks_made' => 8,
+        'offer_days' => 14,
+        'reminder_hours' => 24,
+    ],
+
     // How long a login lasts before the person has to log in again.
     'token_days' => ['app' => 180],
     'admin_token_hours' => 12,

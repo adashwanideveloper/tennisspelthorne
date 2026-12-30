@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-/** Coach records. Coaches get their own login with the trial sessions in Milestone 2. */
+/** Coaches and their login for the app. */
 class CoachController
 {
     public function index(Request $request): AnonymousResourceCollection
@@ -36,10 +36,15 @@ class CoachController
     {
         [$user, $details] = $this->validated($request);
 
-        return new CoachResource($accounts->addCoach($user, $details));
+        $coach = $accounts->addCoach($user, $details);
+        if ($request->boolean('send_invite')) {
+            $accounts->invite($coach->user);
+        }
+
+        return new CoachResource($coach);
     }
 
-    public function update(Request $request, Coach $coach): CoachResource
+    public function update(Request $request, Coach $coach, Accounts $accounts): CoachResource
     {
         [$user, $details] = $this->validated($request, $coach);
 
@@ -47,6 +52,9 @@ class CoachController
             $coach->user->update($user);
             $coach->update($details);
         });
+        if ($request->boolean('send_invite')) {
+            $accounts->invite($coach->user);
+        }
 
         return new CoachResource($coach);
     }

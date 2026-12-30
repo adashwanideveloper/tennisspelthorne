@@ -22,6 +22,9 @@ use Illuminate\Validation\ValidationException;
 /** Sign-up and login for the mobile app. */
 class AuthController
 {
+    /** Who logs in to the app with an email address. */
+    private const WITH_EMAIL = [Role::Parent, Role::Coach];
+
     public function __construct(private VerificationCodes $codes, private Accounts $accounts) {}
 
     public function register(Request $request): JsonResponse
@@ -74,14 +77,14 @@ class AuthController
         return response()->json(['data' => ['resend_in' => $wait]]);
     }
 
-    /** `login` is an email address for parents and a Player ID for children. */
+    /** `login` is an email address for parents and coaches, and a Player ID for children. */
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate(['login' => ['required', 'string', 'max:255'], 'password' => ['required', 'string', 'max:200']]);
         $login = trim($data['login']);
 
         $user = str_contains($login, '@')
-            ? User::where('email', mb_strtolower($login))->where('role', Role::Parent)->first()
+            ? User::where('email', mb_strtolower($login))->whereIn('role', self::WITH_EMAIL)->first()
             : Player::where('code', mb_strtoupper($login))->first()?->user;
 
         if (! $user?->password || ! Hash::check($data['password'], $user->password)) {
@@ -113,7 +116,7 @@ class AuthController
         PersonRules::prepare($request);
         $data = $request->validate(['email' => ['required', 'email']]);
 
-        $user = User::where('email', $data['email'])->where('role', Role::Parent)->first();
+        $user = User::where('email', $data['email'])->whereIn('role', self::WITH_EMAIL)->first();
         if ($user?->canUseAccount()) {
             $this->codes->send($user->email, CodePurpose::ResetPassword, $user->first_name);
         }
@@ -134,7 +137,7 @@ class AuthController
             'password' => ['required', 'string', Password::min(8), 'max:200'],
         ]);
 
-        $user = User::where('email', $data['email'])->where('role', Role::Parent)->first();
+        $user = User::where('email', $data['email'])->whereIn('role', self::WITH_EMAIL)->first();
 
         if (! $user?->canUseAccount() || ! $this->codes->redeem($data['email'], CodePurpose::ResetPassword, $data['code'])) {
             throw ValidationException::withMessages(['code' => 'That code is not right or has expired. Check the latest email or ask for a new code.']);
@@ -154,7 +157,7 @@ class AuthController
 
         return response()->json(['data' => [
             'token' => $token->plainTextToken,
-            'user' => new ProfileResource($user->load('guardian', 'player')),
+            'user' => new ProfileResource($user->load('guardian', 'player', 'coach')),
         ]]);
     }
 }

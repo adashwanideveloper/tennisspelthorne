@@ -42,7 +42,7 @@ class AdminTest extends TestCase
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with($route->uri(), 'api/admin/') && $route->uri() !== 'api/admin/login');
         $this->assertGreaterThan(25, $routes->count());
 
-        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.strtr($route->uri(), ['{list}' => 'sports', '{slug}' => 'terms', '{id}' => '1', '{parent}' => '1', '{player}' => '1', '{coach}' => '1', '{plan}' => '1', '{session_request}' => '1', '{order}' => '1'])]);
+        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.strtr($route->uri(), ['{list}' => 'sports', '{slug}' => 'terms', '{id}' => '1', '{parent}' => '1', '{player}' => '1', '{coach}' => '1', '{plan}' => '1', '{session_request}' => '1', '{order}' => '1', '{programme}' => '1', '{session}' => '1', '{booking}' => '1', '{file}' => '1', '{offer}' => '1'])]);
 
         $urls->each(fn ($url) => $this->json(...$url)->assertUnauthorized());
 

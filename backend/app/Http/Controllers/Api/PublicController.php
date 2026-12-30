@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\AssessmentFile;
 use App\Models\Location;
 use App\Models\MembershipPlan;
 use App\Models\Page;
@@ -46,6 +47,14 @@ class PublicController
             ...$page->toArray(),
             ...($slug === 'contact' ? ['contact' => Setting::contact()] : []),
         ]]);
+    }
+
+    /** Only reachable through a signed link, see AssessmentFile::toLink(). */
+    public function assessmentFile(AssessmentFile $file): Response
+    {
+        abort_unless(Storage::disk('local')->exists($file->path), 404);
+
+        return Storage::disk('local')->response($file->path, $file->name, ['Cache-Control' => 'private, max-age=3600', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     /** Only reachable through a signed link, see PlayerPhotos::url(). */

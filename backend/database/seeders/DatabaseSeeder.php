@@ -79,7 +79,7 @@ class DatabaseSeeder extends Seeder
             $accounts->addCoach(
                 ['first_name' => $first, 'last_name' => $last, 'email' => mb_strtolower("{$first}.{$last}@example.com"), 'mobile' => '+44770090080'.$index],
                 ['qualification' => $qualification, 'bio' => $bio],
-            );
+            )->user->update(['password' => config('club.demo_password'), 'email_verified_at' => now()]);
         }
 
         // Oldest first, so the ID numbers follow the joining dates.
@@ -111,6 +111,7 @@ class DatabaseSeeder extends Seeder
         $accounts->addParent(['first_name' => 'Billie', 'last_name' => 'Ford', 'email' => 'billie.ford@example.com', 'mobile' => '+447700900150'], ['town' => 'Ashford'], invite: false);
         $accounts->enablePlayerLogin(Player::where('first_name', 'Mia')->sole(), config('club.demo_password'));
         $this->website();
+        $this->call(BookingSeeder::class);
     }
 
     /** What the two website forms look like in the Admin Panel. */

@@ -30,8 +30,8 @@ class PlayerResource extends JsonResource
             'photo_url' => PlayerPhotos::url($this->resource),
             'joined_on' => $this->joined_on->format('Y-m-d'),
             'is_active' => $this->is_active,
-            // The first stage of the journey. Trials and memberships add the later ones.
-            'status' => $this->is_active ? 'Player Registered' : 'Deactivated',
+            'stage' => $this->stage,
+            'status' => $this->status(),
             'has_login' => $this->user_id !== null,
         ];
     }
