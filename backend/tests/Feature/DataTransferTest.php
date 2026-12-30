@@ -95,7 +95,7 @@ class DataTransferTest extends TestCase
 
     private function seedRelatedRows(): void
     {
-        $user = User::factory()->create(['id' => 42, 'name' => "Zoë O'Neil 🎾"]);
+        $user = User::factory()->create(['id' => 42, 'first_name' => 'Zoë 🎾', 'last_name' => "O'Neil"]);
         $user->createToken('phone');
 
         DB::table('a_children')->insert([

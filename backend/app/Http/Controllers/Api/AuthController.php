@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Enums\CodePurpose;
+use App\Enums\Role;
+use App\Http\Requests\PersonRules;
+use App\Http\Resources\ProfileResource;
+use App\Models\Player;
+use App\Models\User;
+use App\Services\Accounts;
+use App\Services\VerificationCodes;
+use App\Support\ApiError;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+
+/** Sign-up and login for the mobile app. */
+class AuthController
+{
+    public function __construct(private VerificationCodes $codes, private Accounts $accounts) {}
+
+    public function register(Request $request): JsonResponse
+    {
+        PersonRules::prepare($request);
+
+        // Everything except "already taken" first, so nothing is cleared for an invalid form.
+        $rules = array_map(fn (array $rules) => array_filter($rules, 'is_string'), PersonRules::rules());
+        $data = $request->validate([
+            ...$rules,
+            'password' => ['required', 'string', Password::min(8), 'max:200'],
+            'accept_terms' => ['accepted'],
+        ], [...PersonRules::messages(), 'accept_terms.accepted' => 'Please accept the terms and privacy policy.']);
+
+        $this->accounts->clearAbandonedSignUps($data['email'], $data['mobile']);
+        $request->validate(Arr::only(PersonRules::rules(), ['email', 'mobile']), PersonRules::messages());
+
+        $user = $this->accounts->registerParent(Arr::except($data, 'accept_terms'));
+        $wait = $this->codes->send($user->email, CodePurpose::Register, $user->first_name);
+
+        return response()->json(['data' => ['email' => $user->email, 'resend_in' => $wait]], 201);
+    }
+
+    public function verify(Request $request): JsonResponse
+    {
+        PersonRules::prepare($request);
+        $data = $request->validate(['email' => ['required', 'email'], 'code' => ['required', 'digits:6']]);
+
+        $user = User::where('email', $data['email'])->where('role', Role::Parent)->first();
+
+        if (! $user || ! $this->codes->redeem($data['email'], CodePurpose::Register, $data['code'])) {
+            throw ValidationException::withMessages(['code' => 'That code is not right or has expired. Check the latest email or ask for a new code.']);
+        }
+
+        $user->update(['email_verified_at' => now()]);
+
+        return $this->loggedIn($user);
+    }
+
+    public function resendCode(Request $request): JsonResponse
+    {
+        PersonRules::prepare($request);
+        $data = $request->validate(['email' => ['required', 'email']]);
+
+        $user = User::where('email', $data['email'])->where('role', Role::Parent)->whereNull('email_verified_at')->first();
+        $wait = $user
+            ? $this->codes->send($user->email, CodePurpose::Register, $user->first_name)
+            : config('club.codes.resend_seconds');
+
+        return response()->json(['data' => ['resend_in' => $wait]]);
+    }
+
+    /** `login` is an email address for parents and a Player ID for children. */
+    public function login(Request $request): JsonResponse
+    {
+        $data = $request->validate(['login' => ['required', 'string', 'max:255'], 'password' => ['required', 'string', 'max:200']]);
+        $login = trim($data['login']);
+
+        $user = str_contains($login, '@')
+            ? User::where('email', mb_strtolower($login))->where('role', Role::Parent)->first()
+            : Player::where('code', mb_strtoupper($login))->first()?->user;
+
+        if (! $user?->password || ! Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages(['login' => 'These details do not match an account. Check them and try again.']);
+        }
+
+        if (! $user->canUseAccount()) {
+            throw new ApiError('account_inactive', 'This account is switched off. Please contact the club.', 403);
+        }
+
+        if ($user->role === Role::Parent && $user->email_verified_at === null) {
+            $this->codes->send($user->email, CodePurpose::Register, $user->first_name);
+
+            throw new ApiError('email_not_verified', 'Please verify your email address first. We have sent you a code.', 403);
+        }
+
+        return $this->loggedIn($user);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => 'Logged out.']);
+    }
+
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        PersonRules::prepare($request);
+        $data = $request->validate(['email' => ['required', 'email']]);
+
+        $user = User::where('email', $data['email'])->where('role', Role::Parent)->first();
+        if ($user?->canUseAccount()) {
+            $this->codes->send($user->email, CodePurpose::ResetPassword, $user->first_name);
+        }
+
+        // The same answer either way, so this cannot be used to find out who has an account.
+        return response()->json([
+            'message' => 'If this email has an account, we have sent a code to it.',
+            'data' => ['resend_in' => config('club.codes.resend_seconds')],
+        ]);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        PersonRules::prepare($request);
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'code' => ['required', 'digits:6'],
+            'password' => ['required', 'string', Password::min(8), 'max:200'],
+        ]);
+
+        $user = User::where('email', $data['email'])->where('role', Role::Parent)->first();
+
+        if (! $user?->canUseAccount() || ! $this->codes->redeem($data['email'], CodePurpose::ResetPassword, $data['code'])) {
+            throw ValidationException::withMessages(['code' => 'That code is not right or has expired. Check the latest email or ask for a new code.']);
+        }
+
+        // The code arrived by email, so it also proves the address is theirs.
+        $user->update(['password' => $data['password'], 'email_verified_at' => $user->email_verified_at ?? now()]);
+        $user->tokens()->delete();
+
+        return $this->loggedIn($user);
+    }
+
+    private function loggedIn(User $user): JsonResponse
+    {
+        $user->update(['last_login_at' => now()]);
+        $token = $user->createToken('app', ['app'], now()->addDays(config('club.token_days.app')));
+
+        return response()->json(['data' => [
+            'token' => $token->plainTextToken,
+            'user' => new ProfileResource($user->load('guardian', 'player')),
+        ]]);
+    }
+}
