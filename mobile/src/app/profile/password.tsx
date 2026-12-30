@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Lock, LockKeyhole } from '../../icons';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Screen } from '../../components/Screen';
@@ -19,8 +20,8 @@ export default function ChangePassword() {
 
   return (
     <Screen title="Change password" intro="Your other devices will be logged out." message={form.message}>
-      <Field label="Current password" password {...form.field('current_password')} autoComplete="current-password" textContentType="password" />
-      <Field label="New password" password {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} />
+      <Field label="Current password" icon={LockKeyhole} password {...form.field('current_password')} autoComplete="current-password" textContentType="password" />
+      <Field label="New password" icon={Lock} password {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} />
       <Button title="Change password" onPress={save} busy={form.busy} />
     </Screen>
   );

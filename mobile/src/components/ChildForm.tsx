@@ -1,19 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Stack } from 'expo-router';
+import { Camera, ChevronLeft, Contact, HeartHandshake, NotebookPen, Phone, Trash2, UserRound } from '../icons';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { BackHandler, Pressable, View } from 'react-native';
 import { api } from '../lib/api';
+import { genders, phone } from '../lib/format';
 import { pickPhoto, uploadPhoto } from '../lib/photo';
 import { useForm } from '../lib/useForm';
+import { color } from '../theme';
 import type { Gender, Named, Options, Player } from '../types';
-import { genders, phone } from '../lib/format';
 import { Button } from './Button';
-import { Choice, DateField, Field, Pair } from './Field';
+import { Cards, DateField, Field, Pair, Pills, SportTiles } from './Field';
 import { Avatar } from './Players';
 import { Loading, Problem, Screen } from './Screen';
 import { useToast } from './Toast';
-import { Section } from './Type';
+import { Section, Small } from './Type';
 
-/** Adds a child, or changes one when `player` is given. */
-export function ChildForm({ player, lastName, onSaved }: { player?: Player; lastName?: string; onSaved: (player: Player) => void }) {
+type Props = { player?: Player; lastName?: string; onSaved: (player: Player) => void };
+
+/** Adds a child in three short steps, or changes one on a single page when `player` is given. */
+export function ChildForm({ player, lastName, onSaved }: Props) {
   const [options, setOptions] = useState<Options | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -27,8 +32,27 @@ export function ChildForm({ player, lastName, onSaved }: { player?: Player; last
   return options ? <Form {...{ player, lastName, onSaved, options }} /> : <Loading />;
 }
 
-function Form({ player, lastName, onSaved, options }: { player?: Player; lastName?: string; onSaved: (player: Player) => void; options: Options }) {
+/** The fields of each step, with what to say when a needed one is empty. The server checks everything again. */
+const STEPS: { title: string; intro: string; needed: Record<string, string>; other: string[] }[] = [
+  {
+    title: 'Who is playing?',
+    intro: 'Tell us about your child.',
+    needed: { first_name: 'Please fill in the first name.', last_name: 'Please fill in the last name.', date_of_birth: 'Please fill in the date of birth.', gender: 'Please choose a gender.' },
+    other: [],
+  },
+  { title: 'What do they play?', intro: 'You can change this later.', needed: { sport_id: 'Please choose a sport.', location_id: 'Please choose a location.' }, other: ['experience'] },
+  {
+    title: 'Emergency contact',
+    intro: 'Someone the coach can call during a session.',
+    needed: { emergency_name: 'Please fill in the name.', emergency_phone: 'Please fill in the phone number.' },
+    other: ['emergency_relationship'],
+  },
+];
+const stepOf = (field: string) => STEPS.findIndex((step) => field in step.needed || step.other.includes(field));
+
+function Form({ player, lastName, onSaved, options }: Props & { options: Options }) {
   const toast = useToast();
+  const [step, setStep] = useState(0);
   // A new child does not have an ID yet, so the photo waits here until the form is saved.
   const [photo, setPhoto] = useState<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
@@ -54,7 +78,7 @@ function Form({ player, lastName, onSaved, options }: { player?: Player; lastNam
         setRemovePhoto(false);
       }
     } catch {
-      toast('This photo could not be opened. Please try another one.');
+      toast('This photo could not be opened. Please try another one.', 'bad');
     }
   };
 
@@ -68,7 +92,7 @@ function Form({ player, lastName, onSaved, options }: { player?: Player; lastNam
         toast(player ? 'Changes saved' : `${saved.first_name} added`);
       } catch {
         // The details are saved, so do not make the parent fill in the form again.
-        toast('Saved, but the photo did not upload. Try it again from Edit.');
+        toast('Saved, but the photo did not upload. Try it again from Edit.', 'bad');
       }
       onSaved(saved);
     });
@@ -80,38 +104,97 @@ function Form({ player, lastName, onSaved, options }: { player?: Player; lastNam
   const face = { id: player?.id ?? 0, first_name: form.values.first_name, last_name: form.values.last_name, photo_url: removePhoto ? null : (player?.photo_url ?? null) };
   const hasPhoto = !!photo || !!face.photo_url;
 
-  return (
-    <Screen title={player ? `Edit ${player.first_name}` : 'Add a child'} message={form.message}>
-      <View style={styles.photo}>
-        <Avatar player={face} size={60} localPhoto={photo} />
-        <View style={styles.photoButtons}>
-          <Button kind="plain" title={hasPhoto ? 'Change photo' : 'Add a photo (optional)'} small onPress={choose} />
-          {hasPhoto && <Button kind="danger" title="Remove photo" onPress={() => { setPhoto(null); setRemovePhoto(true); }} small />}
-        </View>
-      </View>
+  // The server can refuse something from an earlier step, for example a child who is already on the account.
+  const refused = Object.keys(form.errors).join();
+  useEffect(() => {
+    const first = refused ? Math.min(...refused.split(',').map(stepOf).filter((index) => index >= 0)) : Infinity;
+    if (first !== Infinity) setStep(first);
+  }, [refused]);
 
+  const next = () => {
+    const missing = Object.entries(STEPS[step].needed).filter(([name]) => !form.values[name as keyof typeof form.values].trim());
+    if (missing.length > 0) form.setErrors(Object.fromEntries(missing));
+    else if (step < STEPS.length - 1) setStep(step + 1);
+    else void save();
+  };
+
+  // Going back in the header or with Android's back button returns to the step before, so nothing typed is lost.
+  const canGoBack = !player && step > 0;
+  useEffect(() => {
+    if (!canGoBack) return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      setStep((current) => current - 1);
+      return true;
+    });
+    return () => listener.remove();
+  }, [canGoBack]);
+
+  const about = (
+    <>
+      <View className="mb-7 items-center">
+        <Pressable onPress={choose} accessibilityRole="button" accessibilityLabel={hasPhoto ? 'Change photo' : 'Add a photo'} className="active:opacity-80">
+          {hasPhoto || face.first_name ? <Avatar player={face} size={108} localPhoto={photo} /> : <View className="h-[108px] w-[108px] items-center justify-center rounded-full bg-brand-tint"><UserRound size={44} color={color.brand} strokeWidth={1.7} /></View>}
+          <View className="absolute bottom-0 right-0 h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-lime"><Camera size={16} color={color.ink} strokeWidth={2.3} /></View>
+        </Pressable>
+        {hasPhoto ? <Button kind="danger" small icon={Trash2} title="Remove photo" onPress={() => { setPhoto(null); setRemovePhoto(true); }} className="mt-1" /> : <Small className="mt-3">Photo (optional)</Small>}
+      </View>
       <Pair>
         <Field label="First name" {...form.field('first_name')} autoCapitalize="words" autoComplete="off" />
         <Field label="Last name" {...form.field('last_name')} autoCapitalize="words" autoComplete="off" />
       </Pair>
       <DateField label="Date of birth" value={form.values.date_of_birth} onChange={(iso) => form.set('date_of_birth', iso)} error={form.errors.date_of_birth} />
-      <Choice label="Gender" options={(Object.keys(genders) as Gender[]).map((value) => ({ value, text: genders[value] }))} value={(form.values.gender as Gender) || null} onChange={(value) => form.set('gender', value)} error={form.errors.gender} />
-      <Choice label="Sport" options={withCurrent(options.sports, player?.sport).map((sport) => ({ value: String(sport.id), text: sport.name }))} value={form.values.sport_id || null} onChange={(value) => form.set('sport_id', value)} error={form.errors.sport_id} />
-      <Choice label="Training location" options={withCurrent(options.locations, player?.location).map((place) => ({ value: String(place.id), text: place.name, note: place.address }))} value={form.values.location_id || null} onChange={(value) => form.set('location_id', value)} error={form.errors.location_id} />
-      <Field label="Playing experience" optional multiline {...form.field('experience')} hint="For example: school club for one year." />
+      <Pills label="Gender" options={(Object.keys(genders) as Gender[]).map((value) => ({ value, text: genders[value] }))} value={(form.values.gender as Gender) || null} onChange={(value) => form.set('gender', value)} error={form.errors.gender} />
+    </>
+  );
+  const tennis = (
+    <>
+      <SportTiles label="Sport" options={withCurrent(options.sports, player?.sport).map((sport) => ({ value: String(sport.id), text: sport.name }))} value={form.values.sport_id || null} onChange={(value) => form.set('sport_id', value)} error={form.errors.sport_id} />
+      <Cards label="Training location" options={withCurrent(options.locations, player?.location).map((place) => ({ value: String(place.id), text: place.name, note: place.address }))} value={form.values.location_id || null} onChange={(value) => form.set('location_id', value)} error={form.errors.location_id} />
+      <Field label="Playing experience" icon={NotebookPen} optional multiline placeholder="For example: school club for one year" {...form.field('experience')} />
+    </>
+  );
+  const emergency = (
+    <>
+      <Field label="Name" icon={Contact} {...form.field('emergency_name')} autoCapitalize="words" autoComplete="off" />
+      <Field label="Phone" icon={Phone} {...form.field('emergency_phone')} placeholder="07700 900123" keyboardType="phone-pad" autoComplete="off" />
+      <Field label="Relationship" icon={HeartHandshake} optional placeholder="For example: grandparent" {...form.field('emergency_relationship')} />
+    </>
+  );
 
-      <Section style={styles.section}>Emergency contact</Section>
-      <Field label="Name" {...form.field('emergency_name')} autoCapitalize="words" autoComplete="off" />
-      <Field label="Phone" {...form.field('emergency_phone')} keyboardType="phone-pad" autoComplete="off" />
-      <Field label="Relationship" optional {...form.field('emergency_relationship')} hint="For example: grandparent." />
-      <Button title={player ? 'Save changes' : 'Add child'} onPress={save} busy={form.busy} style={styles.save} />
-    </Screen>
+  if (player) {
+    return (
+      <Screen title={`Edit ${player.first_name}`} message={form.message}>
+        {about}
+        <Part title="Tennis">{tennis}</Part>
+        <Part title="Emergency contact">{emergency}</Part>
+        <Button title="Save changes" onPress={save} busy={form.busy} className="mt-2" />
+      </Screen>
+    );
+  }
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          gestureEnabled: !canGoBack,
+          headerBackVisible: !canGoBack,
+          headerLeft: canGoBack ? () => <Pressable onPress={() => setStep(step - 1)} hitSlop={14} accessibilityRole="button" accessibilityLabel="Previous step" className="h-9 w-9 items-center justify-center"><ChevronLeft size={27} color={color.ink} strokeWidth={2.2} /></Pressable> : undefined,
+        }}
+      />
+      {/* A new key starts each step at the top. */}
+      <Screen key={step} message={form.message}>
+        <View className="mb-7 mt-1 flex-row gap-2" accessible accessibilityLabel={`Step ${step + 1} of ${STEPS.length}`}>
+          {STEPS.map((item, index) => <View key={item.title} className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-brand' : 'bg-line'}`} />)}
+        </View>
+        <Section className="text-[26px] leading-[32px] tracking-[-0.5px]">{STEPS[step].title}</Section>
+        <Small className="mb-7 mt-1.5 text-[16px] leading-[23px]">{STEPS[step].intro}</Small>
+        {[about, tennis, emergency][step]}
+        <Button title={step === STEPS.length - 1 ? 'Add child' : 'Continue'} onPress={next} busy={form.busy} className="mt-2" />
+      </Screen>
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  photo: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 16 },
-  photoButtons: { flexShrink: 1, alignItems: 'flex-start' },
-  section: { marginTop: 8, marginBottom: 12 },
-  save: { marginTop: 8 },
-});
+const Part = ({ title, children }: { title: string; children: ReactNode }) => (
+  <View className="mt-4 border-t border-line pt-7"><Section className="mb-5 text-[20px]">{title}</Section>{children}</View>
+);

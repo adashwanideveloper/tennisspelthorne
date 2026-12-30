@@ -1,28 +1,19 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
-import { color } from '../theme';
+import { Text, type TextProps } from 'react-native';
 
-/** All text uses the phone's own font: San Francisco on iPhone, Roboto on Android. */
-export function Heading({ style, ...props }: TextProps) {
-  return <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} {...props} style={[styles.heading, style]} />;
+/** The typeface is Figtree; sizes follow the phone's text size setting up to a limit that still fits. */
+export function Heading({ className = '', ...props }: TextProps) {
+  return <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} {...props} className={`text-[28px] leading-[34px] font-bold tracking-[-0.6px] text-ink ${className}`} />;
 }
 
 /** The title above a group on a page. */
-export function Section({ style, ...props }: TextProps) {
-  return <Text accessibilityRole="header" maxFontSizeMultiplier={1.5} {...props} style={[styles.section, style]} />;
+export function Section({ className = '', ...props }: TextProps) {
+  return <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} {...props} className={`text-[18px] leading-[24px] font-bold tracking-[-0.2px] text-ink ${className}`} />;
 }
 
-export function Body({ style, muted, ...props }: TextProps & { muted?: boolean }) {
-  return <Text {...props} style={[styles.body, muted && styles.muted, style]} />;
+export function Body({ className = '', muted, ...props }: TextProps & { muted?: boolean }) {
+  return <Text {...props} className={`text-[16px] leading-[24px] font-normal ${muted ? 'text-slate' : 'text-ink'} ${className}`} />;
 }
 
-export function Small({ style, ...props }: TextProps) {
-  return <Text {...props} style={[styles.small, style]} />;
+export function Small({ className = '', ...props }: TextProps) {
+  return <Text {...props} className={`text-[14px] leading-[19px] font-normal text-slate ${className}`} />;
 }
-
-const styles = StyleSheet.create({
-  heading: { fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3, color: color.ink },
-  section: { fontSize: 16, lineHeight: 21, fontWeight: '600', color: color.ink },
-  body: { fontSize: 15.5, lineHeight: 22, color: color.ink },
-  muted: { color: color.slate },
-  small: { fontSize: 13.5, lineHeight: 18, color: color.slate },
-});

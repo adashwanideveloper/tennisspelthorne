@@ -38,7 +38,7 @@ export default function Verify() {
             toast('New code sent');
             return resend_in;
           } catch (error) {
-            toast((error as Error).message);
+            toast((error as Error).message, 'bad');
             return 0;
           }
         }}

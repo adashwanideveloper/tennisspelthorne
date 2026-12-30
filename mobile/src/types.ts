@@ -57,4 +57,4 @@ export type Page = {
 };
 
 /** A membership on sale. `path` is its page on the website. */
-export type Plan = { id: number; name: string; price: string; period: string; path: string };
+export type Plan = { id: number; name: string; price: string; period: string; features: string[]; path: string };

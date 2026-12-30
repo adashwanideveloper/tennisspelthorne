@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import 'uniwind';
+@import 'heroui-native/styles';
+
+@source '../node_modules/heroui-native/lib';
+
+/* Colours, corners and typeface of the whole app. Keep the colours in step with src/theme.ts. No gradients. */
+@theme static {
+  --font-normal: 'Figtree_400Regular';
+  --font-medium: 'Figtree_500Medium';
+  --font-semibold: 'Figtree_600SemiBold';
+  --font-bold: 'Figtree_700Bold';
+
+  --color-ink: #0e1a24;
+  --color-slate: #5a6875;
+  --color-line: #e4eaf0;
+  --color-mist: #f3f6f9;
+  --color-brand: #0069a8;
+  --color-brand-tint: #e5f1f9;
+  --color-navy: #0a2f49;
+  --color-lime: #a5e02a;
+  --color-lime-tint: #f0fad7;
+
+  /* The library mixes these from the others, but its press effect only reads plain colours. */
+  --color-default-hover: #e0e8ee;
+  --color-accent-hover: #005a91;
+  --color-danger-hover: #b32a23;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --radius: 0.5rem;
+      --field-radius: 1rem;
+      --background: #ffffff;
+      --foreground: #0e1a24;
+      --surface: #ffffff;
+      --muted: #5a6875;
+      --default: #edf2f6;
+      --default-foreground: #0e1a24;
+      --fill: #f3f6f9;
+      --accent: #0069a8;
+      --accent-foreground: #ffffff;
+      --field-background: #f3f6f9;
+      --field-foreground: #0e1a24;
+      --field-placeholder: #7c8995;
+      --danger: #d0342c;
+      --danger-foreground: #ffffff;
+      --success: #a5e02a;
+      --success-foreground: #0e1a24;
+      --border: #e4eaf0;
+      --separator: #e4eaf0;
+    }
+    /* The app is always light (see app/_layout.tsx), but both themes must have the same variables. */
+    @variant dark {
+      --radius: 0.5rem;
+      --field-radius: 1rem;
+    }
+  }
+}

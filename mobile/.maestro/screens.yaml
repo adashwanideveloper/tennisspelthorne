@@ -1,0 +1,88 @@
+# Walks through the finished app on a simulated phone and keeps a picture of each screen.
+# Run by .github/workflows/app-screens.yml. SERVER is the backend's address as the phone sees it.
+appId: com.spelthornecommunitytennis.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
+- takeScreenshot: 01-welcome
+- tapOn: 'Test version.*'
+- tapOn: 'Address'
+- inputText: ${SERVER}
+- takeScreenshot: 02-server
+- tapOn: 'Connect'
+- extendedWaitUntil: { visible: 'Create account', timeout: 20000 }
+- tapOn: 'Create account'
+- extendedWaitUntil: { visible: 'Create your account', timeout: 10000 }
+- tapOn: 'First name'
+- inputText: 'Nina'
+- takeScreenshot: 03-register-typing
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible: { element: 'Continue', direction: DOWN }
+- tapOn: 'Continue'
+- extendedWaitUntil: { visible: 'Please check the highlighted fields.', timeout: 20000 }
+- takeScreenshot: 04-register-errors
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: 'Log in', timeout: 60000 }
+- tapOn: 'Log in'
+- extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
+- tapOn: 'Email or Player ID'
+- inputText: 'alex.morgan@example.com'
+- tapOn: 'Password'
+- inputText: 'password'
+- takeScreenshot: 05-login
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Your players', timeout: 30000 }
+# iPhones offer to save the password.
+- tapOn: { text: 'Not Now', optional: true }
+- takeScreenshot: 06-home
+- tapOn: 'Membership'
+- extendedWaitUntil: { visible: 'Choose Junior Tots Plan', timeout: 20000 }
+- takeScreenshot: 07-membership
+- tapOn: 'Account'
+- extendedWaitUntil: { visible: 'Your details', timeout: 10000 }
+- takeScreenshot: 08-account
+- tapOn: 'Home'
+- tapOn: 'Mia Morgan.*'
+- extendedWaitUntil: { visible: 'Edit Mia', timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: 09-child
+- tapOn: 'Edit Mia'
+- extendedWaitUntil: { visible: 'Remove photo|Photo \(optional\)', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 10-edit
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: 'Add child', timeout: 60000 }
+- tapOn: 'Add child'
+- extendedWaitUntil: { visible: 'Who is playing\?', timeout: 20000 }
+- tapOn: 'First name'
+- inputText: 'Zoe'
+- tapOn: 'Date of birth'
+- inputText: '14052019'
+- takeScreenshot: 11-add-typing
+- tapOn: 'Who is playing\?'
+- scrollUntilVisible: { element: 'Prefer not to say', direction: DOWN }
+- tapOn: 'Girl or woman'
+- scrollUntilVisible: { element: 'Continue', direction: DOWN }
+- tapOn: 'Continue'
+- extendedWaitUntil: { visible: 'What do they play\?', timeout: 10000 }
+- tapOn: 'Pickleball'
+- tapOn: 'Fordbridge Park'
+- waitForAnimationToEnd
+- takeScreenshot: 12-tennis
+- scrollUntilVisible: { element: 'Continue', direction: DOWN }
+- tapOn: 'Continue'
+- extendedWaitUntil: { visible: 'Emergency contact', timeout: 10000 }
+- tapOn: 'Name'
+- inputText: 'Pat Morgan'
+- tapOn: 'Phone'
+- inputText: '07700900300'
+- tapOn: 'Emergency contact'
+- takeScreenshot: 13-emergency
+- scrollUntilVisible: { element: 'Add child', direction: DOWN }
+- tapOn: 'Add child'
+- extendedWaitUntil: { visible: 'Zoe added', timeout: 30000 }
+- takeScreenshot: 14-added

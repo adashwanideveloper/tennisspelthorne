@@ -37,5 +37,5 @@ export function useForm<T extends Record<string, string>>(initial: T) {
     }
   };
 
-  return { values, set, field, errors, message, busy, submit };
+  return { values, set, field, errors, setErrors, message, busy, submit };
 }

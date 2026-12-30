@@ -75,17 +75,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void start();
   }, [end, start]);
 
-  const reloadPlayers = useCallback(async () => {
+  // The home screen and a new login ask at the same moment, so they share one request.
+  const loading = useRef<{ visit: number; done: Promise<void> } | null>(null);
+  const reloadPlayers = useCallback(() => {
     const current = visit.current;
-    try {
-      const list = await api<Player[]>('GET', '/children');
-      if (current !== visit.current) return;
-      setPlayers(list);
-      setPlayersError(null);
-    } catch (error) {
-      if (current === visit.current) setPlayersError((error as Error).message);
-    }
+    if (loading.current?.visit === current) return loading.current.done;
+    const done = api<Player[]>('GET', '/children')
+      .then(
+        (list) => {
+          if (current !== visit.current) return;
+          setPlayers(list);
+          setPlayersError(null);
+        },
+        (error: Error) => {
+          if (current === visit.current) setPlayersError(error.message);
+        },
+      )
+      .finally(() => {
+        if (loading.current?.visit === current) loading.current = null;
+      });
+    loading.current = { visit: current, done };
+    return done;
   }, []);
+
+  // The home screen can stay open behind a logout, so it does not notice the next login by itself.
+  const parent = user?.role === 'parent' ? user.code : null;
+  useEffect(() => {
+    if (parent) void reloadPlayers();
+  }, [parent, reloadPlayers]);
 
   const value = useMemo<Session>(
     () => ({

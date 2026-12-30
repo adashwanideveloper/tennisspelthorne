@@ -1,39 +1,29 @@
+import { InputOTP } from 'heroui-native/input-otp';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { color } from '../theme';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Button } from './Button';
 import { FieldError } from './Field';
 
 const LENGTH = 6;
 
-/** One real text field with six boxes drawn behind it, so pasting and the iPhone's "From Mail" code both work. */
+/** Six boxes over one real text field, so pasting and the iPhone's "From Mail" code both work. */
 export function CodeInput({ value, onChange, error }: { value: string; onChange: (code: string) => void; error?: string }) {
-  const [focused, setFocused] = useState(true);
   return (
-    <View style={styles.wrap}>
-      <View>
-        <View style={styles.boxes} aria-hidden>
-          {Array.from({ length: LENGTH }, (_, index) => (
-            <View key={index} style={[styles.box, focused && index === Math.min(value.length, LENGTH - 1) && styles.active, !!error && styles.wrong]}>
-              <Text style={styles.digit} allowFontScaling={false}>{value[index] ?? ''}</Text>
-            </View>
-          ))}
-        </View>
-        <TextInput
-          style={styles.input}
-          value={value}
-          onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, LENGTH))}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoComplete="one-time-code"
-          accessibilityLabel="6-digit code"
-          accessibilityHint={error}
-          caretHidden
-          autoFocus
-        />
-      </View>
+    <View className="mb-6">
+      <InputOTP
+        variant="secondary"
+        value={value}
+        onChange={(text) => onChange(text.replace(/\D/g, '').slice(0, LENGTH))}
+        maxLength={LENGTH}
+        isInvalid={!!error}
+        inputMode="numeric"
+        textInputProps={{ accessibilityLabel: '6-digit code', accessibilityHint: error, autoFocus: true, ...(Platform.OS === 'web' && { style: [StyleSheet.absoluteFill, { opacity: 0 }] }) }}
+        className="w-full"
+      >
+        <InputOTP.Group className="w-full gap-2.5">
+          {Array.from({ length: LENGTH }, (_, index) => <InputOTP.Slot key={index} index={index} className={`h-[60px] w-auto flex-1 ${error ? 'border-[1.5px] border-danger' : ''}`} />)}
+        </InputOTP.Group>
+      </InputOTP>
       <FieldError text={error} />
     </View>
   );
@@ -61,13 +51,3 @@ export function ResendButton({ wait, onResend }: { wait: number; onResend: () =>
 
   return <Button kind="plain" title={left > 0 ? `New code in ${left} seconds` : 'Send a new code'} disabled={left > 0} busy={busy} onPress={resend} />;
 }
-
-const styles = StyleSheet.create({
-  wrap: { marginBottom: 16 },
-  boxes: { flexDirection: 'row', gap: 8 },
-  box: { flex: 1, height: 52, borderRadius: 10, borderWidth: 1, borderColor: color.fieldLine, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
-  active: { borderColor: color.brand, backgroundColor: color.brandTint },
-  wrong: { borderColor: color.red },
-  digit: { fontSize: 22, fontWeight: '600', color: color.ink },
-  input: { ...StyleSheet.absoluteFill, color: 'transparent', fontSize: 1, outlineStyle: 'none' } as object,
-});

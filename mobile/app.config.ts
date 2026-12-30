@@ -20,7 +20,7 @@ const config: ExpoConfig = {
   version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
-  backgroundColor: '#F5F7F9',
+  backgroundColor: '#FFFFFF',
   icon: './assets/icon.png',
   ios: {
     buildNumber: String(buildNumber),

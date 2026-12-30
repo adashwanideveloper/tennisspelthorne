@@ -1,60 +1,48 @@
+import { ChevronRight, type LucideIcon } from '../icons';
 import { Children, type ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, hairline, radius } from '../theme';
-import { Icon } from './Icon';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { color } from '../theme';
+import { IconTile } from './Icon';
 import { Section } from './Type';
 
-export function Group({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) {
+export function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <View style={styles.wrap}>
-      {(title || action) && <View style={styles.head}><Section>{title}</Section>{action}</View>}
-      <View style={styles.group}>
-        {Children.toArray(children).map((child, index) => <View key={index} style={index > 0 && styles.divided}>{child}</View>)}
-      </View>
+    <View className="mb-7">
+      {title && <Section className="mb-3">{title}</Section>}
+      <View className="overflow-hidden rounded-[24px] bg-mist py-1.5" style={{ borderCurve: 'continuous' }}>{Children.toArray(children)}</View>
     </View>
   );
 }
 
+const ROW = 'min-h-[60px] flex-row items-center gap-3.5 px-4 py-2.5';
+
 /** A label and its value. With `href`, tapping calls, emails or opens the map. */
-export function Fact({ label, value, href }: { label: string; value: string; href?: string }) {
+export function Fact({ icon, label, value, href }: { icon: LucideIcon; label: string; value: string; href?: string }) {
   const content = (
     <>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={[styles.value, !!href && styles.linkText]} selectable={!href}>{value}</Text>
+      <IconTile icon={icon} tint="bg-white" />
+      <View className="flex-1">
+        <Text className="text-[13px] leading-[18px] font-medium text-slate">{label}</Text>
+        <Text className={`text-[16px] leading-[22px] font-semibold ${href ? 'text-brand' : 'text-ink'}`} selectable={!href}>{value}</Text>
+      </View>
     </>
   );
   return href ? (
-    <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="link" accessibilityLabel={`${label}, ${value}`} onPress={() => Linking.openURL(href).catch(() => {})}>{content}</Pressable>
+    <Pressable className={`${ROW} active:opacity-60`} accessibilityRole="link" accessibilityLabel={`${label}, ${value}`} onPress={() => Linking.openURL(href).catch(() => {})}>{content}</Pressable>
   ) : (
-    <View style={styles.row} accessible accessibilityLabel={`${label}, ${value}`}>{content}</View>
+    <View className={ROW} accessible accessibilityLabel={`${label}, ${value}`}>{content}</View>
   );
 }
 
-export function LinkRow({ title, note, value, onPress }: { title: string; note?: string; value?: string; onPress: () => void }) {
+export function LinkRow({ icon, title, note, onPress }: { icon: LucideIcon; title: string; note?: string; onPress: () => void }) {
   return (
-    <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={[title, value, note].filter(Boolean).join(', ')} onPress={onPress}>
-      <View style={styles.flex}>
-        <Text style={styles.linkTitle}>{title}</Text>
-        {note && <Text style={styles.note}>{note}</Text>}
+    <Pressable className={`${ROW} active:opacity-60`} accessibilityRole="button" accessibilityLabel={[title, note].filter(Boolean).join(', ')} onPress={onPress}>
+      <IconTile icon={icon} tint="bg-white" />
+      <View className="flex-1">
+        <Text className="text-[16px] leading-[22px] font-semibold text-ink">{title}</Text>
+        {note && <Text className="text-[14px] leading-[18px] font-normal text-slate">{note}</Text>}
       </View>
-      {value && <Text style={styles.price}>{value}</Text>}
-      <Icon name="next" size={16} color={color.faint} />
+      <ChevronRight size={20} color={color.faint} />
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  wrap: { marginBottom: 20 },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  group: { backgroundColor: color.white, borderRadius: radius, borderWidth: hairline, borderColor: color.fieldLine, overflow: 'hidden' },
-  divided: { borderTopWidth: hairline, borderTopColor: color.line },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 46, paddingHorizontal: 14, paddingVertical: 11 },
-  pressed: { backgroundColor: color.brandTint },
-  label: { fontSize: 15, lineHeight: 20, color: color.slate, alignSelf: 'flex-start' },
-  value: { flex: 1, textAlign: 'right', fontSize: 15, lineHeight: 20, color: color.ink },
-  linkText: { color: color.brand, fontWeight: '500' },
-  linkTitle: { fontSize: 15.5, lineHeight: 21, color: color.ink },
-  note: { fontSize: 13.5, lineHeight: 18, color: color.slate, marginTop: 1 },
-  price: { fontSize: 15, fontWeight: '600', color: color.ink },
-});

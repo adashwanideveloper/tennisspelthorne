@@ -1,46 +1,41 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Settings2 } from '../icons';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand } from '../brand';
 import { Button } from '../components/Button';
 import { ScreenStatusBar } from '../components/Screen';
-import { Body } from '../components/Type';
+import { Body, Heading } from '../components/Type';
 import { CAN_CHANGE_SERVER, getApiUrl } from '../config';
-import { color } from '../theme';
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  // Beside the photo on tablets and phones held sideways, under it otherwise.
+  // Beside the photo on tablets and phones held sideways, over its lower edge otherwise.
   const beside = width > height && width >= 640;
 
   return (
-    <View style={[styles.page, beside && styles.row]}>
+    <View className={`flex-1 bg-white ${beside ? 'flex-row' : ''}`}>
       <ScreenStatusBar style="light" />
-      <View style={styles.half} aria-hidden>
-        <Image source={require('../../assets/welcome.jpg')} style={styles.photo} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View className="flex-1 overflow-hidden bg-brand-tint" aria-hidden>
+        <Image source={require('../../assets/welcome.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '46%', top: '40%' }} accessibilityIgnoresInvertColors />
       </View>
-      <ScrollView style={beside ? styles.half : styles.panel} contentContainerStyle={[styles.content, beside && styles.centre, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]} bounces={false}>
-        <Image source={brand.logo} style={{ height: 92, width: 92 * brand.logoShape }} resizeMode="contain" accessibilityLabel={brand.name} />
-        <Body muted style={styles.text}>Your family's players, memberships and club details in one place.</Body>
-        <View style={styles.buttons}>
+      <ScrollView
+        className={beside ? 'flex-1' : '-mt-9 rounded-t-[36px] bg-white'}
+        style={{ borderCurve: 'continuous', ...(!beside && { flexGrow: 0, flexShrink: 0 }) }}
+        contentContainerStyle={{ width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 24, paddingTop: beside ? 24 + insets.top : 28, paddingBottom: Math.max(insets.bottom, 16) + 8, ...(beside && { flexGrow: 1, justifyContent: 'center' }) }}
+        bounces={false}
+      >
+        <Image source={brand.logo} style={{ height: 76, width: 76 * brand.logoShape }} contentFit="contain" accessibilityLabel={brand.name} />
+        <Heading className="mt-5 text-[34px] leading-[39px] tracking-[-1px]">Tennis for the whole family</Heading>
+        <Body muted className="mb-7 mt-2.5">Your players, memberships and club details in one place.</Body>
+        <View className="gap-3">
           <Button title="Create account" onPress={() => router.push('/register')} />
-          <Button title="Log in" kind="outline" onPress={() => router.push('/login')} />
-          {CAN_CHANGE_SERVER && <Button title={getApiUrl() ? 'Test version: change server' : 'Test version: enter server address'} kind="plain" small onPress={() => router.push('/server')} />}
+          <Button title="Log in" kind="soft" onPress={() => router.push('/login')} />
+          {CAN_CHANGE_SERVER && <Button title={getApiUrl() ? 'Test version: change server' : 'Test version: enter server address'} kind="plain" small icon={Settings2} onPress={() => router.push('/server')} />}
         </View>
       </ScrollView>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: color.white },
-  row: { flexDirection: 'row' },
-  half: { flex: 1, overflow: 'hidden' },
-  photo: { position: 'absolute', width: '100%', height: '100%' },
-  panel: { flexGrow: 0, flexShrink: 0 },
-  content: { width: '100%', maxWidth: 400, alignSelf: 'center', alignItems: 'center', paddingHorizontal: 24, paddingTop: 24 },
-  centre: { flexGrow: 1, justifyContent: 'center' },
-  text: { marginTop: 14, marginBottom: 22, textAlign: 'center', maxWidth: 300 },
-  buttons: { gap: 10, alignSelf: 'stretch' },
-});

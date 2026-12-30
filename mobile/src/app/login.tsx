@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Lock, UserRound } from '../icons';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { Screen } from '../components/Screen';
@@ -24,11 +25,11 @@ export default function Login() {
     });
 
   return (
-    <Screen title="Log in" intro="Parents use their email. Children use their Player ID." message={form.message ?? notice}>
-      <Field label="Email or Player ID" {...form.field('login')} keyboardType="email-address" autoComplete="username" textContentType="username" autoCapitalize="none" autoCorrect={false} />
-      <Field label="Password" password {...form.field('password')} autoComplete="current-password" textContentType="password" onSubmitEditing={save} returnKeyType="go" />
-      <Button title="Log in" onPress={save} busy={form.busy} />
-      <Button title="Forgot your password?" kind="plain" onPress={() => router.push({ pathname: '/forgot', params: { email: form.values.login.includes('@') ? form.values.login : '' } })} />
+    <Screen title="Welcome back" intro="Parents use their email. Children use their Player ID." message={form.message ?? notice}>
+      <Field label="Email or Player ID" icon={UserRound} {...form.field('login')} keyboardType="email-address" autoComplete="username" textContentType="username" autoCapitalize="none" autoCorrect={false} />
+      <Field label="Password" icon={Lock} password {...form.field('password')} autoComplete="current-password" textContentType="password" onSubmitEditing={save} returnKeyType="go" />
+      <Button title="Log in" onPress={save} busy={form.busy} className="mt-2" />
+      <Button title="Forgot your password?" kind="plain" className="mt-2" onPress={() => router.push({ pathname: '/forgot', params: { email: form.values.login.includes('@') ? form.values.login : '' } })} />
     </Screen>
   );
 }

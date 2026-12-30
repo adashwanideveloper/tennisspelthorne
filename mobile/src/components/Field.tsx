@@ -1,109 +1,111 @@
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { color, hairline } from '../theme';
-import { Icon } from './Icon';
+import { Checkbox } from 'heroui-native/checkbox';
+import { InputGroup } from 'heroui-native/input-group';
+import { Label } from 'heroui-native/label';
+import { TextField } from 'heroui-native/text-field';
+import { Check as CheckIcon, CalendarDays, Eye, EyeOff, type LucideIcon } from '../icons';
+import { useState, type ReactNode } from 'react';
+import { Pressable, Text, View, type TextInputProps } from 'react-native';
+import { age } from '../lib/format';
+import { color } from '../theme';
+import { SportIcon } from './Icon';
+import { tick } from './Toast';
 
 export function FieldError({ text }: { text?: string }) {
-  return text ? <Text style={styles.error} accessibilityLiveRegion="polite">{text}</Text> : null;
+  return text ? <Text className="mt-1.5 px-1 text-[14px] leading-[19px] font-medium text-danger" accessibilityLiveRegion="polite">{text}</Text> : null;
 }
 
-type InputRef = ComponentRef<typeof TextInput>;
+const LabelText = ({ children, optional }: { children: string; optional?: boolean }) => (
+  <Text className="mb-2 px-1 text-[15px] leading-[20px] font-semibold text-ink" maxFontSizeMultiplier={1.4}>{children}{optional && <Text className="font-normal text-slate"> (optional)</Text>}</Text>
+);
 
-type FieldProps = TextInputProps & { label: string; error?: string; hint?: string; optional?: boolean; password?: boolean };
+type FieldProps = TextInputProps & { label: string; icon?: LucideIcon; error?: string; hint?: string; optional?: boolean; password?: boolean; suffix?: ReactNode };
 
-export function Field({ label, error, hint, optional, password, style, ...input }: FieldProps) {
-  const ref = useRef<InputRef>(null);
-  const [focused, setFocused] = useState(false);
+export function Field({ label, icon: Icon, error, hint, optional, password, suffix, ...input }: FieldProps) {
   const [visible, setVisible] = useState(false);
+  const end = password ? (
+    <Pressable onPress={() => setVisible(!visible)} hitSlop={14} accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}>
+      {visible ? <EyeOff size={20} color={color.slate} /> : <Eye size={20} color={color.slate} />}
+    </Pressable>
+  ) : suffix;
 
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.label} onPress={() => ref.current?.focus()} accessible={false}>{label}{optional && <Text style={styles.optional}> (optional)</Text>}</Text>
-      <View style={[styles.box, input.multiline && styles.tall, focused && styles.focused, !!error && styles.wrong]}>
-        <TextInput
-          ref={ref}
+    <TextField isInvalid={!!error} className="mb-4 gap-0">
+      <LabelText optional={optional}>{label}</LabelText>
+      <InputGroup>
+        {Icon && <InputGroup.Prefix isDecorative className={`pl-4 pr-3 ${input.multiline ? 'justify-start pt-[17px]' : ''}`}><Icon size={20} color={error ? color.red : color.slate} strokeWidth={1.9} /></InputGroup.Prefix>}
+        <InputGroup.Input
+          variant="secondary"
           accessibilityLabel={label}
           accessibilityHint={error ?? hint}
-          style={[styles.input, input.multiline && styles.multiline, style]}
-          selectionColor={color.brand}
-          cursorColor={color.brand}
+          className={`text-[17px] font-medium ${input.multiline ? 'min-h-[104px] py-4 leading-[24px] web:resize-none' : 'min-h-[56px]'} ${Icon ? '' : 'pl-4'} web:outline-none web:border-[1.5px] ${error ? 'web:border-danger' : 'web:border-transparent web:focus:border-accent'}`}
+          {...(input.multiline ? { textAlignVertical: 'top' } : {})}
           {...(password ? { secureTextEntry: !visible, autoCapitalize: 'none', autoCorrect: false } : {})}
           {...input}
-          onFocus={(event) => { setFocused(true); input.onFocus?.(event); }}
-          onBlur={(event) => { setFocused(false); input.onBlur?.(event); }}
         />
-        {password && (
-          <Pressable onPress={() => setVisible(!visible)} hitSlop={12} accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}>
-            <Text style={styles.show}>{visible ? 'Hide' : 'Show'}</Text>
-          </Pressable>
-        )}
-      </View>
-      {error ? <FieldError text={error} /> : hint ? <Text style={styles.hint}>{hint}</Text> : null}
-    </View>
+        {end && <InputGroup.Suffix className="px-4">{end}</InputGroup.Suffix>}
+      </InputGroup>
+      {error ? <FieldError text={error} /> : hint ? <Text className="mt-1.5 px-1 text-[14px] leading-[19px] font-normal text-slate">{hint}</Text> : null}
+    </TextField>
   );
 }
 
 /** Two short fields next to each other. */
 export function Pair({ children }: { children: [ReactNode, ReactNode] }) {
-  return <View style={styles.pair}><View style={styles.half}>{children[0]}</View><View style={styles.half}>{children[1]}</View></View>;
+  return <View className="flex-row gap-3"><View className="min-w-0 flex-1">{children[0]}</View><View className="min-w-0 flex-1">{children[1]}</View></View>;
 }
 
-/** A birthday typed as day, month and year: quicker than scrolling a date wheel back many years. */
-export function DateField({ label, value, onChange, error }: { label: string; value: string; onChange: (iso: string) => void; error?: string }) {
-  const [parts, setParts] = useState(() => {
-    const [year = '', month = '', day = ''] = value.split('-');
-    return { day: day.replace(/^0/, ''), month: month.replace(/^0/, ''), year };
-  });
-  const monthRef = useRef<InputRef>(null);
-  const yearRef = useRef<InputRef>(null);
+const GAP = ' / ';
 
-  const update = (part: keyof typeof parts, text: string) => {
-    const digits = text.replace(/\D/g, '');
-    const next = { ...parts, [part]: digits };
-    setParts(next);
-    onChange(next.day || next.month || next.year ? `${next.year.padStart(4, '0')}-${next.month.padStart(2, '0')}-${next.day.padStart(2, '0')}` : '');
-    if (part === 'day' && (digits.length === 2 || Number(digits) > 3)) monthRef.current?.focus();
-    if (part === 'month' && (digits.length === 2 || Number(digits) > 1)) yearRef.current?.focus();
+/** "5" becomes "05" at once, because no day starts with a 5. The same for months from 2. */
+function dateDigits(text: string) {
+  let digits = text.replace(/\D/g, '');
+  if (Number(digits[0]) > 3) digits = `0${digits}`;
+  if (digits.length > 2 && Number(digits[2]) > 1) digits = `${digits.slice(0, 2)}0${digits.slice(2)}`;
+  return digits.slice(0, 8);
+}
+
+/** A birthday typed as 14 / 05 / 2018: quicker than scrolling a calendar back many years. */
+export function DateField({ label, value, onChange, error }: { label: string; value: string; onChange: (iso: string) => void; error?: string }) {
+  const [digits, setDigits] = useState(() => value.split('-').reverse().join(''));
+
+  const update = (text: string) => {
+    const next = dateDigits(text);
+    setDigits(next);
+    // An unfinished date is sent as it is, so the server can say that it is not right.
+    onChange(next ? `${next.slice(4).padStart(4, '0')}-${next.slice(2, 4).padStart(2, '0')}-${next.slice(0, 2).padStart(2, '0')}` : '');
   };
 
-  const box = (part: keyof typeof parts, name: string, length: number, ref?: typeof monthRef) => (
-    <View style={[styles.box, styles.part, !!error && styles.wrong, { flex: length === 4 ? 1.4 : 1 }]}>
-      <TextInput ref={ref} style={styles.input} placeholder={name} placeholderTextColor={color.faint} value={parts[part]} onChangeText={(text) => update(part, text)} maxLength={length} keyboardType="number-pad" accessibilityLabel={`${label}, ${name}`} selectionColor={color.brand} cursorColor={color.brand} />
-    </View>
-  );
-
+  const years = digits.length === 8 ? age(value) : null;
   return (
-    <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.date}>{box('day', 'Day', 2)}{box('month', 'Month', 2, monthRef)}{box('year', 'Year', 4, yearRef)}</View>
-      <FieldError text={error} />
-    </View>
+    <Field
+      label={label}
+      icon={CalendarDays}
+      error={error}
+      value={[digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join(GAP)}
+      onChangeText={update}
+      placeholder={`DD${GAP}MM${GAP}YYYY`}
+      keyboardType="number-pad"
+      autoComplete="off"
+      maxLength={14}
+      suffix={years !== null && !error ? <Text className="text-[14px] font-semibold text-brand">{years === 1 ? '1 year' : `${years} years`}</Text> : null}
+    />
   );
 }
 
-/** Shows every option at once: short ones as small buttons in a row, ones with a note as a list. */
-export function Choice<T extends string | number>({ label, options, value, onChange, error }: { label: string; options: { value: T; text: string; note?: string | null }[]; value: T | null; onChange: (value: T) => void; error?: string }) {
-  const list = options.some((option) => option.note);
+type Option<T> = { value: T; text: string; note?: string | null };
+type ChoiceProps<T> = { label: string; options: Option<T>[]; value: T | null; onChange: (value: T) => void; error?: string };
+
+function ChoiceGroup<T>({ label, error, children, options, value, onChange }: Omit<ChoiceProps<T>, 'options'> & { options: Option<T>[]; children: (option: Option<T>, chosen: boolean) => { look: string; content: ReactNode } }) {
   return (
-    <View style={styles.wrap} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={list ? [styles.list, !!error && styles.wrong] : styles.chips}>
-        {options.map((option, index) => {
+    <View className="mb-5" accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <LabelText>{label}</LabelText>
+      <View className="flex-row flex-wrap gap-2.5">
+        {options.map((option) => {
           const chosen = option.value === value;
+          const { look, content } = children(option, chosen);
           return (
-            <Pressable
-              key={option.value}
-              onPress={() => onChange(option.value)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: chosen }}
-              accessibilityLabel={option.text}
-              style={({ pressed }) => (list ? [styles.option, index > 0 && styles.divided, pressed && styles.pressed] : [styles.chip, !!error && styles.wrong, pressed && styles.pressed, chosen && styles.chipOn])}
-            >
-              <View style={list && styles.flex}>
-                <Text style={[styles.optionText, chosen && styles.chosen]}>{option.text}</Text>
-                {!!option.note && <Text style={styles.note}>{option.note}</Text>}
-              </View>
-              {list && chosen && <Icon name="check" size={18} color={color.brand} />}
+            <Pressable key={String(option.value)} onPress={() => { tick(); onChange(option.value); }} accessibilityRole="radio" accessibilityState={{ checked: chosen }} accessibilityLabel={option.text} className={`active:opacity-80 ${look}`} style={{ borderCurve: 'continuous' }}>
+              {content}
             </Pressable>
           );
         })}
@@ -113,50 +115,68 @@ export function Choice<T extends string | number>({ label, options, value, onCha
   );
 }
 
+/** Short answers as pills. */
+export function Pills<T extends string>(props: ChoiceProps<T>) {
+  return (
+    <ChoiceGroup {...props}>
+      {(option, chosen) => ({
+        look: `min-h-[46px] justify-center rounded-full px-5 ${chosen ? 'bg-brand' : 'bg-mist'}`,
+        content: <Text className={`text-[16px] font-semibold ${chosen ? 'text-white' : 'text-ink'}`}>{option.text}</Text>,
+      })}
+    </ChoiceGroup>
+  );
+}
+
+/** Sports as large tiles with a picture. */
+export function SportTiles<T extends string>(props: ChoiceProps<T>) {
+  return (
+    <ChoiceGroup {...props}>
+      {(option, chosen) => ({
+        look: `min-w-[28%] grow basis-[28%] items-center gap-2 rounded-[20px] px-2 py-4 ${chosen ? 'bg-brand' : 'bg-mist'}`,
+        content: (
+          <>
+            <SportIcon name={option.text} size={30} ink={chosen ? color.white : color.brand} />
+            <Text className={`text-center text-[15px] font-semibold ${chosen ? 'text-white' : 'text-ink'}`} maxFontSizeMultiplier={1.2}>{option.text}</Text>
+          </>
+        ),
+      })}
+    </ChoiceGroup>
+  );
+}
+
+/** Answers with an explanation, one under the other. */
+export function Cards<T extends string>(props: ChoiceProps<T>) {
+  return (
+    <ChoiceGroup {...props}>
+      {(option, chosen) => ({
+        look: `w-full flex-row items-center gap-3 rounded-[20px] border-2 px-4 py-3.5 ${chosen ? 'border-brand bg-brand-tint' : 'border-mist bg-mist'}`,
+        content: (
+          <>
+            <View className="flex-1">
+              <Text className="text-[16px] leading-[22px] font-semibold text-ink">{option.text}</Text>
+              {!!option.note && <Text className="text-[14px] leading-[19px] font-normal text-slate">{option.note}</Text>}
+            </View>
+            <Dot on={chosen} />
+          </>
+        ),
+      })}
+    </ChoiceGroup>
+  );
+}
+
+/** The round mark at the end of a choice. */
+export function Dot({ on }: { on: boolean }) {
+  return <View className={`h-6 w-6 items-center justify-center rounded-full ${on ? 'bg-brand' : 'border-2 border-[#C9D3DC] bg-white'}`}>{on && <CheckIcon size={15} color={color.white} strokeWidth={3.2} />}</View>;
+}
+
 export function Check({ checked, onChange, error, children, label }: { checked: boolean; onChange: (checked: boolean) => void; error?: string; children: ReactNode; label: string }) {
   return (
-    <View style={styles.wrap}>
-      <View style={styles.check}>
-        <Pressable onPress={() => onChange(!checked)} hitSlop={12} accessibilityRole="checkbox" accessibilityState={{ checked }} accessibilityLabel={label} style={[styles.square, checked && styles.squareOn, !!error && !checked && styles.wrong]}>
-          {checked && <Icon name="check" size={15} color={color.white} />}
-        </Pressable>
-        <View style={styles.flex}>{children}</View>
+    <View className="mb-6 mt-1">
+      <View className="flex-row gap-3 px-1">
+        <Checkbox variant="secondary" isSelected={checked} onSelectedChange={(on) => { tick(); onChange(on); }} isInvalid={!!error && !checked} hitSlop={12} accessibilityLabel={label} />
+        <View className="flex-1">{children}</View>
       </View>
       <FieldError text={error} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  wrap: { marginBottom: 14 },
-  label: { fontSize: 14, lineHeight: 19, fontWeight: '500', color: color.ink, marginBottom: 6 },
-  optional: { fontWeight: '400', color: color.slate },
-  // The border width never changes, so nothing moves when a field gets the focus.
-  box: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.white, borderWidth: 1, borderColor: color.fieldLine, borderRadius: 10, paddingHorizontal: 12, minHeight: 46 },
-  tall: { alignItems: 'flex-start', paddingVertical: 10 },
-  part: { minWidth: 0 },
-  focused: { borderColor: color.brand },
-  wrong: { borderColor: color.red },
-  input: { flex: 1, minWidth: 0, fontSize: 16, color: color.ink, padding: 0, minHeight: 24, outlineStyle: 'none' } as object,
-  multiline: { minHeight: 64, textAlignVertical: 'top', lineHeight: 22 },
-  show: { fontSize: 14, fontWeight: '600', color: color.brand },
-  error: { color: color.red, fontSize: 13.5, lineHeight: 18, marginTop: 5 },
-  hint: { color: color.slate, fontSize: 13.5, lineHeight: 18, marginTop: 5 },
-  pair: { flexDirection: 'row', gap: 10 },
-  half: { flex: 1, minWidth: 0 },
-  date: { flexDirection: 'row', gap: 8 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: color.fieldLine, borderRadius: 10, backgroundColor: color.white, paddingHorizontal: 13, minHeight: 44, justifyContent: 'center' },
-  chipOn: { borderColor: color.brand, backgroundColor: color.brandTint },
-  list: { borderWidth: 1, borderColor: color.fieldLine, borderRadius: 10, overflow: 'hidden', backgroundColor: color.white },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 9, minHeight: 46 },
-  divided: { borderTopWidth: hairline, borderTopColor: color.line },
-  pressed: { backgroundColor: color.brandTint },
-  optionText: { fontSize: 15, lineHeight: 20, color: color.ink },
-  chosen: { fontWeight: '600', color: color.brandDeep },
-  note: { fontSize: 13, lineHeight: 17, color: color.slate, marginTop: 1 },
-  check: { flexDirection: 'row', gap: 11, paddingVertical: 4 },
-  square: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: color.faint, backgroundColor: color.white, alignItems: 'center', justifyContent: 'center' },
-  squareOn: { backgroundColor: color.brand, borderColor: color.brand },
-});

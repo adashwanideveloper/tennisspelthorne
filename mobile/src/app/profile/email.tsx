@@ -24,7 +24,7 @@ export default function ConfirmEmail() {
     <Screen title="Confirm your new email" intro={`We have sent a 6-digit code to ${user.pending_email}. Until you enter it, you keep logging in with ${user.email}.`} message={form.errors.code ? null : form.message}>
       <CodeInput value={form.values.code} error={form.errors.code} onChange={(code) => form.set('code', code)} />
       <Button title="Confirm email" onPress={check} busy={form.busy} disabled={form.values.code.length < 6} />
-      <Button title="Change the address or get a new code" kind="plain" onPress={() => router.replace('/profile/edit')} />
+      <Button title="Change address or get a new code" kind="plain" className="mt-2" onPress={() => router.replace('/profile/edit')} />
     </Screen>
   );
 }

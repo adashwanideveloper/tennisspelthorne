@@ -1,42 +1,40 @@
-import type { ColorValue } from 'react-native';
+import type { LucideIcon } from '../icons';
+import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { color } from '../theme';
 
-const LINES = {
-  back: 'm15 5-7 7 7 7',
-  next: 'm9 5 7 7-7 7',
-  check: 'm5 12.5 4.500 4.500L19 7.500',
-  plus: 'M12 5v14M5 12h14',
-};
-
-export function Icon({ name, size = 22, color }: { name: keyof typeof LINES; size?: number; color: string }) {
+/** An icon on a small coloured tile, used at the start of rows and quick actions. */
+export function IconTile({ icon: Icon, size = 42, tint = 'bg-brand-tint', ink = color.brand }: { icon: LucideIcon; size?: number; tint?: string; ink?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-      <Path d={LINES[name]} />
-    </Svg>
+    <View className={`items-center justify-center ${tint}`} style={{ width: size, height: size, borderRadius: size * 0.33, borderCurve: 'continuous' }}>
+      <Icon size={size * 0.48} color={ink} strokeWidth={2} />
+    </View>
   );
 }
 
-const TABS = {
-  home: <Path d="M3 10.500 12 3l9 7.500V21h-6v-6H9v6H3z" />,
-  membership: (
-    <>
-      <Rect x="2.500" y="5" width="19" height="14" rx="2.500" />
-      <Path d="M6 15h5" strokeLinecap="round" />
-      <Path d="M2.500 9.500h19" />
-    </>
-  ),
-  account: (
-    <>
-      <Circle cx="12" cy="8" r="4.200" />
-      <Path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7z" />
-    </>
-  ),
-};
-
-export function TabIcon({ name, color, focused }: { name: keyof typeof TABS; color: ColorValue; focused: boolean }) {
+/** The club adds sports in the Admin Panel, so the picture is chosen by name with a tennis ball as the default. */
+export function SportIcon({ name, size = 28, ink }: { name: string; size?: number; ink: string }) {
+  const line = { stroke: ink, strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={focused ? 2.200 : 1.700} strokeLinejoin="round">
-      {TABS[name]}
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {/pickle/i.test(name) ? (
+        <>
+          <Rect x="4" y="2.500" width="11" height="13" rx="4.500" {...line} />
+          <Path d="M9.500 15.500v5.500" {...line} />
+          <Circle cx="18.500" cy="17.500" r="3" {...line} />
+          <Path d="M8 7.500h.01M11 7.500h.01M8 10.800h.01M11 10.800h.01" {...line} />
+        </>
+      ) : /mini|tot/i.test(name) ? (
+        <>
+          <Circle cx="9" cy="9" r="6.300" {...line} />
+          <Path d="M9 2.700v12.600M2.700 9h12.600M13.500 13.500 20.500 20.500" {...line} />
+        </>
+      ) : (
+        <>
+          <Circle cx="12" cy="12" r="9" {...line} />
+          <Path d="M5.300 6.100c3.300 2.900 3.300 8.900 0 11.800M18.700 6.100c-3.300 2.900-3.300 8.900 0 11.800" {...line} />
+        </>
+      )}
     </Svg>
   );
 }

@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { Mail, MapPin, Phone } from '../../icons';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { PageBody } from '../../components/PageBody';
@@ -30,9 +31,9 @@ export default function PageScreen() {
       <PageBody text={page.body} />
       {(email || number || address) && (
         <Group>
-          {email && <Fact label="Email" value={email} href={`mailto:${email}`} />}
-          {number && <Fact label="Phone" value={phone(number)} href={`tel:${number}`} />}
-          {address && map && <Fact label="Address" value={address} href={map} />}
+          {email && <Fact icon={Mail} label="Email" value={email} href={`mailto:${email}`} />}
+          {number && <Fact icon={Phone} label="Phone" value={phone(number)} href={`tel:${number}`} />}
+          {address && map && <Fact icon={MapPin} label="Address" value={address} href={map} />}
         </Group>
       )}
     </Screen>

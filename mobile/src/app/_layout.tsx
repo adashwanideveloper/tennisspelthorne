@@ -1,33 +1,47 @@
+import '../global.css';
+import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
+import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
+import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { View } from 'react-native';
+import { HeroUINativeProvider } from 'heroui-native/provider';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Uniwind } from 'uniwind';
 import { Button } from '../components/Button';
 import { Problem } from '../components/Screen';
-import { ToastProvider } from '../components/Toast';
 import { CAN_CHANGE_SERVER } from '../config';
 import { SessionProvider, useSession } from '../lib/session';
 import { color } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
+// One light design, also on phones set to dark mode.
+Uniwind.setTheme('light');
 
 export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <SessionProvider>
-        <ToastProvider><Screens /></ToastProvider>
-      </SessionProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
+          <SessionProvider><Screens /></SessionProvider>
+        </HeroUINativeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
 function Screens() {
   const { status, user, retry, logOut } = useSession();
-  const ready = status !== 'starting';
+  const [fontsLoaded, fontError] = useFonts({ Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold });
+  // Without the typeface the app still works, with the phone's own font.
+  const ready = status !== 'starting' && (fontsLoaded || !!fontError);
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
@@ -40,7 +54,7 @@ function Screens() {
       <>
         <StatusBar style="dark" />
         <Problem message="We cannot reach the club right now. Check your internet connection and try again." retry={retry}>
-          <Button kind="plain" title="Log out" onPress={logOut} style={{ marginTop: 6 }} />
+          <Button kind="plain" title="Log out" onPress={logOut} className="mt-2" />
         </Problem>
       </>
     );
@@ -54,11 +68,11 @@ function Screens() {
     <Stack
       screenOptions={{
         title: '',
-        headerTintColor: color.brand,
-        headerStyle: { backgroundColor: color.bg },
+        headerTintColor: color.ink,
+        headerStyle: { backgroundColor: color.white },
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: color.bg },
+        contentStyle: { backgroundColor: color.white },
       }}
     >
       <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />

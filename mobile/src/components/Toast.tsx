@@ -1,36 +1,34 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Toast, useToast as useHeroToast } from 'heroui-native/toast';
+import { Check, X } from '../icons';
+import * as Haptics from 'expo-haptics';
+import { useCallback } from 'react';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { color } from '../theme';
 
-const ToastContext = createContext<(message: string) => void>(() => {});
-export const useToast = () => useContext(ToastContext);
-
-/** A short confirmation at the bottom of the screen, such as "Password changed". */
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<{ message: string } | null>(null);
-  const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    if (!toast) return;
-    AccessibilityInfo.announceForAccessibility(toast.message);
-    const timer = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  return (
-    <ToastContext.Provider value={(message) => setToast({ message })}>
-      {children}
-      {toast && (
-        <View style={[styles.place, { bottom: insets.bottom + 66 }]} pointerEvents="none">
-          <Text style={styles.toast}>{toast.message}</Text>
-        </View>
-      )}
-    </ToastContext.Provider>
+/** A short message at the top of the screen, such as "Password changed". */
+export function useToast() {
+  const { toast } = useHeroToast();
+  return useCallback(
+    (message: string, kind: 'good' | 'bad' = 'good') => {
+      if (Platform.OS !== 'web') void Haptics.notificationAsync(kind === 'good' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+      AccessibilityInfo.announceForAccessibility(message);
+      toast.show({
+        duration: 3500,
+        component: (props) => (
+          <Toast {...props} placement="top" className="flex-row items-center gap-3 rounded-[20px] bg-ink p-3.5">
+            <View className={`h-7 w-7 items-center justify-center rounded-full ${kind === 'good' ? 'bg-lime' : 'bg-danger'}`}>
+              {kind === 'good' ? <Check size={17} color={color.ink} strokeWidth={3} /> : <X size={17} color={color.white} strokeWidth={3} />}
+            </View>
+            <Text className="flex-1 text-[16px] leading-[21px] font-semibold text-white">{message}</Text>
+          </Toast>
+        ),
+      });
+    },
+    [toast],
   );
 }
 
-const styles = StyleSheet.create({
-  place: { position: 'absolute', left: 20, right: 20, alignItems: 'center' },
-  toast: { backgroundColor: color.ink, color: color.white, fontSize: 14.5, lineHeight: 20, fontWeight: '500', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, overflow: 'hidden', textAlign: 'center' },
-});
+/** The small tap that phones give when a choice changes. */
+export const tick = () => {
+  if (Platform.OS !== 'web') void Haptics.selectionAsync();
+};

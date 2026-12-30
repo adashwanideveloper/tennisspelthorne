@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { Body, Section } from './Type';
 
 /**
@@ -7,19 +7,19 @@ import { Body, Section } from './Type';
  */
 export function PageBody({ text }: { text: string }) {
   return (
-    <View>
+    <View className="mb-3">
       {text.trim().split(/\r?\n\s*\r?\n/).map((block, index) => {
         const [first, ...rest] = block.split(/\r?\n/);
         const hasHeading = rest.length > 0 && first.length <= 80 && !/^- |[.,:;]$/.test(first);
         const lines = hasHeading ? rest : [first, ...rest];
         return (
-          <View key={index} style={styles.block}>
-            {hasHeading && <Section style={styles.heading}>{first}</Section>}
+          <View key={index} className="mb-5">
+            {hasHeading && <Section className="mb-1.5">{first}</Section>}
             {lines.map((line, position) =>
               line.startsWith('- ') ? (
-                <View key={position} style={styles.item}><Body>{'\u2022'}</Body><Body selectable style={styles.flex}>{line.slice(2)}</Body></View>
+                <View key={position} className="mt-1.5 flex-row gap-3"><View className="mt-[9px] h-1.5 w-1.5 rounded-full bg-brand" /><Body selectable className="flex-1">{line.slice(2)}</Body></View>
               ) : (
-                <Body key={position} selectable>{line}</Body>
+                <Body key={position} selectable muted className={lines[position - 1]?.startsWith('- ') ? 'mt-2.5' : ''}>{line}</Body>
               ),
             )}
           </View>
@@ -28,10 +28,3 @@ export function PageBody({ text }: { text: string }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  block: { marginBottom: 14 },
-  heading: { marginBottom: 3 },
-  item: { flexDirection: 'row', gap: 9, paddingLeft: 2, marginTop: 2 },
-});

@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { House, Mail, Phone } from '../../icons';
 import { Button } from '../../components/Button';
 import { Field, Pair } from '../../components/Field';
 import { Screen } from '../../components/Screen';
@@ -42,18 +43,18 @@ export default function EditProfile() {
         <Field label="First name" {...form.field('first_name')} autoComplete="given-name" textContentType="givenName" autoCapitalize="words" />
         <Field label="Last name" {...form.field('last_name')} autoComplete="family-name" textContentType="familyName" autoCapitalize="words" />
       </Pair>
-      <Field label="Email" {...form.field('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} hint="We send a code to a new address before it replaces the old one." />
-      <Field label="Mobile number" {...form.field('mobile')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
-      <Field label="Telephone" optional {...form.field('telephone')} keyboardType="phone-pad" />
-      <Section style={{ marginTop: 8, marginBottom: 12 }}>Address</Section>
-      <Field label="Address line 1" optional {...form.field('address_line_1')} autoComplete="address-line1" textContentType="streetAddressLine1" />
+      <Field label="Email" icon={Mail} {...form.field('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} hint="We send a code to a new address before it replaces the old one." />
+      <Field label="Mobile number" icon={Phone} {...form.field('mobile')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
+      <Field label="Telephone" icon={Phone} optional {...form.field('telephone')} keyboardType="phone-pad" />
+      <Section className="mb-4 mt-4 text-[20px]">Address</Section>
+      <Field label="Address line 1" icon={House} optional {...form.field('address_line_1')} autoComplete="address-line1" textContentType="streetAddressLine1" />
       <Field label="Address line 2" optional {...form.field('address_line_2')} autoComplete="address-line2" textContentType="streetAddressLine2" />
       <Field label="Town" optional {...form.field('town')} textContentType="addressCity" />
       <Pair>
         <Field label="County" optional {...form.field('county')} textContentType="addressState" />
         <Field label="Postcode" optional {...form.field('postcode')} autoComplete="postal-code" textContentType="postalCode" autoCapitalize="characters" autoCorrect={false} />
       </Pair>
-      <Button title="Save changes" onPress={save} busy={form.busy} style={{ marginTop: 8 }} />
+      <Button title="Save changes" onPress={save} busy={form.busy} className="mt-2" />
     </Screen>
   );
 }

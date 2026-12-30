@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+import { Lock } from '../icons';
 import { Button } from '../components/Button';
 import { CodeInput, ResendButton } from '../components/CodeInput';
 import { Field } from '../components/Field';
@@ -24,7 +25,7 @@ export default function Reset() {
   return (
     <Screen title="Choose a new password" intro={`If ${email} has an account, we have sent a 6-digit code to it.`} message={form.message}>
       <CodeInput value={form.values.code} error={form.errors.code} onChange={(code) => form.set('code', code)} />
-      <Field label="New password" password {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} returnKeyType="go" />
+      <Field label="New password" icon={Lock} password {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} returnKeyType="go" />
       <Button title="Save and log in" onPress={save} busy={form.busy} disabled={form.values.code.length < 6} />
       <ResendButton
         wait={Number(wait) || 60}
@@ -34,7 +35,7 @@ export default function Reset() {
             toast('New code sent');
             return resend_in;
           } catch (error) {
-            toast((error as Error).message);
+            toast((error as Error).message, 'bad');
             return 0;
           }
         }}

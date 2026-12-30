@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { KeyRound } from '../../../icons';
 import { useEffect } from 'react';
 import { Button } from '../../../components/Button';
 import { PlayerProfile } from '../../../components/PlayerProfile';
@@ -35,6 +36,7 @@ export default function ChildProfile() {
       <PlayerProfile player={player}>
         <Group>
           <LinkRow
+            icon={KeyRound}
             title={player.has_login ? `${player.first_name}'s login` : `Give ${player.first_name} a login`}
             note={player.has_login ? 'Switched on' : 'Lets them see their own profile'}
             onPress={() => router.push(`/child/${id}/login`)}

@@ -1,38 +1,29 @@
-import { StyleSheet } from 'react-native';
-
-/** Colours and sizes. Change them here to restyle the whole app. All colours are flat. */
+/** Colours for places that cannot use a class name, such as icons. The same values are in src/global.css. */
 export const color = {
   brand: '#0069A8',
-  brandDeep: '#00507F',
-  brandTint: '#E8F2F8',
-  lime: '#92D60A',
-  greenTint: '#E8F4EA',
-  clay: '#B8501F',
-  clayTint: '#FBEEE7',
-  ink: '#15212B',
-  slate: '#5B6875',
-  faint: '#8794A1',
-  line: '#E3E8ED',
-  fieldLine: '#C6CFD8',
-  bg: '#F5F7F9',
+  brandTint: '#E5F1F9',
+  navy: '#0A2F49',
+  lime: '#A5E02A',
+  ink: '#0E1A24',
+  slate: '#5A6875',
+  faint: '#8B98A4',
+  line: '#E4EAF0',
+  mist: '#F3F6F9',
   white: '#FFFFFF',
-  red: '#C62F26',
-  redTint: '#FCEDEC',
+  red: '#D0342C',
 };
 
-const TINTS = [
-  { fill: color.brandTint, text: color.brandDeep },
-  { fill: color.clayTint, text: color.clay },
-  { fill: color.greenTint, text: '#246B2F' },
+/** Each child keeps one colour on their pass and photo, the same one the Admin Panel uses. */
+const PASSES = [
+  { fill: color.brand, text: color.white, soft: 'rgba(255,255,255,0.78)', line: 'rgba(255,255,255,0.22)' },
+  { fill: color.lime, text: color.ink, soft: 'rgba(14,26,36,0.72)', line: 'rgba(14,26,36,0.16)' },
+  { fill: color.navy, text: color.white, soft: 'rgba(255,255,255,0.78)', line: 'rgba(255,255,255,0.18)' },
 ];
-
-/** Each child keeps one colour, the same one the Admin Panel uses. */
-export const tintFor = (id: number) => TINTS[id % 3];
-
-export const radius = 12;
-export const hairline = StyleSheet.hairlineWidth;
+export const passFor = (id: number) => PASSES[id % 3];
 
 /** Forms and texts stay readable on tablets. */
-export const contentWidth = 520;
+export const contentWidth = 560;
 /** From this width the home screen uses two columns. */
 export const wideScreen = 760;
+/** Room that the floating tab bar needs at the end of a page. */
+export const tabBarSpace = 96;

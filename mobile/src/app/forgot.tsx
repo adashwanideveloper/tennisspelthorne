@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { Mail } from '../icons';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { Screen } from '../components/Screen';
@@ -17,7 +18,7 @@ export default function Forgot() {
 
   return (
     <Screen title="Forgot your password?" intro="Enter your email and we will send you a code. If your child forgot theirs, set a new one on their profile." message={form.message}>
-      <Field label="Email" {...form.field('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} onSubmitEditing={save} returnKeyType="send" />
+      <Field label="Email" icon={Mail} placeholder="name@example.com" {...form.field('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} onSubmitEditing={save} returnKeyType="send" />
       <Button title="Send code" onPress={save} busy={form.busy} />
     </Screen>
   );

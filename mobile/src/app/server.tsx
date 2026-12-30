@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { Server as ServerIcon } from '../icons';
 import { Button } from '../components/Button';
 import { Field } from '../components/Field';
 import { Screen } from '../components/Screen';
@@ -34,7 +35,7 @@ export default function Server() {
 
   return (
     <Screen title="Server address" intro="This is a test version. Enter the address of the backend, for example your laptop's IP address or your website." message={form.message}>
-      <Field label="Address" {...form.field('address')} keyboardType="url" autoCapitalize="none" autoCorrect={false} autoComplete="off" placeholder="192.168.1.20:8000" onSubmitEditing={save} returnKeyType="go" />
+      <Field label="Address" icon={ServerIcon} {...form.field('address')} keyboardType="url" autoCapitalize="none" autoCorrect={false} autoComplete="off" placeholder="192.168.1.20:8000" onSubmitEditing={save} returnKeyType="go" />
       <Button title="Connect" onPress={save} busy={form.busy} />
     </Screen>
   );

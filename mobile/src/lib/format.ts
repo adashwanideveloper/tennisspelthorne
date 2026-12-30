@@ -20,3 +20,12 @@ export function greeting(hour = new Date().getHours()) {
 }
 
 export const initials = (first: string, last: string) => `${first[0] ?? ''}${last[0] ?? ''}`.toUpperCase();
+
+/** Whole years since a birthday, or null when the date does not exist or is not in the past. */
+export function age(iso: string, today = new Date()) {
+  const [year, month, day] = iso.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (year < 1900 || date.getMonth() !== month - 1 || date.getDate() !== day || date > today) return null;
+  const hadBirthday = today.getMonth() > month - 1 || (today.getMonth() === month - 1 && today.getDate() >= day);
+  return today.getFullYear() - year - (hadBirthday ? 0 : 1);
+}
