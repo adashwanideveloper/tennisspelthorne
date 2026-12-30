@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => json_decode(file_get_contents(__DIR__.'/../resources/brand/brand.json'), true)['name'],
 
     /*
     |--------------------------------------------------------------------------

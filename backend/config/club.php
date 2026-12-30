@@ -1,8 +1,11 @@
 <?php
 
+// The name and logo live in resources/brand. After changing them, run: composer brand
+$brand = json_decode(file_get_contents(__DIR__.'/../resources/brand/brand.json'), true);
+
 return [
 
-    'name' => env('APP_NAME', 'Spelthorne Community Tennis'),
+    'name' => $brand['name'],
 
     // Used to decide what "today" is when working out ages. Timestamps are stored in UTC.
     'timezone' => env('CLUB_TIMEZONE', 'Europe/London'),
