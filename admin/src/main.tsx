@@ -1,0 +1,61 @@
+import '@fontsource-variable/archivo/standard.css';
+import { StrictMode, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { session } from './api';
+import { Layout } from './components/Layout';
+import { ToastProvider } from './components/ui';
+import { Coaches } from './pages/Coaches';
+import { Content } from './pages/Content';
+import { Dashboard } from './pages/Dashboard';
+import { Lists } from './pages/Lists';
+import { Login } from './pages/Login';
+import { ParentDetail } from './pages/ParentDetail';
+import { Parents } from './pages/Parents';
+import { Plans } from './pages/Plans';
+import { PlayerDetail } from './pages/PlayerDetail';
+import { Players } from './pages/Players';
+import './styles.css';
+
+function App() {
+  const [loggedIn, setLoggedIn] = useState(session.token !== null);
+
+  useEffect(() => {
+    const update = () => setLoggedIn(session.token !== null);
+    // "storage" fires in other tabs, so logging out in one logs out all of them.
+    window.addEventListener('session', update);
+    window.addEventListener('storage', update);
+    return () => {
+      window.removeEventListener('session', update);
+      window.removeEventListener('storage', update);
+    };
+  }, []);
+
+  if (!loggedIn) return <Login />;
+
+  // Hash addresses (/admin/#/players) work on any web server without extra set-up.
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="parents" element={<Parents />} />
+          <Route path="parents/:id" element={<ParentDetail />} />
+          <Route path="players" element={<Players />} />
+          <Route path="players/:id" element={<PlayerDetail />} />
+          <Route path="coaches" element={<Coaches />} />
+          <Route path="plans" element={<Plans />} />
+          <Route path="lists" element={<Lists />} />
+          <Route path="content" element={<Content />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ToastProvider><App /></ToastProvider>
+  </StrictMode>,
+);
