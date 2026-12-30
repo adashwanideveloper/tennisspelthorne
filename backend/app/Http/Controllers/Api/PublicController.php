@@ -33,6 +33,7 @@ class PublicController
             'name' => $plan->name,
             'price' => Money::show($plan->price_pence),
             'period' => Money::period($plan->billing_type),
+            'features' => $plan->featureList(),
             'path' => route('site.plan', $plan->slug, absolute: false),
         ])]);
     }

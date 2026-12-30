@@ -4,7 +4,8 @@
   --court-deep: #00507f;
   --court-tint: #e8f2f8;
   --ball: #92d60a;
-  --clay: #c94f26;
+  --lime: #a5e02a;
+  --navy: #0a2f49;
   --grass: #23823f;
   --red: #d92d20;
   --ink: #15212b;
@@ -111,12 +112,13 @@ a.person:hover { text-decoration: none; color: var(--court-deep); }
 
 .avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 680; font-size: 13px; object-fit: cover; }
 .avatar.large { width: 104px; height: 104px; font-size: 34px; font-stretch: 112%; background: #fff; }
-.hard { background: var(--court); }
-.clay { background: var(--clay); }
-.grass { background: var(--grass); }
-.avatar.large.hard { color: var(--court); }
-.avatar.large.clay { color: var(--clay); }
-.avatar.large.grass { color: var(--grass); }
+/* The same three colours as a child's pass in the app (mobile/src/theme.ts). */
+.pass-blue { background: var(--court); }
+.pass-lime { background: var(--lime); color: var(--ink); }
+.pass-navy { background: var(--navy); }
+.avatar.large.pass-blue { color: var(--court); }
+.avatar.large.pass-lime { color: var(--ink); }
+.avatar.large.pass-navy { color: var(--navy); }
 
 .status { font-size: 14px; font-weight: 550; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
 .status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--grass); }
@@ -128,6 +130,8 @@ a.person:hover { text-decoration: none; color: var(--court-deep); }
 .player-card { position: relative; overflow: hidden; color: #fff; border-radius: 18px; padding: 26px; margin-bottom: 18px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 .player-card > * { position: relative; }
 .player-card .lines { position: absolute; right: 0; top: 0; height: 100%; width: 60%; fill: none; stroke: #fff; stroke-width: 4; opacity: 0.35; }
+.player-card.pass-lime { color: var(--ink); }
+.player-card.pass-lime .lines { stroke: var(--ink); opacity: 0.18; }
 .player-card h1 { font-size: 32px; }
 .player-card p { margin-top: 4px; }
 .player-card .actions { margin-left: auto; }

@@ -229,7 +229,7 @@ class WebsiteTest extends TestCase
 
     public function test_the_app_gets_the_plans_on_sale(): void
     {
-        $this->getJson('/api/plans')->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('data.3.path', '/membership/pickleball-plan')->assertJsonPath('data.3.price', '£23');
+        $this->getJson('/api/plans')->assertOk()->assertJsonCount(5, 'data')->assertJsonPath('data.3.path', '/membership/pickleball-plan')->assertJsonPath('data.3.price', '£23')->assertJsonPath('data.3.features.1', 'Any day of the week, all year round');
     }
 
     private function buy(): Order

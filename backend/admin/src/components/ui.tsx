@@ -10,7 +10,7 @@ export function Logo({ height }: { height: number }) {
   return <img className="logo" src="/brand/logo.png" alt={brand.name} height={height} />;
 }
 
-const SURFACES = ['hard', 'clay', 'grass'];
+const SURFACES = ['pass-blue', 'pass-lime', 'pass-navy'];
 
 /** Each player keeps one court surface colour, the same one the app uses. */
 export const surface = (id: number) => SURFACES[id % 3];
