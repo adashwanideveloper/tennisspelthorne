@@ -68,6 +68,7 @@ function Screens() {
     <Stack
       screenOptions={{
         title: '',
+        statusBarStyle: 'dark',
         headerTintColor: color.ink,
         headerStyle: { backgroundColor: color.white },
         headerShadowVisible: false,
@@ -78,7 +79,7 @@ function Screens() {
       <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
 
       <Stack.Protected guard={!user} redirectTo={first}>
-        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, statusBarStyle: 'light' }} />
         <Stack.Screen name="register" />
         <Stack.Screen name="verify" />
         <Stack.Screen name="login" />

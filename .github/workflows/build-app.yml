@@ -72,11 +72,12 @@ jobs:
         run: echo "APP=$(basename ios/*.xcworkspace .xcworkspace)" >> "$GITHUB_ENV"
       - name: Build for the iPhone simulator (Appetize)
         working-directory: mobile/ios
+        # "-" is a local signature without an Apple account. Without it, iOS blocks the Keychain, where the login is kept.
         run: |
           set -o pipefail
           xcodebuild -workspace "$APP.xcworkspace" -scheme "$APP" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build | xcbeautify --quiet
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES COMPILER_INDEX_STORE_ENABLE=NO build | xcbeautify --quiet
           cd build/Build/Products/Release-iphonesimulator
           ditto -c -k --keepParent "$APP.app" "$GITHUB_WORKSPACE/mobile/spelthorne-tennis-iphone-simulator.zip"
       - name: Build for a real iPhone (not signed)

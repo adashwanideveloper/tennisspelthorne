@@ -1,6 +1,4 @@
 import { CloudOff, TriangleAlert } from '../icons';
-import { StatusBar } from 'expo-status-bar';
-import { useIsFocused } from 'expo-router';
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,11 +6,6 @@ import { color, contentWidth, tabBarSpace } from '../theme';
 import { Button } from './Button';
 import { IconTile } from './Icon';
 import { Body, Heading } from './Type';
-
-/** Only the screen in front decides the colour of the clock and battery icons. */
-export function ScreenStatusBar({ style }: { style: 'light' | 'dark' }) {
-  return useIsFocused() ? <StatusBar style={style} /> : null;
-}
 
 type Props = Omit<ScrollViewProps, 'contentContainerStyle'> & {
   title?: string;
@@ -37,7 +30,6 @@ export function Screen({ title, intro, message, tab, top = tab, width = contentW
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-white" behavior={Platform.OS === 'android' ? 'padding' : undefined}>
-      <ScreenStatusBar style="dark" />
       <ScrollView
         ref={scroll}
         className="flex-1"

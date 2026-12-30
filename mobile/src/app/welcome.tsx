@@ -5,7 +5,6 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand } from '../brand';
 import { Button } from '../components/Button';
-import { ScreenStatusBar } from '../components/Screen';
 import { Body, Heading } from '../components/Type';
 import { CAN_CHANGE_SERVER, getApiUrl } from '../config';
 
@@ -17,7 +16,6 @@ export default function Welcome() {
 
   return (
     <View className={`flex-1 bg-white ${beside ? 'flex-row' : ''}`}>
-      <ScreenStatusBar style="light" />
       <View className="flex-1 overflow-hidden bg-brand-tint" aria-hidden>
         <Image source={require('../../assets/welcome.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '46%', top: '40%' }} accessibilityIgnoresInvertColors />
       </View>
