@@ -8,7 +8,7 @@ Every module of the quotation (revised version, 18 December 2026) and whether it
 | --- | --- | --- |
 | Advance | | ₹30,000 |
 | **Milestone 1** | **17 of 20** | ₹30,000 after the client approves the demo |
-| Milestone 2 | 1 of 20 | ₹30,000 |
+| **Milestone 2** | **19 of 20** | ₹30,000 after the client approves the demo |
 | Milestone 3 | 4 of 22 | ₹30,000 |
 | Final stage | 0 of 8 | ₹30,000 |
 
@@ -55,33 +55,35 @@ Last updated: 30 December 2026. Update this file whenever a line is finished.
 | | Feature | Note |
 | --- | --- | --- |
 | | **1. Classes and trial sessions** | |
-| ❌ | Classes and beginner trials with coach, location, age group, capacity, booking rules | |
-| ❌ | One-time and weekly recurring sessions | |
+| ✅ | Classes and beginner trials with coach, location, age group, capacity, booking rules | Admin Panel > Classes and trials |
+| ✅ | One-time and weekly recurring sessions | Weekly ones fill the calendar by themselves |
 | | **2. Trial search and booking (UC-03 to UC-06)** | |
-| ❌ | Search by location, sport, time and age group | |
-| ❌ | Three-week trial calendar with available seats | |
-| ❌ | Book a free trial, with Trial Booking ID and confirmation | |
+| ✅ | Search by location, sport, time and age group | The app only shows sessions for the child's age |
+| ✅ | Three-week trial calendar with available seats | App > Book |
+| ✅ | Book a free trial, with Trial Booking ID and confirmation | TRL-000001, message in the app and by email |
 | | **3. Provisional membership and seats (UC-07, UC-08)** | |
-| ❌ | Provisional membership after a trial booking | |
-| ❌ | Seat reserved, no double booking or overbooking, seat released on cancellation | |
+| ✅ | Provisional membership after a trial booking | |
+| ✅ | Seat reserved, no double booking or overbooking, seat released on cancellation | Tested with 12 bookings at the same moment for 2 places |
 | | **4. Coach login, attendance, assessment (UC-09, UC-10)** | |
-| ❌ | Coach login with the list of trial players | Coach records already exist |
-| ❌ | Attendance: Present, Absent or Cancelled | |
-| ❌ | Assessment with remarks, files, and Approved / Not Approved | |
+| ✅ | Coach login with the list of trial players | In the app, with email and password |
+| ✅ | Attendance: Present, Absent or Cancelled | |
+| ✅ | Assessment with remarks, files, and Approved / Not Approved | Six skills from 1 to 5, remarks, up to 6 files |
 | | **5. Membership offer or journey closed (UC-11, UC-12)** | |
-| ❌ | Approved: offer with plans, fees and class timings | |
-| ❌ | Not Approved: journey closed, parent notified, seat released | |
+| ✅ | Approved: offer with plans, fees and class timings | Valid for 14 days. Buying opens the website; payment in the app is Milestone 3 |
+| ✅ | Not Approved: journey closed, parent notified, seat released | The Admin can allow another trial |
 | | **6. Class booking** | |
-| ❌ | Class timetable and booking by availability in the app | |
-| ❌ | Cancel or reschedule, My Bookings | |
-| ❌ | Admin bookings, attendance, calendar and recurring batches | |
+| ✅ | Class timetable and booking by availability in the app | |
+| ✅ | Cancel or reschedule, My Bookings | The time limit is set for each class |
+| ✅ | Admin bookings, attendance, calendar and recurring batches | |
 | | **7. Notifications** | |
-| ❌ | Booking confirmations | |
-| ❌ | Trial and class reminders | |
-| ❌ | Assessment results | |
+| ✅ | Booking confirmations | In the app and by email. Push notifications are Milestone 3 |
+| ✅ | Trial and class reminders | One day before. The server needs its cron job, see the README |
+| ✅ | Assessment results | In the app and by email |
 | | **Built early, on your request** | |
-| ✅ | Free session request on the website, answered in the Admin Panel | A request only. It does not reserve a seat yet |
-| ❌ | "First 5 slots free, then paid" | The client must explain: 5 per child, per class or for the club? |
+| ✅ | Free session request on the website, answered in the Admin Panel | A request only. The seat is booked in the app or by the Admin |
+| ❌ | "First 5 slots free, then paid" confirmed by the client | Built as: the first 5 places of each trial date are free, then £10 at the club. Both numbers can be changed for each trial. Ask the client if this is what they mean |
+
+**What to show the client:** in the app, book a trial for Leo (`alex.morgan@example.com`). Log in as the coach (`rachel.stone@example.com`), mark who was there and approve Hanna. Log in as `taylor.evans@example.com` to see what an approved family gets. Then open the calendar and Harry's journey in the Admin Panel.
 
 ## Milestone 3: payments, membership, website forms, API and reports
 
@@ -95,12 +97,12 @@ Last updated: 30 December 2026. Update this file whenever a line is finished.
 | ❌ | Provisional becomes permanent after payment | |
 | ❌ | Membership ID, coach and training batch | |
 | | **3. Recurring classes and subscriptions (UC-15)** | |
-| ❌ | Recurring class schedule and attendance | |
+| ❌ | Recurring class schedule and attendance | Schedule and attendance work since Milestone 2. The link to a paid membership is missing |
 | ❌ | Recurring billing, payment reminders and payment history | Monthly billing through Stripe is prepared |
 | | **4. Website forms** | |
 | ✅ | Membership form | `/membership`. Without Stripe keys the club arranges the payment |
 | ❌ | Membership form creates or links the parent's account | |
-| ❌ | Class / slot booking form | Needs Milestone 2 |
+| ❌ | Class / slot booking form | The booking system behind it is ready |
 | ✅ | Enquiry / free trial form | `/group-coaching` |
 | ❌ | Link and embed code for the client's website | |
 | | **5. API key integration** | |

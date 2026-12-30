@@ -27,13 +27,21 @@ The links work without a login only while this repository is public.
 | --- | --- | --- |
 | ![Welcome screen](docs/screenshots/app-welcome.png) | ![Home screen](docs/screenshots/app-home.png) | ![Child profile](docs/screenshots/app-child.png) |
 
-| Add a child, step 1 | Add a child, step 2 | Memberships |
+| Find a trial or class | Booking | Result and offer |
 | --- | --- | --- |
-| ![Name, birthday and gender](docs/screenshots/app-form.png) | ![Sport and location](docs/screenshots/app-form-sport.png) | ![Memberships](docs/screenshots/app-membership.png) |
+| ![Three-week calendar](docs/screenshots/app-book.png) | ![Booking ticket](docs/screenshots/app-ticket.png) | ![Trial result and membership offer](docs/screenshots/app-offer.png) |
+
+| Coach: sessions | Coach: trial result | Add a child |
+| --- | --- | --- |
+| ![Sessions of a coach](docs/screenshots/app-coach.png) | ![Assessment form](docs/screenshots/app-coach-result.png) | ![Child form](docs/screenshots/app-form.png) |
 
 ![Website](docs/screenshots/website.png)
 
 ![Admin Panel dashboard](docs/screenshots/admin-dashboard.png)
+
+![Calendar with classes and trials](docs/screenshots/admin-calendar.png)
+
+![A player's journey from trial to membership](docs/screenshots/admin-journey.png)
 
 ## 1. Overview and folder structure
 
@@ -54,7 +62,11 @@ The links work without a login only while this repository is public.
 - Website: home, group coaching with the free session form, memberships with their own sign-up pages, about, contact, terms, privacy policy, refunds. Card payment through Stripe once you add its keys.
 - Parents: register, verify by emailed code, log in, reset a password, edit the profile, accept the terms, unique Parent ID.
 - Children: one or more per parent, photo, sport, location, experience, emergency contact, unique Player ID, own login.
-- Admin Panel: dashboard, parents, players, coaches, membership plans, memberships sold, free session requests, sports and locations, website and app texts. Add, edit, search, filter, activate and deactivate.
+- Trials and classes: a three-week calendar with free places, search by location, sport and time, only sessions for the child's age, booking with a Booking ID, cancel, move to another date.
+- The journey: registered, provisional member after booking a trial, then a membership offer or "journey closed" after the coach's result. The Admin makes a player an active member (automatic after payment in Milestone 3).
+- Coaches in the app: own sessions, attendance, trial results with points, remarks and files (photo, video, PDF, Word).
+- Messages in the app and by email: booking, reminder, change, cancellation, trial result.
+- Admin Panel: dashboard, calendar, classes and trials (one date or every week), weekly players, bookings, trial results, parents, players, coaches, membership plans, memberships sold, free session requests, sports and locations, website and app texts. Add, edit, search, filter, activate and deactivate.
 
 **Demo logins** (fake people, created by the seeder; the password is `DEMO_PASSWORD` in `backend/.env`, by default `password`. The Admin has their own: `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`)
 
@@ -62,10 +74,20 @@ The links work without a login only while this repository is public.
 | --- | --- | --- |
 | Admin | `dev.ashwanitiwari@gmail.com`, password `123456789` | Admin Panel |
 | Parent with two children | `alex.morgan@example.com` | App |
-| Child | the Player ID on Mia Morgan's profile | App |
+| Parent with a membership offer | `taylor.evans@example.com` | App |
+| Coach with a result to write | `rachel.stone@example.com` | App |
+| Child | `PLY-000020` (Mia Morgan) | App |
 | Deactivated parent (login is refused) | `jamie.walsh@example.com` | App |
 
 > Before showing the demo on a public address, set your own `DEMO_PASSWORD` and `DEMO_ADMIN_PASSWORD` in `backend/.env` and run `php artisan migrate:fresh --seed`. Anyone who opens this repository can read the default ones.
+
+**How trials and classes work**
+
+- A trial or class has a coach, location, age group, level, number of places, price and booking rules. Weekly ones fill the calendar by themselves, 8 weeks ahead.
+- Parents see the next 21 days. How long before the start they can cancel or move is set for each class.
+- "First 5 places free, then paid" is set per trial date in the Admin Panel. The demo asks £10 after that, to be paid at the club. **Both numbers are examples until the client confirms them.**
+- Active members book classes without paying again. An offer is valid for 14 days; the Admin can change the date.
+- The numbers 21 days, 8 weeks and 14 days are in `backend/config/club.php` under `booking`.
 
 ## 2. Run it on your laptop (Windows, SQLite)
 
@@ -103,6 +125,7 @@ php artisan serve
 
 - Website: <http://localhost:8000>
 - Admin Panel: <http://localhost:8000/admin/> with `dev.ashwanitiwari@gmail.com` / `123456789`
+- Reminders: run `php artisan schedule:work` in a second window. It sends the reminders for trials and classes a day before
 - API check: <http://localhost:8000/api/health> shows `{"status":"ok"}`
 
 Keep port 8000. Port 8081 belongs to Expo, and the app looks for the backend on 8000.
@@ -367,7 +390,14 @@ Only the `backend` folder goes to the server. It needs PHP 8.6, Composer, and My
    php artisan admin:create
    ```
 
-5. Build the app with `https://YOUR-DOMAIN/api`.
+5. Add one cron job, which sends the reminders and keeps the calendar filled. Use your own path:
+
+   ```bash
+   * * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1
+   ```
+
+6. Allow uploads of 50 MB, for the coaches' videos. `backend/public/.user.ini` does it on most hosting; otherwise set `upload_max_filesize` and `post_max_size` in the hosting panel.
+7. Build the app with `https://YOUR-DOMAIN/api`.
 
 In production, `--seed` adds the plans, texts and venues, but never the demo people. Delete the uploaded `database/database.sqlite` first if you use SQLite there, because it holds the demo logins.
 
@@ -386,28 +416,47 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `GET /photos/{player}` | Player photo, only with the signed link from a profile (6 hours) |
 | | `POST /auth/register` | New parent; sends a code |
 | | `POST /auth/verify`, `/auth/resend-code` | Confirm the email address |
-| | `POST /auth/login` | Parent by email, child by Player ID |
+| | `POST /auth/login` | Parent and coach by email, child by Player ID |
 | | `POST /auth/forgot-password`, `/auth/reset-password` | New password by code |
-| Parent or child | `POST /auth/logout` | End this login |
+| Parent, child or coach | `POST /auth/logout` | End this login |
 | | `GET /profile` | Own profile |
+| Parent or child | `GET /overview` | Next bookings, new messages, open offers |
+| | `GET /bookings`, `/bookings/{id}` | Own bookings |
 | Parent | `PUT /profile` | Change details; a new email needs a code |
 | | `POST /profile/verify-email`, `/profile/accept-terms` | Confirm the new email, accept the terms |
 | | `PUT /profile/password` | Change password |
 | | `GET POST /children`, `GET PUT /children/{id}` | Own children only |
 | | `POST DELETE /children/{id}/photo` | Set or remove the photo |
 | | `PUT DELETE /children/{id}/login` | Switch the child's login on or off |
+| | `GET /sessions?kind={trial\|class}&player_id=` | The next three weeks for one child, with places, price and why something cannot be booked |
+| | `GET /sessions/{id}?player_id=` | One session |
+| | `POST /bookings` | Book: `session_id`, `player_id`, `price_pence` (the price that was shown) |
+| | `POST /bookings/{id}/cancel`, `/bookings/{id}/move` | Cancel, or move to another `session_id` |
+| | `GET /children/{id}/journey` | Trial, result and membership offer |
+| | `GET /notices`, `POST /notices/read` | Messages |
+| Coach | `GET /coach/sessions`, `/coach/sessions/{id}` | Own sessions, and who is booked |
+| | `PUT /coach/bookings/{id}/attendance` | `present`, `absent`, `cancelled` or empty |
+| | `PUT /coach/bookings/{id}/assessment` | Trial result |
+| | `POST /coach/bookings/{id}/files`, `DELETE /coach/files/{id}` | Files of a result |
+| | `PUT /coach/password` | Change password |
 | Admin | `POST /admin/login`, `/admin/logout`, `GET /admin/me` | Admin session (12 hours) |
 | | `GET /admin/dashboard` | Counts, newest players, ages |
 | | `GET POST /admin/parents`, `GET PUT /admin/parents/{id}` | Same for `/admin/players` and `/admin/coaches` |
 | | `PATCH /admin/{parents\|players\|coaches\|plans}/{id}/status` | Activate or deactivate |
 | | `POST /admin/players/{id}/photo` | Set a photo |
+| | `GET /admin/players/{id}/journey`, `PATCH …/stage`, `POST …/another-trial`, `PATCH …/offers/{id}` | A player's way to membership |
+| | `GET POST /admin/programmes`, `GET PUT …/{id}`, `PATCH …/{id}/status` | Classes and trials |
+| | `POST /admin/programmes/{id}/players`, `DELETE …/players/{id}` | Weekly players of a class |
+| | `GET /admin/calendar`, `GET PUT …/{session}`, `POST …/{session}/cancel` | Dates in the calendar |
+| | `GET POST /admin/bookings`, `POST …/{id}/cancel`, `PUT …/{id}/{attendance\|paid\|assessment}` | Bookings |
+| | `GET /admin/assessments` | Trial results |
 | | `GET POST /admin/plans`, `PUT /admin/plans/{id}` | Membership plans |
 | | `GET /admin/orders`, `GET PUT /admin/orders/{id}` | Memberships sold on the website |
 | | `GET /admin/session-requests`, `PUT …/{id}` | Free session requests |
 | | `GET POST /admin/{sports\|locations}`, `PUT …/{id}` | Choices in the app |
 | | `GET /admin/content`, `PUT /admin/content/contact`, `PUT /admin/content/pages/{name}` | Website and app texts |
 
-Errors have a `message`. Form errors (422) also have `errors` for each field. Some have a `code` the app acts on: `email_not_verified`, `account_inactive`, `terms_required`, `too_many_tries`.
+Errors have a `message`. Form errors (422) also have `errors` for each field. Some have a `code` the app acts on: `email_not_verified`, `account_inactive`, `terms_required`, `too_many_tries`, and for bookings `full`, `booked`, `closed`, `cancelled`, `price_changed`.
 
 ## 8. Troubleshooting
 
@@ -429,4 +478,6 @@ Errors have a `message`. Form errors (422) also have `errors` for each field. So
 | Admin Panel shows an old version | `npm run build` in `backend/admin/`, then reload the page. |
 | Card payment does not appear | `STRIPE_SECRET` is empty in `backend/.env`. Fill it in and restart. |
 | Paid, but the order stays "Not paid" | Check the endpoint and signing secret under Stripe > Developers > Webhooks. |
-| Photo upload is refused | `php tools/php-setup.php`, then restart `php artisan serve`. |
+| No sessions in the calendar | The demo dates are old: `php artisan migrate:fresh --seed` makes new ones and deletes your data. With real data, check that the class is active under **Classes and trials**. |
+| No reminders | `php artisan schedule:work` on the laptop, the cron job on the server. |
+| Photo or video upload is refused | `php tools/php-setup.php`, then restart `php artisan serve`. |

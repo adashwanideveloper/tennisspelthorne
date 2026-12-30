@@ -8,7 +8,7 @@
       "instructions/docs/01-PRD.docx",
       "instructions/docs/02-Milestone-1-Build-Plan.docx"
     ],
-    "current_milestone": "Milestone 1 built, plus the public website, two of the three website forms and Stripe code from Milestone 3, on the owner's request. Waiting for tests on real phones, a test server and client approval. client.md has the full checklist.",
+    "current_milestone": "Milestones 1 and 2 built, plus the public website, two of the three website forms and Stripe code from Milestone 3, on the owner's request. Waiting for tests on real phones, a test server and client approval. client.md has the full checklist.",
     "folders": {
       "backend": "everything that runs on the domain: website, API, Admin Panel",
       "backend/admin": "Admin Panel source",
@@ -40,7 +40,16 @@
     "The forms ask what the forms of the old website asked. Medical details are encrypted with APP_KEY (app/Casts/Secret.php).",
     "Stripe Checkout with price_data: plans come from the Admin Panel, nothing is set up in Stripe. Without keys an order is saved as 'requested'. The webhook and the thank-you page both confirm a payment; only the first one sends the emails.",
     "The app opens the website to buy a plan. Memberships are real-world services, so Apple's in-app purchase is not needed.",
-    "Test builds (EXPO_PUBLIC_TEST_BUILD=1) let the tester type the server address and allow http. Store builds must not set it."
+    "Test builds (EXPO_PUBLIC_TEST_BUILD=1) let the tester type the server address and allow http. Store builds must not set it.",
+    "A programme is a class or trial (once or weekly); each of its dates is a club_session with its own seat counter. Seats are claimed with one UPDATE that checks the capacity, and a unique index stops a child from being booked twice, so overbooking is not possible on SQLite or MySQL.",
+    "The price the app showed is sent with the booking. If the last free place went meanwhile, the server answers 409 price_changed and the parent confirms the new price.",
+    "'First 5 slots free' is built per trial date (free_places on the programme), then a price to be paid at the club. The £10 of the demo is our assumption; the client has to confirm both.",
+    "Player stages: registered, provisional, offered, closed, member. Attendance and results move them; the Admin makes someone a member until payments do it (Milestone 3).",
+    "Coaches use the same app and only see their own sessions. Files of an assessment are for the club, families do not see them.",
+    "Messages are stored (notices) and sent by email. Push notifications belong to Milestone 3.",
+    "Weekly classes are filled 8 weeks ahead by club:hourly and whenever a calendar is opened, so it also works without the scheduler. Reminders need the scheduler.",
+    "Every app screen loads through lib/useLoad, which ties the data to the person logged in: tabs can stay mounted behind a logout.",
+    "HeroUI's dialog animation is off in browsers only, because Reanimated places it wrongly there."
   ],
   "modules": {
     "parent_account": "done (M1-01 to M1-06)",
@@ -49,27 +58,38 @@
     "admin_parents_players_coaches": "done (M1-14, M1-15, M1-17)",
     "membership_plans": "done (M1-16)",
     "app_shell_and_content_pages": "done (M1-18 to M1-20)",
-    "trials_classes_bookings_payments": "trials, classes and bookings not started; payments prepared, see membership_form",
     "website": "done: home, coaching, membership, about, contact, legal pages (owner's request)",
     "free_session_form": "done (M3 website form 3)",
     "membership_form": "done; Stripe tested only with a pretend Stripe, no parent account is created yet",
-    "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'. Android and iPhone builds succeed. app-screens.yml walks through the newest build on a simulated iPhone and Android phone (script: mobile/.maestro/screens.yaml, pictures: release 'app-screens'). Nobody has installed them on a real phone yet. The simulator build needs its local signature ('-'), or iOS blocks the Keychain"
+    "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'. Android and iPhone builds succeed. app-screens.yml walks through the newest build on a simulated iPhone and Android phone (scripts: mobile/.maestro/screens.yaml and coach.yaml, pictures: release 'app-screens'). Nobody has installed them on a real phone yet. The simulator build needs its local signature ('-'), or iOS blocks the Keychain",
+    "classes_trials_bookings": "done (Milestone 2): calendar, booking, cancel, move, weekly players",
+    "coach_area": "done (Milestone 2): attendance, assessment, files",
+    "journey_and_offers": "done (Milestone 2); membership after payment is Milestone 3",
+    "notifications": "in the app and by email done, push not started",
+    "payments": "prepared, see membership_form"
   },
   "database": {
     "default": "SQLite, backend/database/database.sqlite, tracked in Git with demo data",
     "tables": {
       "users": "login, role (admin, parent, player, coach), name, email, mobile, active, terms",
       "guardians": "parent details; called 'parent' in the API because Parent is a reserved word in PHP",
-      "players": "children and adult players, each belongs to a guardian; user_id is set once they have their own login",
+      "players": "children and adult players, each belongs to a guardian; user_id is set once they have their own login; stage is the step on the way to membership",
       "coaches": "qualification and bio",
       "membership_plans": "price in pence, billing type, validity, session limit, features (one per line), slug for the website",
       "sports, locations": "choices in the child form",
       "pages, settings": "app texts and contact details",
       "verification_codes": "hashed one-time codes",
       "session_requests": "free session form",
-      "orders": "memberships sold on the website"
+      "orders": "memberships sold on the website",
+      "programmes": "classes and trials: coach, location, ages, level, places, free places, price, days, booking rules",
+      "club_sessions": "one date of a programme, with seats_taken",
+      "bookings": "player on a session; is_live is 1 or NULL for the unique index",
+      "enrolments": "weekly players of a class",
+      "assessments, assessment_files": "trial results and their files",
+      "offers": "membership offers with an end date",
+      "notices": "messages for parents"
     },
-    "ids": "PAR-, PLY-, COA-, FRE- (free session) and ORD- (order) followed by the 6-digit row number",
+    "ids": "PAR-, PLY-, COA-, TRL- (trial), BKG- (class booking), OFR- (offer), FRE- (free session) and ORD- (order) followed by the 6-digit row number",
     "mysql": "XAMPP on the owner's laptop. php artisan data:mysql writes backend/database/tennisspelthorne.sql (tracked) from SQLite; --import loads it into the local MySQL and replaces what is there. DB_CONNECTION is the only line to change. See README section 5"
   },
   "environment": {
@@ -100,7 +120,7 @@
     "Before the app stores: account deletion from inside the app (Apple requires it), final bundle identifiers, EAS project.",
     "TestFlight: add a signing and upload step to build-app.yml once the Apple Developer account exists.",
     "Membership form: create or link the parent's account, and show the membership in the app.",
-    "Milestone 2: free trials, classes and bookings."
+    "Milestone 3: payments in the app, permanent membership after payment, push notifications, API keys, reports."
   ],
   "open_questions": [
     "New name and logo, if they change.",
@@ -108,11 +128,11 @@
     "Which business receives the Stripe payments: Community Tennis Ltd (courts) or Tennis Focus Academy (coaching)?",
     "Correct group times: the old website contradicts itself.",
     "May the photos of the old website be used?",
-    "What 'first 5 slots free' means exactly: per child, per class or per club.",
+    "Is 'first 5 slots free' meant per trial date, as built? And what does a trial cost after that (demo: £10)?",
     "Can an adult player register without a parent account?",
     "From which age may a child have their own login?",
     "Which consents and medical details have to be recorded and imported?",
-    "How long before a class can a booking be cancelled?",
+    "How long before a class can a booking be cancelled? Built as a setting per class, 24 hours by default.",
     "Payment gateway, and who owns the Apple and Google developer accounts."
   ],
   "history": [
@@ -151,6 +171,10 @@
     {
       "date": "2026-12-30",
       "task": "App redesigned with HeroUI Native, direct app downloads in the README, app-screens.yml to try a build on simulated phones. Fixed: children did not load after a second login without closing the app."
+    },
+    {
+      "date": "2026-12-30",
+      "task": "Milestone 2: trials, classes, bookings, coach area, results, offers and messages in backend, Admin Panel and app. Sharp photos, checks and examples on every form, own demo Admin login."
     }
   ]
 }

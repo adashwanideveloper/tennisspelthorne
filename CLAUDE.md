@@ -18,6 +18,8 @@
 - **Admin Panel:** after changing `backend/admin/`, run `npm run build` and commit `backend/public/admin` too.
 - **Texts and plans:** `ClubSeeder` also runs on the live server and only fills in what is missing. Demo people belong in `DatabaseSeeder`.
 - **App parts:** use HeroUI Native through the wrappers in `mobile/src/components` (`Button`, `Field`, `Rows`, `Toast`…), style with Tailwind class names (Uniwind), and add icons only to `mobile/src/icons.ts`. Do not install `@lodev09/react-native-true-sheet` (needed by HeroUI's BottomSheet and Select): it does not run in Expo Go, which the owner uses.
+- **App screens** load data with `useLoad` and change bookings only through the API; never work out places, prices or permissions in the app. New screens go into the right `Stack.Protected` group in `mobile/src/app/_layout.tsx`.
+- **Seats:** only `App\Services\Bookings` may change `seats_taken` or create bookings.
 - **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version. `react-native-worklets`, `react-native-reanimated` and `react-native-gesture-handler` are only in `package.json` to hold them at the versions Expo expects; newer ones break the Android build.
 
 ## Before you finish a task
