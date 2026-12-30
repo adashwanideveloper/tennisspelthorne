@@ -2,32 +2,74 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+/**
+ * One row per login, whatever the role. Role-specific details live in guardians, players and coaches.
+ */
+#[Fillable(['role', 'first_name', 'last_name', 'email', 'pending_email', 'mobile', 'email_verified_at', 'password', 'is_active', 'terms_accepted_at', 'terms_version', 'last_login_at'])]
+#[Hidden(['password'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $attributes = ['is_active' => true];
+
     protected function casts(): array
     {
         return [
+            'role' => Role::class,
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'is_active' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn () => trim("{$this->first_name} {$this->last_name}"));
+    }
+
+    public function guardian(): HasOne
+    {
+        return $this->hasOne(Guardian::class);
+    }
+
+    public function player(): HasOne
+    {
+        return $this->hasOne(Player::class);
+    }
+
+    public function coach(): HasOne
+    {
+        return $this->hasOne(Coach::class);
+    }
+
+    /**
+     * Whether this login may be used right now. A child's login also depends on
+     * the child's own record and on the parent account it belongs to.
+     */
+    public function canUseAccount(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        if ($this->role === Role::Player) {
+            return $this->player?->is_active && $this->player->guardian->user->is_active;
+        }
+
+        return true;
     }
 }
