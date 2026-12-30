@@ -145,6 +145,10 @@ input, select, textarea { width: 100%; min-height: 42px; padding: 9px 12px; bord
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--court); outline-offset: 0; border-color: var(--court); }
 .filter { width: auto; }
 textarea { resize: vertical; }
+::placeholder { color: #7d8a96; opacity: 1; }
+.with-button { position: relative; }
+.with-button input { padding-right: 52px; }
+.with-button .icon-button { position: absolute; right: 5px; top: 50%; margin-top: -20px; color: var(--slate); }
 
 /* Dialogs */
 dialog { border: 0; padding: 0; color: inherit; background: #fff; }

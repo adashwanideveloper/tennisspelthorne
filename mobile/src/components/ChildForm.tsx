@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { genders, phone } from '../lib/format';
 import { pickPhoto, uploadPhoto } from '../lib/photo';
 import { useForm } from '../lib/useForm';
+import { birthday, filled, name, phoneNumber } from '../lib/validate';
 import { color } from '../theme';
 import type { Gender, Named, Options, Player } from '../types';
 import { Button } from './Button';
@@ -32,23 +33,35 @@ export function ChildForm({ player, lastName, onSaved }: Props) {
   return options ? <Form {...{ player, lastName, onSaved, options }} /> : <Loading />;
 }
 
-/** The fields of each step, with what to say when a needed one is empty. The server checks everything again. */
-const STEPS: { title: string; intro: string; needed: Record<string, string>; other: string[] }[] = [
+/** What each field needs. The server checks everything again. */
+const CHECKS = {
+  first_name: name('first name'),
+  last_name: name('last name'),
+  date_of_birth: birthday,
+  gender: filled('Please choose a gender.'),
+  sport_id: filled('Please choose a sport.'),
+  location_id: filled('Please choose a location.'),
+  emergency_name: name('name'),
+  emergency_phone: phoneNumber,
+};
+type Checked = keyof typeof CHECKS;
+
+const STEPS: { title: string; intro: string; needed: Checked[]; other: string[] }[] = [
   {
     title: 'Who is playing?',
     intro: 'Tell us about your child.',
-    needed: { first_name: 'Please fill in the first name.', last_name: 'Please fill in the last name.', date_of_birth: 'Please fill in the date of birth.', gender: 'Please choose a gender.' },
+    needed: ['first_name', 'last_name', 'date_of_birth', 'gender'],
     other: [],
   },
-  { title: 'What do they play?', intro: 'You can change this later.', needed: { sport_id: 'Please choose a sport.', location_id: 'Please choose a location.' }, other: ['experience'] },
+  { title: 'What do they play?', intro: 'You can change this later.', needed: ['sport_id', 'location_id'], other: ['experience'] },
   {
     title: 'Emergency contact',
     intro: 'Someone the coach can call during a session.',
-    needed: { emergency_name: 'Please fill in the name.', emergency_phone: 'Please fill in the phone number.' },
+    needed: ['emergency_name', 'emergency_phone'],
     other: ['emergency_relationship'],
   },
 ];
-const stepOf = (field: string) => STEPS.findIndex((step) => field in step.needed || step.other.includes(field));
+const stepOf = (field: string) => STEPS.findIndex((step) => [...step.needed, ...step.other].includes(field));
 
 function Form({ player, lastName, onSaved, options }: Props & { options: Options }) {
   const toast = useToast();
@@ -68,7 +81,7 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
     emergency_name: player?.emergency_name ?? '',
     emergency_phone: phone(player?.emergency_phone ?? null),
     emergency_relationship: player?.emergency_relationship ?? '',
-  });
+  }, CHECKS);
 
   const choose = async () => {
     try {
@@ -112,9 +125,8 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
   }, [refused]);
 
   const next = () => {
-    const missing = Object.entries(STEPS[step].needed).filter(([name]) => !form.values[name as keyof typeof form.values].trim());
-    if (missing.length > 0) form.setErrors(Object.fromEntries(missing));
-    else if (step < STEPS.length - 1) setStep(step + 1);
+    if (!form.check(STEPS[step].needed)) return;
+    if (step < STEPS.length - 1) setStep(step + 1);
     else void save();
   };
 
@@ -139,10 +151,10 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
         {hasPhoto ? <Button kind="danger" small icon={Trash2} title="Remove photo" onPress={() => { setPhoto(null); setRemovePhoto(true); }} className="mt-1" /> : <Small className="mt-3">Photo (optional)</Small>}
       </View>
       <Pair>
-        <Field label="First name" {...form.field('first_name')} autoCapitalize="words" autoComplete="off" />
-        <Field label="Last name" {...form.field('last_name')} autoCapitalize="words" autoComplete="off" />
+        <Field label="First name" placeholder="Anna" {...form.field('first_name')} autoCapitalize="words" autoComplete="off" />
+        <Field label="Last name" placeholder="Smith" {...form.field('last_name')} autoCapitalize="words" autoComplete="off" />
       </Pair>
-      <DateField label="Date of birth" value={form.values.date_of_birth} onChange={(iso) => form.set('date_of_birth', iso)} error={form.errors.date_of_birth} />
+      <DateField label="Date of birth" value={form.values.date_of_birth} onChange={(iso) => form.set('date_of_birth', iso)} onBlur={() => form.leave('date_of_birth')} error={form.errors.date_of_birth} />
       <Pills label="Gender" options={(Object.keys(genders) as Gender[]).map((value) => ({ value, text: genders[value] }))} value={(form.values.gender as Gender) || null} onChange={(value) => form.set('gender', value)} error={form.errors.gender} />
     </>
   );
@@ -155,7 +167,7 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
   );
   const emergency = (
     <>
-      <Field label="Name" icon={Contact} {...form.field('emergency_name')} autoCapitalize="words" autoComplete="off" />
+      <Field label="Name" icon={Contact} placeholder="Full name" {...form.field('emergency_name')} autoCapitalize="words" autoComplete="off" />
       <Field label="Phone" icon={Phone} {...form.field('emergency_phone')} placeholder="07700 900123" keyboardType="phone-pad" autoComplete="off" />
       <Field label="Relationship" icon={HeartHandshake} optional placeholder="For example: grandparent" {...form.field('emergency_relationship')} />
     </>

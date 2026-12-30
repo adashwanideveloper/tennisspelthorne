@@ -17,7 +17,7 @@ export default function Welcome() {
   return (
     <View className={`flex-1 bg-white ${beside ? 'flex-row' : ''}`}>
       <View className="flex-1 overflow-hidden bg-brand-tint" aria-hidden>
-        <Image source={require('../../assets/welcome.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '46%', top: '40%' }} accessibilityIgnoresInvertColors />
+        <Image source={require('../../assets/welcome.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '55%', top: '42%' }} accessibilityIgnoresInvertColors />
       </View>
       <ScrollView
         className={beside ? 'flex-1' : '-mt-9 rounded-t-[36px] bg-white'}

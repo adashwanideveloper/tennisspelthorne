@@ -55,8 +55,8 @@ export function Content() {
           toast('Contact details saved');
           reload();
         }}>
-          <Input label="Email" name="email" type="email" defaultValue={contact.email ?? ''} optional />
-          <Input label="Phone" name="phone" type="tel" defaultValue={phone(contact.phone)} optional />
+          <Input label="Email" name="email" placeholder="name@example.com" type="email" defaultValue={contact.email ?? ''} optional />
+          <Input label="Phone" name="phone" placeholder="07700 900123" type="tel" defaultValue={phone(contact.phone)} optional />
           <TextArea label="Address" name="address" defaultValue={contact.address ?? ''} optional />
         </FormDrawer>
       )}

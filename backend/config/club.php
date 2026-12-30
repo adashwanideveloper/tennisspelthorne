@@ -26,4 +26,10 @@ return [
     // value in .env before putting demo data on a server other people can reach.
     'demo_password' => env('DEMO_PASSWORD', 'password'),
 
+    // The Admin login of the demo. It is never created in production: use php artisan admin:create there.
+    'demo_admin' => [
+        'email' => env('DEMO_ADMIN_EMAIL', 'dev.ashwanitiwari@gmail.com'),
+        'password' => env('DEMO_ADMIN_PASSWORD', '123456789'),
+    ],
+
 ];

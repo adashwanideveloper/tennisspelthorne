@@ -21,25 +21,25 @@
         <form method="post" action="{{ route('site.buy', $plan) }}">
             @csrf
             <div class="pair">
-                @include('site.field', ['name' => 'first_name', 'label' => "Player's first name"])
-                @include('site.field', ['name' => 'last_name', 'label' => "Player's last name"])
+                @include('site.field', ['name' => 'first_name', 'label' => "Player's first name", 'example' => 'Anna'])
+                @include('site.field', ['name' => 'last_name', 'label' => "Player's last name", 'example' => 'Smith'])
             </div>
             @include('site.choices', ['name' => 'gender', 'label' => 'Gender', 'options' => ['male' => 'Male', 'female' => 'Female', 'other' => 'Other', 'not_said' => 'Prefer not to say']])
             <div class="pair">
                 @include('site.field', ['name' => 'date_of_birth', 'label' => 'Date of birth', 'type' => 'date'])
-                @include('site.field', ['name' => 'school_year', 'label' => 'School year', 'optional' => true])
+                @include('site.field', ['name' => 'school_year', 'label' => 'School year', 'example' => 'Year 4', 'optional' => true])
             </div>
-            @include('site.field', ['name' => 'guardian_name', 'label' => 'Parent or guardian', 'optional' => true, 'hint' => 'Needed if the player is under 18.'])
-            @include('site.field', ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'auto' => 'email'])
+            @include('site.field', ['name' => 'guardian_name', 'label' => 'Parent or guardian', 'example' => 'Full name', 'optional' => true, 'hint' => 'Needed if the player is under 18.'])
+            @include('site.field', ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'example' => 'name@example.com', 'auto' => 'email'])
             <div class="pair">
-                @include('site.field', ['name' => 'phone', 'label' => 'Mobile phone', 'type' => 'tel', 'auto' => 'tel'])
-                @include('site.field', ['name' => 'home_phone', 'label' => 'Home phone', 'type' => 'tel', 'optional' => true])
+                @include('site.field', ['name' => 'phone', 'label' => 'Mobile phone', 'type' => 'tel', 'example' => '07700 900123', 'auto' => 'tel'])
+                @include('site.field', ['name' => 'home_phone', 'label' => 'Home phone', 'type' => 'tel', 'example' => '01784 555123', 'optional' => true])
             </div>
             <div class="pair">
-                @include('site.field', ['name' => 'emergency_name', 'label' => 'Emergency contact name'])
-                @include('site.field', ['name' => 'emergency_phone', 'label' => 'Emergency contact phone', 'type' => 'tel'])
+                @include('site.field', ['name' => 'emergency_name', 'label' => 'Emergency contact name', 'example' => 'Full name'])
+                @include('site.field', ['name' => 'emergency_phone', 'label' => 'Emergency contact phone', 'type' => 'tel', 'example' => '07700 900456'])
             </div>
-            @include('site.field', ['name' => 'medical', 'label' => 'Any medical conditions', 'type' => 'textarea', 'hint' => 'If there are no conditions, please enter none.'])
+            @include('site.field', ['name' => 'medical', 'label' => 'Any medical conditions', 'type' => 'textarea', 'example' => 'For example: asthma, carries an inhaler', 'hint' => 'If there are no conditions, please enter none.'])
 
             <label class="tick"><input type="checkbox" name="photo_consent" value="1" @checked(old('photo_consent'))> <span>Photos of the player may be used in publicity or advertising for Tennis Focus Academy. (optional)</span></label>
             <label class="tick"><input type="checkbox" name="marketing_consent" value="1" @checked(old('marketing_consent'))> <span>Send me information about events and offers. (optional)</span></label>

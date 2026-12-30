@@ -8,13 +8,14 @@ import { useToast } from '../components/Toast';
 import { api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { useForm } from '../lib/useForm';
+import { newPassword } from '../lib/validate';
 import type { User } from '../types';
 
 export default function Reset() {
   const { email, wait } = useLocalSearchParams<{ email: string; wait: string }>();
   const { logIn } = useSession();
   const toast = useToast();
-  const form = useForm({ code: '', password: '' });
+  const form = useForm({ code: '', password: '' }, { password: newPassword });
 
   const save = () =>
     form.submit(async () => {
@@ -25,7 +26,7 @@ export default function Reset() {
   return (
     <Screen title="Choose a new password" intro={`If ${email} has an account, we have sent a 6-digit code to it.`} message={form.message}>
       <CodeInput value={form.values.code} error={form.errors.code} onChange={(code) => form.set('code', code)} />
-      <Field label="New password" icon={Lock} password {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} returnKeyType="go" />
+      <Field label="New password" icon={Lock} password placeholder="Choose a new password" {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} returnKeyType="go" />
       <Button title="Save and log in" onPress={save} busy={form.busy} disabled={form.values.code.length < 6} />
       <ResendButton
         wait={Number(wait) || 60}

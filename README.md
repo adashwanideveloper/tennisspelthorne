@@ -56,16 +56,16 @@ The links work without a login only while this repository is public.
 - Children: one or more per parent, photo, sport, location, experience, emergency contact, unique Player ID, own login.
 - Admin Panel: dashboard, parents, players, coaches, membership plans, memberships sold, free session requests, sports and locations, website and app texts. Add, edit, search, filter, activate and deactivate.
 
-**Demo logins** (fake people, created by the seeder; the password is `DEMO_PASSWORD` in `backend/.env`, by default `password`)
+**Demo logins** (fake people, created by the seeder; the password is `DEMO_PASSWORD` in `backend/.env`, by default `password`. The Admin has their own: `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`)
 
 | Who | Login | Where |
 | --- | --- | --- |
-| Admin | `admin@example.com` | Admin Panel |
+| Admin | `dev.ashwanitiwari@gmail.com`, password `123456789` | Admin Panel |
 | Parent with two children | `alex.morgan@example.com` | App |
 | Child | the Player ID on Mia Morgan's profile | App |
 | Deactivated parent (login is refused) | `jamie.walsh@example.com` | App |
 
-> Before showing the demo on a public address, set your own `DEMO_PASSWORD` in `backend/.env` and run `php artisan migrate:fresh --seed`.
+> Before showing the demo on a public address, set your own `DEMO_PASSWORD` and `DEMO_ADMIN_PASSWORD` in `backend/.env` and run `php artisan migrate:fresh --seed`. Anyone who opens this repository can read the default ones.
 
 ## 2. Run it on your laptop (Windows, SQLite)
 
@@ -102,7 +102,7 @@ php artisan serve
 ```
 
 - Website: <http://localhost:8000>
-- Admin Panel: <http://localhost:8000/admin/> with `admin@example.com` / `password`
+- Admin Panel: <http://localhost:8000/admin/> with `dev.ashwanitiwari@gmail.com` / `123456789`
 - API check: <http://localhost:8000/api/health> shows `{"status":"ok"}`
 
 Keep port 8000. Port 8081 belongs to Expo, and the app looks for the backend on 8000.
@@ -128,7 +128,8 @@ Settings and passwords live in two files on your own computer. Git ignores them,
 | | `APP_URL` | The address of the backend, for example `http://192.168.1.20:8000` when you test on a phone |
 | | `MAIL_…` | Your email account, to send real codes |
 | | `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Card payments, see section 6. Empty = the club arranges payment itself |
-| | `DEMO_PASSWORD` | Password of all demo logins |
+| | `DEMO_PASSWORD` | Password of all demo parents, coaches and children |
+| | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | The Admin login of the demo. Not used in production |
 | `mobile/.env` | `EXPO_PUBLIC_API_URL` | Empty = finds your laptop by itself. Or the address of the backend, ending in `/api` |
 
 Put real passwords only in `.env`, never in `.env.example`. Everything in `mobile/.env` ends up inside the app, so it must never hold a secret. After a change, restart `php artisan serve` or `npx expo start`.
@@ -258,7 +259,7 @@ If Expo Go reports another SDK version, use the installed test app instead: [`in
 ngrok http 8000
 ```
 
-Use the `https://` address it shows: `https://…` for the website, `https://…/admin/` for the Admin Panel, and type the same address in the test app. Set your own `DEMO_PASSWORD` first (section 1).
+Use the `https://` address it shows: `https://…` for the website, `https://…/admin/` for the Admin Panel, and type the same address in the test app. Set your own `DEMO_PASSWORD` and `DEMO_ADMIN_PASSWORD` first (section 1).
 
 ## 5. Convert SQLite to MySQL
 

@@ -80,13 +80,13 @@ function CoachForm({ coach, onClose, onSaved }: { coach?: Coach; onClose: () => 
       }}
     >
       <div className="pair">
-        <Input label="First name" name="first_name" defaultValue={coach?.first_name} />
-        <Input label="Last name" name="last_name" defaultValue={coach?.last_name} />
+        <Input label="First name" name="first_name" placeholder="Anna" defaultValue={coach?.first_name} />
+        <Input label="Last name" name="last_name" placeholder="Smith" defaultValue={coach?.last_name} />
       </div>
-      <Input label="Email" name="email" type="email" defaultValue={coach?.email} />
-      <Input label="Mobile" name="mobile" type="tel" defaultValue={phone(coach?.mobile ?? null)} />
-      <Input label="Qualification" name="qualification" defaultValue={coach?.qualification ?? ''} optional />
-      <TextArea label="About" name="bio" defaultValue={coach?.bio ?? ''} hint="Parents will see this next to trial sessions." optional />
+      <Input label="Email" name="email" placeholder="name@example.com" type="email" defaultValue={coach?.email} />
+      <Input label="Mobile" name="mobile" placeholder="07700 900123" type="tel" defaultValue={phone(coach?.mobile ?? null)} />
+      <Input label="Qualification" name="qualification" placeholder="For example: LTA Level 3" defaultValue={coach?.qualification ?? ''} optional />
+      <TextArea label="About" name="bio" placeholder="A few words about experience and style" defaultValue={coach?.bio ?? ''} hint="Parents will see this next to trial sessions." optional />
     </FormDrawer>
   );
 }

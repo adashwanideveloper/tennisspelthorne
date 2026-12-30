@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type SyntheticEvent, type TextareaHTMLAttributes } from 'react';
 import brand from '../../../resources/brand/brand.json';
 import { ApiError } from '../api';
 import { initials } from '../format';
+import { problemWith } from '../validate';
 
 /* ---------- Brand ---------- */
 
@@ -114,10 +115,27 @@ const FieldErrors = createContext<Record<string, string>>({});
 export function FormDrawer({ title, save, submit, onClose, children }: { title: string; save: string; submit: (values: Record<string, string | null>) => Promise<void>; onClose: () => void; children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const form = useRef<HTMLFormElement>(null);
+  const focusFirst = () => requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
+
+  // A field is checked when someone leaves it. Its message goes away while they correct it.
+  const check = (event: SyntheticEvent, typing: boolean) => {
+    const field = event.target as HTMLInputElement;
+    if (!field.name || (typing ? !errors[field.name] : !field.value.trim())) return;
+    const problem = problemWith(field);
+    setErrors(({ [field.name]: _, ...rest }) => (problem ? { ...rest, [field.name]: problem } : rest));
+  };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const fields = [...event.currentTarget.elements].filter((field) => 'validity' in field) as HTMLInputElement[];
+    const found = Object.fromEntries(fields.map((field) => [field.name, problemWith(field)]).filter(([, problem]) => problem));
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setError(new ApiError('Please check the highlighted fields.', 422));
+      return focusFirst();
+    }
     const values = Object.fromEntries([...new FormData(event.currentTarget)].map(([key, value]) => [key, String(value).trim() || null]));
     setBusy(true);
     setError(null);
@@ -127,23 +145,24 @@ export function FormDrawer({ title, save, submit, onClose, children }: { title: 
     } catch (e) {
       const problem = e instanceof ApiError ? e : new ApiError('Something went wrong. Please try again.', 0);
       setError(problem);
+      setErrors(problem.fields);
       setBusy(false);
-      requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus());
+      focusFirst();
     }
   };
 
   return (
     <Dialog className="drawer" label={title} onClose={onClose}>
-      <form ref={form} onSubmit={onSubmit} noValidate>
+      <form ref={form} onSubmit={onSubmit} onBlur={(event) => check(event, false)} onInput={(event) => check(event, true)} noValidate>
         <header>
           <h2>{title}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </header>
         <div className="drawer-body">
-          <FieldErrors.Provider value={error?.fields ?? {}}>{children}</FieldErrors.Provider>
+          <FieldErrors.Provider value={errors}>{children}</FieldErrors.Provider>
         </div>
         <footer>
-          {error && <p className="form-error" role="alert">{error.message}</p>}
+          {error && (error.status !== 422 || Object.keys(errors).length > 0) && <p className="form-error" role="alert">{error.message}</p>}
           <button type="button" className="button" onClick={onClose}>Cancel</button>
           <button className="button primary" disabled={busy}>{busy ? 'Saving' : save}</button>
         </footer>
@@ -175,19 +194,19 @@ function Wrap({ id, label, hint, message, optional, children }: { id: string; la
 
 export function Input({ label, hint, error, optional, ...input }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const { id, message, props } = useField({ name: input.name, hint, error });
-  return <Wrap {...{ id, label, hint, message, optional }}><input autoComplete="off" {...input} {...props} /></Wrap>;
+  return <Wrap {...{ id, label, hint, message, optional }}><input autoComplete="off" required={!optional} {...input} {...props} /></Wrap>;
 }
 
 export function TextArea({ label, hint, error, optional, ...input }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const { id, message, props } = useField({ name: input.name, hint, error });
-  return <Wrap {...{ id, label, hint, message, optional }}><textarea rows={3} {...input} {...props} /></Wrap>;
+  return <Wrap {...{ id, label, hint, message, optional }}><textarea rows={3} required={!optional} {...input} {...props} /></Wrap>;
 }
 
 export function Select({ label, hint, error, optional, options, placeholder, ...input }: FieldProps & SelectHTMLAttributes<HTMLSelectElement> & { options: [string | number, string][]; placeholder?: string }) {
   const { id, message, props } = useField({ name: input.name, hint, error });
   return (
     <Wrap {...{ id, label, hint, message, optional }}>
-      <select {...input} {...props}>
+      <select required={!optional} {...input} {...props}>
         {placeholder && <option value="">{placeholder}</option>}
         {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
       </select>
@@ -202,6 +221,9 @@ const ICONS = {
   menu: 'M4 7h16M4 12h16M4 17h16',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  eye: 'M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  hide: 'M3 3l18 18M10.600 5.100A11 11 0 0 1 12 5c6.400 0 10 7 10 7a18 18 0 0 1-3 3.800M6.500 6.600A17 17 0 0 0 2 12s3.600 7 10 7a10 10 0 0 0 5-1.300M10 10a3 3 0 0 0 4 4',
 };
 
 export function Icon({ name }: { name: keyof typeof ICONS }) {

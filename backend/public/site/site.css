@@ -177,3 +177,4 @@ article.wide > *, div.wide.text > * { max-width: 42em; }
   .facts > div { grid-template-columns: 100px 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+::placeholder { color: #6f7c89; opacity: 1; }

@@ -46,7 +46,7 @@ The app has no data of its own. It must reach your Laravel backend.
 
   Copy the `https://...` address it shows. It works only while your laptop and both windows stay on.
 
-> Before you share a public address, set your own `DEMO_PASSWORD` in `backend/.env` and run `php artisan migrate:fresh --seed`. This deletes the data in your local database and creates the demo people again. The old demo password is public on GitHub.
+> Before you share a public address, set your own `DEMO_PASSWORD` and `DEMO_ADMIN_PASSWORD` in `backend/.env` and run `php artisan migrate:fresh --seed`. This deletes the data in your local database and creates the demo people again. The old demo password is public on GitHub.
 
 ## 1. Android
 

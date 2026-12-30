@@ -24,15 +24,15 @@
                 <p class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
                 @include('site.choices', ['name' => 'programme', 'label' => 'What would you like to try?', 'options' => $list('programmes'), 'value' => $programme])
                 <div class="pair">
-                    @include('site.field', ['name' => 'first_name', 'label' => 'First name', 'auto' => 'given-name'])
-                    @include('site.field', ['name' => 'last_name', 'label' => 'Last name', 'auto' => 'family-name'])
+                    @include('site.field', ['name' => 'first_name', 'label' => 'First name', 'example' => 'Anna', 'auto' => 'given-name'])
+                    @include('site.field', ['name' => 'last_name', 'label' => 'Last name', 'example' => 'Smith', 'auto' => 'family-name'])
                 </div>
-                @include('site.field', ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'auto' => 'email'])
-                @include('site.field', ['name' => 'phone', 'label' => 'Mobile phone', 'type' => 'tel', 'auto' => 'tel'])
+                @include('site.field', ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'example' => 'name@example.com', 'auto' => 'email'])
+                @include('site.field', ['name' => 'phone', 'label' => 'Mobile phone', 'type' => 'tel', 'example' => '07700 900123', 'auto' => 'tel'])
                 @include('site.choices', ['name' => 'experience', 'label' => 'Your experience', 'options' => $list('experience')])
                 @include('site.choices', ['name' => 'days', 'label' => 'Most convenient days', 'options' => $list('days'), 'many' => true])
-                @include('site.field', ['name' => 'message', 'label' => 'Any other relevant information?', 'type' => 'textarea', 'optional' => true])
-                @include('site.field', ['name' => 'heard_from', 'label' => 'How did you hear about us?', 'optional' => true])
+                @include('site.field', ['name' => 'message', 'label' => 'Any other relevant information?', 'type' => 'textarea', 'example' => 'For example: the age of your child, or an injury we should know about', 'optional' => true])
+                @include('site.field', ['name' => 'heard_from', 'label' => 'How did you hear about us?', 'example' => 'For example: a friend, Google, school', 'optional' => true])
                 <button class="button">Send my request</button>
                 <p class="hint">We use these details to arrange your session. See our <a href="{{ route('site.page', 'privacy-policy') }}">privacy policy</a>.</p>
             </form>

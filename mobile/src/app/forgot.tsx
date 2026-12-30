@@ -5,10 +5,11 @@ import { Field } from '../components/Field';
 import { Screen } from '../components/Screen';
 import { api } from '../lib/api';
 import { useForm } from '../lib/useForm';
+import { email as emailCheck } from '../lib/validate';
 
 export default function Forgot() {
   const { email } = useLocalSearchParams<{ email?: string }>();
-  const form = useForm({ email: email ?? '' });
+  const form = useForm({ email: email ?? '' }, { email: emailCheck });
 
   const save = () =>
     form.submit(async () => {

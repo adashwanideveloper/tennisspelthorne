@@ -10,6 +10,9 @@ use App\Models\Order;
 use App\Models\Page;
 use App\Models\SessionRequest;
 use App\Models\Setting;
+use App\Rules\EmailAddress;
+use App\Rules\PersonName;
+use App\Rules\PhoneNumber;
 use App\Services\Payments;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
@@ -51,10 +54,10 @@ class SiteController
 
         $data = $request->validate([
             'programme' => ['required', Rule::in(config('site.programmes'))],
-            'first_name' => ['required', 'string', 'max:80'],
-            'last_name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', Phone::RULE],
+            'first_name' => ['required', 'string', 'max:80', new PersonName],
+            'last_name' => ['required', 'string', 'max:80', new PersonName],
+            'email' => ['required', 'string', 'max:255', new EmailAddress],
+            'phone' => ['required', 'string', new PhoneNumber(mobile: true)],
             'experience' => ['required', Rule::in(config('site.experience'))],
             'days' => ['required', 'array'],
             'days.*' => [Rule::in(config('site.days'))],
@@ -90,17 +93,17 @@ class SiteController
         abort_unless($plan->is_active, 404);
 
         $data = $request->validate([
-            'first_name' => ['required', 'string', 'max:80'],
-            'last_name' => ['required', 'string', 'max:80'],
+            'first_name' => ['required', 'string', 'max:80', new PersonName],
+            'last_name' => ['required', 'string', 'max:80', new PersonName],
             'gender' => ['required', Rule::enum(Gender::class)],
             'date_of_birth' => ['required', 'date_format:Y-m-d', 'before:today', 'after:1900-01-01'],
             'school_year' => ['nullable', 'string', 'max:40'],
-            'guardian_name' => [Rule::requiredIf(fn () => $this->isUnder18($request->input('date_of_birth'))), 'nullable', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', Phone::RULE],
-            'home_phone' => ['nullable', 'string', Phone::RULE],
-            'emergency_name' => ['required', 'string', 'max:120'],
-            'emergency_phone' => ['required', 'string', Phone::RULE],
+            'guardian_name' => [Rule::requiredIf(fn () => $this->isUnder18($request->input('date_of_birth'))), 'nullable', 'string', 'max:120', new PersonName],
+            'email' => ['required', 'string', 'max:255', new EmailAddress],
+            'phone' => ['required', 'string', new PhoneNumber(mobile: true)],
+            'home_phone' => ['nullable', 'string', new PhoneNumber],
+            'emergency_name' => ['required', 'string', 'max:120', new PersonName],
+            'emergency_phone' => ['required', 'string', new PhoneNumber],
             'medical' => ['required', 'string', 'max:1000'],
             'terms' => ['accepted'],
         ], $this->messages(), ['phone' => 'mobile phone']);
@@ -158,9 +161,6 @@ class SiteController
     private function messages(): array
     {
         return [
-            'phone.regex' => 'Enter a valid phone number.',
-            'home_phone.regex' => 'Enter a valid phone number.',
-            'emergency_phone.regex' => 'Enter a valid phone number.',
             'days.required' => 'Please choose at least one day.',
             'guardian_name.required' => 'The player is under 18, so please give the name of a parent or guardian.',
             'medical.required' => 'If there are no medical conditions, please enter none.',

@@ -28,8 +28,8 @@ export function PlayerForm({ player, parent, onClose, onSaved }: { player?: Admi
     >
       {!player && (parent ? <p className="note plain">Adding to {parent.name} ({parent.code})</p> : <ParentPicker value={chosen} onChange={setChosen} />)}
       <div className="pair">
-        <Input label="First name" name="first_name" defaultValue={player?.first_name} />
-        <Input label="Last name" name="last_name" key={chosen?.id} defaultValue={player?.last_name ?? chosen?.last_name} />
+        <Input label="First name" name="first_name" placeholder="Anna" defaultValue={player?.first_name} />
+        <Input label="Last name" name="last_name" placeholder="Smith" key={chosen?.id} defaultValue={player?.last_name ?? chosen?.last_name} />
       </div>
       <div className="pair">
         <Input label="Date of birth" name="date_of_birth" type="date" max={new Date().toISOString().slice(0, 10)} defaultValue={player?.date_of_birth} />
@@ -41,19 +41,19 @@ export function PlayerForm({ player, parent, onClose, onSaved }: { player?: Admi
           <Select label="Location" name="location_id" placeholder="Choose" defaultValue={player?.location?.id ?? ''} options={options(locations.data.data, player?.location?.id)} />
         </div>
       )}
-      <Input label="Playing experience" name="experience" defaultValue={player?.experience ?? ''} optional />
+      <Input label="Playing experience" name="experience" placeholder="For example: school club for one year" defaultValue={player?.experience ?? ''} optional />
       <h3>Emergency contact</h3>
-      <Input label="Name" name="emergency_name" defaultValue={player?.emergency_name ?? ''} />
+      <Input label="Name" name="emergency_name" placeholder="Full name" defaultValue={player?.emergency_name ?? ''} />
       <div className="pair">
-        <Input label="Phone" name="emergency_phone" type="tel" defaultValue={phone(player?.emergency_phone ?? null)} />
-        <Input label="Relationship" name="emergency_relationship" defaultValue={player?.emergency_relationship ?? ''} optional />
+        <Input label="Phone" name="emergency_phone" placeholder="07700 900456" type="tel" defaultValue={phone(player?.emergency_phone ?? null)} />
+        <Input label="Relationship" name="emergency_relationship" placeholder="Grandparent" defaultValue={player?.emergency_relationship ?? ''} optional />
       </div>
       <h3>Club record</h3>
       <div className="pair">
-        <Input label="School year" name="school_year" defaultValue={player?.school_year ?? ''} optional />
-        <Input label="Old membership number" name="legacy_membership_number" defaultValue={player?.legacy_membership_number ?? ''} optional />
+        <Input label="School year" name="school_year" placeholder="Year 4" defaultValue={player?.school_year ?? ''} optional />
+        <Input label="Old membership number" name="legacy_membership_number" placeholder="From the old system" defaultValue={player?.legacy_membership_number ?? ''} optional />
       </div>
-      <TextArea label="Club notes" name="notes" defaultValue={player?.notes ?? ''} hint="Only the club can see these." optional />
+      <TextArea label="Club notes" name="notes" placeholder="For example: left-handed, prefers mornings" defaultValue={player?.notes ?? ''} hint="Only the club can see these." optional />
     </FormDrawer>
   );
 }

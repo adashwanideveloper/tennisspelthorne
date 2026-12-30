@@ -24,12 +24,12 @@ class AdminTest extends TestCase
         parent::setUp();
         Mail::fake();
         $this->seed();
-        $this->admin = User::where('email', 'admin@example.com')->sole();
+        $this->admin = User::where('email', config('club.demo_admin.email'))->sole();
     }
 
     public function test_admin_logs_in_and_out(): void
     {
-        $token = $this->postJson('/api/admin/login', ['email' => 'Admin@example.com', 'password' => 'password'])->assertOk()->json('data.token');
+        $token = $this->postJson('/api/admin/login', ['email' => ucfirst(config('club.demo_admin.email')), 'password' => config('club.demo_admin.password')])->assertOk()->json('data.token');
         $this->withToken($token)->getJson('/api/admin/me')->assertOk()->assertJsonPath('data.name', 'Demo Admin');
         $this->postJson('/api/admin/logout')->assertOk();
         $this->assertSame(0, $this->admin->tokens()->count());
@@ -109,7 +109,7 @@ class AdminTest extends TestCase
         $player = Player::first();
         $form = [
             'parent_id' => Guardian::first()->id, 'first_name' => 'New', 'last_name' => 'Player', 'date_of_birth' => '2017-01-01', 'gender' => 'other',
-            'sport_id' => $player->sport_id, 'location_id' => $player->location_id, 'emergency_name' => 'A', 'emergency_phone' => '07700 900001', 'notes' => 'Left-handed',
+            'sport_id' => $player->sport_id, 'location_id' => $player->location_id, 'emergency_name' => 'Ann', 'emergency_phone' => '07700 900001', 'notes' => 'Left-handed',
         ];
         $id = $this->postJson('/api/admin/players', $form)->assertCreated()->assertJsonPath('data.notes', 'Left-handed')->json('data.id');
         $this->putJson("/api/admin/players/{$id}", [...$form, 'first_name' => 'Newer'])->assertOk()->assertJsonPath('data.name', 'Newer Player');

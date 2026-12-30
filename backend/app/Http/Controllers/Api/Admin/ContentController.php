@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Models\Page;
 use App\Models\Setting;
+use App\Rules\EmailAddress;
+use App\Rules\PhoneNumber;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,10 +32,10 @@ class ContentController
     public function updateContact(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'email' => ['nullable', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', Phone::RULE],
+            'email' => ['nullable', 'string', 'max:255', new EmailAddress],
+            'phone' => ['nullable', 'string', new PhoneNumber],
             'address' => ['nullable', 'string', 'max:500'],
-        ], ['phone.regex' => 'Enter a valid phone number.']);
+        ]);
         $data['phone'] = Phone::normalise($data['phone'] ?? null);
 
         foreach ($data as $key => $value) {

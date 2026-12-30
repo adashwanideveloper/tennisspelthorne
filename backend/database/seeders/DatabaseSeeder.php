@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
 
         $password = Hash::make(config('club.demo_password'));
 
-        User::create(['role' => Role::Admin, 'first_name' => 'Demo', 'last_name' => 'Admin', 'email' => 'admin@example.com', 'password' => $password, 'email_verified_at' => now()]);
+        User::create(['role' => Role::Admin, 'first_name' => 'Demo', 'last_name' => 'Admin', 'email' => config('club.demo_admin.email'), 'password' => config('club.demo_admin.password'), 'email_verified_at' => now()]);
 
         $sports = Sport::orderBy('id')->get();
         $locations = Location::orderBy('id')->get();

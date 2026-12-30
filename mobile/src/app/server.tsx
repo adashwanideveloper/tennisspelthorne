@@ -8,11 +8,12 @@ import { apiUrlFrom, CAN_CHANGE_SERVER, getApiUrl, setApiUrl } from '../config';
 import { ApiError } from '../lib/api';
 import { serverStore } from '../lib/storage';
 import { useForm } from '../lib/useForm';
+import { filled } from '../lib/validate';
 
 /** Test builds only: choose which backend the app talks to. */
 export default function Server() {
   const toast = useToast();
-  const form = useForm({ address: getApiUrl()?.replace(/\/api$/, '') ?? '' });
+  const form = useForm({ address: getApiUrl()?.replace(/\/api$/, '') ?? '' }, { address: filled('Please fill in the address.') });
 
   if (!CAN_CHANGE_SERVER) return <Redirect href="/" />;
 

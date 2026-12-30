@@ -76,11 +76,11 @@ function PlanForm({ plan, onClose, onSaved }: { plan?: Plan; onClose: () => void
         onSaved();
       }}
     >
-      <Input label="Plan name" name="name" defaultValue={plan?.name} />
-      <TextArea label="Description" name="description" defaultValue={plan?.description ?? ''} optional />
-      <TextArea label="What is included" name="features" rows={6} defaultValue={plan?.features ?? ''} hint="One point per line. Shown on the website." optional />
+      <Input label="Plan name" name="name" placeholder="Junior Plan" defaultValue={plan?.name} />
+      <TextArea label="Description" name="description" placeholder="Who is this plan for?" defaultValue={plan?.description ?? ''} optional />
+      <TextArea label="What is included" name="features" placeholder={"Up to 5 sessions a month\nCourt membership"} rows={6} defaultValue={plan?.features ?? ''} hint="One point per line. Shown on the website." optional />
       <div className="pair">
-        <Input label="Price in pounds" name="price" inputMode="decimal" defaultValue={plan ? (plan.price_pence / 100).toFixed(2) : ''} />
+        <Input label="Price in pounds" name="price" placeholder="32.50" inputMode="decimal" defaultValue={plan ? (plan.price_pence / 100).toFixed(2) : ''} />
         <Select
           label="Billing"
           name="billing_type"
@@ -97,7 +97,7 @@ function PlanForm({ plan, onClose, onSaved }: { plan?: Plan; onClose: () => void
         <Input label="Valid for" name="validity_count" type="number" min={1} value={count} onChange={(event) => setCount(event.target.value)} />
         <Select label="Days, weeks, months or years" name="validity_unit" value={unit} onChange={(event) => setUnit(event.target.value)} options={[['day', 'Days'], ['week', 'Weeks'], ['month', 'Months'], ['year', 'Years']]} />
       </div>
-      <Input label="Session limit" name="session_limit" type="number" min={1} defaultValue={plan?.session_limit ?? ''} hint="Leave empty for no limit." optional />
+      <Input label="Session limit" name="session_limit" placeholder="No limit" type="number" min={1} defaultValue={plan?.session_limit ?? ''} hint="Leave empty for no limit." optional />
     </FormDrawer>
   );
 }

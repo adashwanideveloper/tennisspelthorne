@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\ValidationException;
 
 /** Sign-up and login for the mobile app. */
@@ -28,7 +29,7 @@ class AuthController
         PersonRules::prepare($request);
 
         // Everything except "already taken" first, so nothing is cleared for an invalid form.
-        $rules = array_map(fn (array $rules) => array_filter($rules, 'is_string'), PersonRules::rules());
+        $rules = array_map(fn (array $rules) => array_filter($rules, fn ($rule) => ! $rule instanceof Unique), PersonRules::rules());
         $data = $request->validate([
             ...$rules,
             'password' => ['required', 'string', Password::min(8), 'max:200'],

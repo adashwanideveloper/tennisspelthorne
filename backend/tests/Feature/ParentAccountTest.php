@@ -7,6 +7,7 @@ use App\Mail\CodeMail;
 use App\Models\Player;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -197,5 +198,25 @@ class ParentAccountTest extends TestCase
         $this->getJson('/api/children')->assertForbidden()->assertJsonPath('code', 'account_inactive');
         $this->postJson('/api/auth/login', ['login' => $user->email, 'password' => 'password'])->assertForbidden();
         $this->postJson('/api/auth/login', ['login' => $player->code, 'password' => 'child-pass'])->assertForbidden();
+    }
+
+    public function test_forms_refuse_wrong_details_with_a_helpful_message(): void
+    {
+        foreach ([
+            'first_name' => ['4lex', '...'], 'email' => ['alex@gmail', 'alex.example.com', 'a b@example.com'],
+            'mobile' => ['0770090012', '01784 555123', '12345678901', '077009001234', '+44 7700 90012'], 'password' => ['1234567'],
+        ] as $field => $values) {
+            foreach ($values as $value) {
+                $this->postJson('/api/auth/register', [...self::FORM, $field => $value])->assertUnprocessable()->assertOnlyJsonValidationErrors($field);
+                // Only the rules are tested here, not the limit on tries.
+                Cache::flush();
+            }
+        }
+
+        // The same number written in other ways, and one from another country.
+        foreach (['+44 (0)7700 900123' => '+447700900123', '0044 7700 900124' => '+447700900124', '+353 85 123 4567' => '+353851234567'] as $typed => $stored) {
+            $this->postJson('/api/auth/register', [...self::FORM, 'first_name' => "Seán O'Neil", 'email' => 'p'.substr($stored, -4).'@example.com', 'mobile' => $typed])->assertCreated();
+            $this->assertDatabaseHas('users', ['mobile' => $stored]);
+        }
     }
 }

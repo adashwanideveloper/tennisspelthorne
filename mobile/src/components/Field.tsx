@@ -65,7 +65,7 @@ function dateDigits(text: string) {
 }
 
 /** A birthday typed as 14 / 05 / 2018: quicker than scrolling a calendar back many years. */
-export function DateField({ label, value, onChange, error }: { label: string; value: string; onChange: (iso: string) => void; error?: string }) {
+export function DateField({ label, value, onChange, onBlur, error }: { label: string; value: string; onChange: (iso: string) => void; onBlur?: () => void; error?: string }) {
   const [digits, setDigits] = useState(() => value.split('-').reverse().join(''));
 
   const update = (text: string) => {
@@ -83,6 +83,7 @@ export function DateField({ label, value, onChange, error }: { label: string; va
       error={error}
       value={[digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join(GAP)}
       onChangeText={update}
+      onBlur={onBlur}
       placeholder={`DD${GAP}MM${GAP}YYYY`}
       keyboardType="number-pad"
       autoComplete="off"

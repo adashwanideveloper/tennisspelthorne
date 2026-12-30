@@ -47,8 +47,8 @@ function List({ path, title, single }: { path: '/sports' | '/locations'; title: 
             reload();
           }}
         >
-          <Input label="Name" name="name" defaultValue={item?.name} />
-          {path === '/locations' && <Input label="Address" name="address" defaultValue={item?.address ?? ''} optional />}
+          <Input label="Name" name="name" placeholder={path === '/sports' ? 'Tennis' : 'Fordbridge Park'} defaultValue={item?.name} />
+          {path === '/locations' && <Input label="Address" name="address" placeholder="Street, town and postcode" defaultValue={item?.address ?? ''} optional />}
           <label className="check"><input type="checkbox" name="is_active" defaultChecked={item?.is_active ?? true} /> Show in the app</label>
         </FormDrawer>
       )}

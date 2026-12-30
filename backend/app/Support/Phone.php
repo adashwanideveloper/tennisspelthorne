@@ -8,7 +8,19 @@ namespace App\Support;
  */
 class Phone
 {
-    public const RULE = 'regex:/^\+?[0-9][0-9 ()\-]{8,22}$/';
+    /** UK numbers have ten digits after the 0, and mobiles start with 07. Other countries need + and their code. */
+    public static function isValid(string $number, bool $mobile = false): bool
+    {
+        if (! preg_match('/^\+?[0-9 ()\-]{7,30}$/', trim($number))) {
+            return false;
+        }
+
+        $normal = self::normalise($number);
+
+        return str_starts_with($normal, '+44')
+            ? preg_match($mobile ? '/^\+447\d{9}$/' : '/^\+44[1-9]\d{9}$/', $normal) === 1
+            : preg_match('/^(\+|00)/', trim($number)) === 1 && preg_match('/^\+[1-9]\d{7,14}$/', $normal) === 1;
+    }
 
     public static function normalise(?string $number): ?string
     {
@@ -16,7 +28,8 @@ class Phone
             return null;
         }
 
-        $digits = preg_replace('/[^0-9+]/', '', $number);
+        // Some people write +44 (0)7700 900123.
+        $digits = preg_replace(['/[^0-9+]/', '/^(\+|00)440/'], ['', '+44'], $number);
 
         return match (true) {
             str_starts_with($digits, '+') => $digits,

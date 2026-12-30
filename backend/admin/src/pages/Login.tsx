@@ -1,14 +1,21 @@
 import { useState, type FormEvent } from 'react';
 import { api, ApiError, session } from '../api';
-import { Logo } from '../components/ui';
+import { Icon, Logo } from '../components/ui';
+import { problemWith } from '../validate';
 
 export function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [wrong, setWrong] = useState<{ email?: string | null; password?: string | null }>({});
+  const [visible, setVisible] = useState(false);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const { email, password } = event.currentTarget.elements as unknown as Record<'email' | 'password', HTMLInputElement>;
+    const values = { email: email.value.trim(), password: password.value };
+    const found = { email: problemWith(email) && (values.email ? problemWith(email) : 'Please fill in your email.'), password: values.password ? null : 'Please fill in your password.' };
+    setWrong(found);
+    if (found.email || found.password) return (found.email ? email : password).focus();
     setBusy(true);
     setError(null);
     try {
@@ -23,17 +30,22 @@ export function Login() {
 
   return (
     <div className="login">
-      <img className="login-photo" src="/site/img/coaching.jpg" alt="" />
+      <img className="login-photo" src="/site/img/coaching.jpg?v=2" alt="" />
       <form className="login-form" onSubmit={submit} noValidate>
         <Logo height={96} />
         <h1>Admin Panel</h1>
         <div className="field">
           <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="username" autoFocus />
+          <input id="email" name="email" type="email" placeholder="name@example.com" autoComplete="username" autoFocus required aria-invalid={wrong.email ? true : undefined} onChange={() => setWrong({ ...wrong, email: null })} />
+          {wrong.email && <p className="field-error">{wrong.email}</p>}
         </div>
         <div className="field">
           <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" />
+          <div className="with-button">
+            <input id="password" name="password" type={visible ? 'text' : 'password'} placeholder="Your password" autoComplete="current-password" required aria-invalid={wrong.password ? true : undefined} onChange={() => setWrong({ ...wrong, password: null })} />
+            <button type="button" className="icon-button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'}><Icon name={visible ? 'hide' : 'eye'} /></button>
+          </div>
+          {wrong.password && <p className="field-error">{wrong.password}</p>}
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button primary large" disabled={busy}>{busy ? 'Logging in' : 'Log in'}</button>

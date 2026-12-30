@@ -6,10 +6,11 @@ import { Screen } from '../../components/Screen';
 import { useToast } from '../../components/Toast';
 import { api } from '../../lib/api';
 import { useForm } from '../../lib/useForm';
+import { filled, newPassword } from '../../lib/validate';
 
 export default function ChangePassword() {
   const toast = useToast();
-  const form = useForm({ current_password: '', password: '' });
+  const form = useForm({ current_password: '', password: '' }, { current_password: filled('Please fill in your current password.'), password: newPassword });
 
   const save = () =>
     form.submit(async () => {
@@ -20,8 +21,8 @@ export default function ChangePassword() {
 
   return (
     <Screen title="Change password" intro="Your other devices will be logged out." message={form.message}>
-      <Field label="Current password" icon={LockKeyhole} password {...form.field('current_password')} autoComplete="current-password" textContentType="password" />
-      <Field label="New password" icon={Lock} password {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} />
+      <Field label="Current password" icon={LockKeyhole} password placeholder="Your password now" {...form.field('current_password')} autoComplete="current-password" textContentType="password" />
+      <Field label="New password" icon={Lock} password placeholder="Choose a new password" {...form.field('password')} autoComplete="new-password" textContentType="newPassword" hint="At least 8 characters." onSubmitEditing={save} />
       <Button title="Change password" onPress={save} busy={form.busy} />
     </Screen>
   );
