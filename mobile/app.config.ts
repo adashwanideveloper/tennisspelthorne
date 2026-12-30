@@ -1,4 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
+import { AndroidConfig, withStringsXml } from 'expo/config-plugins';
 import brand from './brand.json';
 
 // The names and icons are made by "composer brand" in the backend folder.
@@ -28,6 +29,7 @@ const config: ExpoConfig = {
     infoPlist: {
       CFBundleDisplayName: brand.app_label,
       ITSAppUsesNonExemptEncryption: false,
+      ...(usesPlainHttp && { NSLocalNetworkUsageDescription: `${name} connects to the test server on your Wi-Fi.` }),
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: usesPlainHttp, NSAllowsLocalNetworking: true },
     },
   },
@@ -47,4 +49,8 @@ const config: ExpoConfig = {
   ],
 };
 
-export default config;
+// Android would otherwise show the long name under the icon and cut it off.
+export default withStringsXml(config, (c) => {
+  c.modResults = AndroidConfig.Strings.setStringItem([{ $: { name: 'app_name' }, _: brand.app_label }], c.modResults);
+  return c;
+});

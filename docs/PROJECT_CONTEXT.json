@@ -53,7 +53,7 @@
     "website": "done: home, coaching, membership, about, contact, legal pages (owner's request)",
     "free_session_form": "done (M3 website form 3)",
     "membership_form": "done; Stripe tested only with a pretend Stripe, no parent account is created yet",
-    "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'"
+    "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'. Android and iPhone builds succeed; nobody has installed them on a real phone yet"
   },
   "database": {
     "default": "SQLite, backend/database/database.sqlite, tracked in Git with demo data",
