@@ -1,0 +1,111 @@
+name: Build the app
+
+# Makes installable test versions for Android and iPhone and puts them under "Releases".
+# How to install them: install_app_guide.md
+on:
+  push:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/build-app.yml']
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Backend address ending in /api. Empty = type it in the app'
+        required: false
+        type: string
+
+concurrency:
+  group: build-app
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  CI: '1'
+  BUILD_NUMBER: ${{ github.run_number }}
+  EXPO_PUBLIC_TEST_BUILD: '1'
+  # An address for every build can be saved under Settings > Secrets and variables > Actions > Variables.
+  EXPO_PUBLIC_API_URL: ${{ inputs.api_url || vars.APP_API_URL }}
+
+jobs:
+  android:
+    # A private repository has limited free minutes, so there it only builds when started by hand.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Make the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the APK
+        working-directory: mobile/android
+        # Every real phone is ARM. Leaving out the emulator versions halves the build time.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - run: mv android/app/build/outputs/apk/release/app-release.apk spelthorne-tennis-android.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: mobile/spelthorne-tennis-android.apk, if-no-files-found: error }
+
+  ios:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: macos-26
+    timeout-minutes: 90
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - name: Make the iOS project
+        run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: mobile/ios
+      - name: Read the project's name
+        # It is made from the club's name, so it changes with it.
+        run: echo "APP=$(basename ios/*.xcworkspace .xcworkspace)" >> "$GITHUB_ENV"
+      - name: Build for the iPhone simulator (Appetize)
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace "$APP.xcworkspace" -scheme "$APP" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build | xcbeautify --quiet
+          cd build/Build/Products/Release-iphonesimulator
+          ditto -c -k --keepParent "$APP.app" "$GITHUB_WORKSPACE/mobile/spelthorne-tennis-iphone-simulator.zip"
+      - name: Build for a real iPhone (not signed)
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace "$APP.xcworkspace" -scheme "$APP" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build | xcbeautify --quiet
+          mkdir Payload
+          cp -R "build/Build/Products/Release-iphoneos/$APP.app" Payload/
+          zip -qry "$GITHUB_WORKSPACE/mobile/spelthorne-tennis-iphone-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v7
+        with: { name: ios, path: mobile/spelthorne-tennis-iphone-*, if-no-files-found: error }
+
+  release:
+    needs: [android, ios]
+    # Android is still published when only the iPhone build fails, and the other way round.
+    if: ${{ !cancelled() && (needs.android.result == 'success' || needs.ios.result == 'success') }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: files, merge-multiple: true }
+      - name: Put the files under Releases
+        run: |
+          notes="Build ${{ github.run_number }}, $(date -u '+%-d %B %Y'). How to install: https://github.com/$GH_REPO/blob/main/install_app_guide.md"
+          gh release view test-app >/dev/null 2>&1 || gh release create test-app --prerelease --title "Test app" --notes "$notes" --target "$GITHUB_SHA"
+          gh release edit test-app --notes "$notes"
+          gh release upload test-app files/* --clobber
