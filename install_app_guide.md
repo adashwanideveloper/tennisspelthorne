@@ -65,7 +65,8 @@ A newer build installs over the old one.
 2. Create an account on appetize.io and choose **Upload**.
 3. Upload `spelthorne-tennis-iphone-simulator.zip`. Do not unzip it.
 4. Choose a recent iPhone and start it. Enter the server address in the app and test it yourself.
-5. Copy the share link and send it to the client with a demo login.
+5. Copy the share link and send it to the client with a demo login. Anyone with the link can open the app.
+6. For a newer build, upload it to the same app in Appetize, not as a new app. The client's link then stays the same.
 
 The free plan gives about 30 minutes a month, in sessions of about 3 minutes. Check [their prices](https://appetize.io/pricing) before you rely on it. If the time is too short, start the app yourself and share your screen in a video call.
 
@@ -75,7 +76,7 @@ To save the client from typing the server address, build the app with the addres
 
 Apple only installs signed apps. [Sideloadly](https://sideloadly.io) signs the file with a normal, free Apple ID. You need a Windows PC or Mac, a cable and the iPhone.
 
-1. Install Sideloadly. On Windows, also install iTunes and iCloud from Apple's website, not from the Microsoft Store.
+1. Install Sideloadly. On Windows, also install iTunes and iCloud from Apple's website, not from the Microsoft Store. If you already have the Store versions, uninstall them first.
 2. Connect the iPhone, unlock it and tap **Trust**.
 3. Drag `spelthorne-tennis-iphone-unsigned.ipa` into Sideloadly, enter an Apple ID and press **Start**. Use a spare Apple ID, not the client's.
 4. On the iPhone, switch on **Settings > Privacy & Security > Developer Mode**. The iPhone restarts.
