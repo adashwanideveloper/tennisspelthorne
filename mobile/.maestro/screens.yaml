@@ -48,8 +48,18 @@ appId: com.spelthornecommunitytennis.app
 - inputText: 'alex.morgan@example.com'
 - tapOn: 'Password'
 - inputText: 'password'
+- waitForAnimationToEnd
 - takeScreenshot: 05-login
 - pressKey: Enter
+# GitHub's simulated iPhone can be so slow that the app has not seen the password yet, or that the login takes too long.
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - extendedWaitUntil: { visible: 'Your players|Not Now|Please fill in the password.|We cannot reach.*', timeout: 60000 }
+      - runFlow:
+          when: { visible: 'Please fill in the password.|We cannot reach.*' }
+          commands:
+            - pressKey: Enter
 # iPhones offer to save the password, a moment after the home screen appears.
 - extendedWaitUntil: { visible: 'Your players|Not Now', timeout: 40000 }
 - tapOn: { text: 'Not Now', optional: true }
@@ -77,10 +87,12 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Who is playing\?', timeout: 20000 }
 - tapOn: 'First name'
 - inputText: 'Zoe'
+- waitForAnimationToEnd
 # Closes the keyboard, which covers the next field on an iPhone.
 - tapOn: 'Who is playing\?'
 - tapOn: 'Date of birth'
 - inputText: '14052019'
+- waitForAnimationToEnd
 - takeScreenshot: 11-add-typing
 - tapOn: 'Who is playing\?'
 - scrollUntilVisible: { element: 'Prefer not to say', direction: DOWN }
@@ -97,9 +109,11 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Emergency contact', timeout: 10000 }
 - tapOn: 'Name'
 - inputText: 'Pat Morgan'
+- waitForAnimationToEnd
 - tapOn: 'Emergency contact'
 - tapOn: 'Phone'
 - inputText: '07700900300'
+- waitForAnimationToEnd
 - tapOn: 'Emergency contact'
 - takeScreenshot: 13-emergency
 - scrollUntilVisible: { element: 'Add child', direction: DOWN }
