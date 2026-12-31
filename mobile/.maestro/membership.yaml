@@ -60,7 +60,7 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Your players', timeout: 20000 }
 - waitForAnimationToEnd
 - takeScreenshot: 42-offer
-- tapOn: 'Membership'
+- tapOn: { text: 'Membership', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Harry Evans.*', timeout: 20000 }
 - tapOn: 'Harry Evans.*'
 - extendedWaitUntil: { visible: 'A plan for Harry', timeout: 20000 }

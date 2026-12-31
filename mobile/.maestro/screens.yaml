@@ -79,7 +79,7 @@ appId: com.spelthornecommunitytennis.app
       - tapOn: { text: 'Not Now', optional: true }
 - waitForAnimationToEnd
 - takeScreenshot: 06-home
-- tapOn: 'Book'
+- tapOn: { text: 'Book', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Find a session', timeout: 20000 }
 - tapOn: 'Leo'
 - extendedWaitUntil: { visible: 'Junior Trial.*', timeout: 20000 }
@@ -114,7 +114,7 @@ appId: com.spelthornecommunitytennis.app
 - launchApp:
     stopApp: true
 - extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
-- tapOn: 'Messages.*'
+- tapOn: { text: 'Messages.*', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Trial booked for Leo.*', timeout: 20000 }
 - waitForAnimationToEnd
 - takeScreenshot: 12-messages
@@ -123,7 +123,7 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
 - waitForAnimationToEnd
 - takeScreenshot: 13-home-booked
-- tapOn: 'Membership'
+- tapOn: { text: 'Membership', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Membership of Mia Morgan.*', timeout: 20000 }
 - waitForAnimationToEnd
 - takeScreenshot: 14-membership
@@ -134,7 +134,7 @@ appId: com.spelthornecommunitytennis.app
 - launchApp:
     stopApp: true
 - extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
-- tapOn: 'Account'
+- tapOn: { text: 'Account', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Your details', timeout: 10000 }
 - takeScreenshot: 15-account
 - tapOn: 'Home'
@@ -149,7 +149,7 @@ appId: com.spelthornecommunitytennis.app
 - launchApp:
     stopApp: true
 - extendedWaitUntil: { visible: 'Add child', timeout: 60000 }
-- tapOn: 'Add child'
+- tapOn: { text: 'Add child', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Who is playing\?', timeout: 20000 }
 - tapOn: 'First name'
 - inputText: 'Zoe'
