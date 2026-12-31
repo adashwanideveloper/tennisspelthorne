@@ -35,6 +35,14 @@ return [
         'notice_months' => 1,
     ],
 
+    'backup' => [
+        // monthly, weekly or daily. Anything else = no backups by this server.
+        'every' => env('BACKUP_EVERY', 'monthly'),
+        'keep' => (int) env('BACKUP_KEEP', 6),
+        'path' => env('BACKUP_PATH') ?: storage_path('backups'),
+        'password' => env('BACKUP_PASSWORD'),
+    ],
+
     // Where the app may be opened again after a payment or a login in the browser.
     'app_links' => ['spelthornetennis://', ...(env('APP_ENV') === 'production' ? [] : ['exp://', 'http://localhost:8081/'])],
 

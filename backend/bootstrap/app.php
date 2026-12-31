@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureAccountUsable;
 use App\Http\Middleware\EnsureFormKey;
 use App\Http\Middleware\EnsureTermsAccepted;
 use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // A tunnel (ngrok) or web server on this same machine may say that the visitor used https.
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->prepend(ForceJsonResponse::class);
+        $middleware->append(SecurityHeaders::class);
         $middleware->throttleApi();
         $middleware->preventRequestForgery(except: ['stripe/webhook', 'embed/*']);
         $middleware->alias(['account' => EnsureAccountUsable::class, 'terms' => EnsureTermsAccepted::class, 'form-key' => EnsureFormKey::class]);

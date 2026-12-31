@@ -110,6 +110,7 @@ function Screens() {
         <Stack.Screen name="notices" />
         <Stack.Screen name="profile/edit" />
         <Stack.Screen name="profile/email" />
+        <Stack.Screen name="profile/delete" />
       </Stack.Protected>
 
       <Stack.Protected guard={user?.role === 'coach'} redirectTo={first}>

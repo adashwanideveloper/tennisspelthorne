@@ -399,7 +399,7 @@ On your laptop, Stripe cannot reach the webhook. Payments are still confirmed, b
 
 **For Stripe to approve the domain**, it looks for: what is sold and the price, contact details, terms, privacy policy, refund and cancellation policy, and `https`. The website has these pages. In Stripe, enter the new domain as the business website, and make the business name match `company` in `backend/config/site.php`.
 
-Refund, cancel and change plans in the Admin Panel, not in Stripe: then the family's membership, places and messages change with it.
+Cancel and change plans in the Admin Panel, not in Stripe: then the family's membership, places and messages change with it. Refund a card payment in the Stripe Dashboard; it updates in the Admin Panel by itself.
 
 ### Go live
 

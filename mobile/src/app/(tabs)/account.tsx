@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CreditCard, KeyRound, Mail, MailWarning, Phone, TicketCheck, UserRoundPen } from '../../icons';
+import { CreditCard, KeyRound, Mail, MailWarning, Phone, TicketCheck, Trash2, UserRoundPen } from '../../icons';
 import { AccountHead } from '../../components/AccountHead';
 import { ClubLinks } from '../../components/ClubLinks';
 import { Fact, Group, LinkRow } from '../../components/Rows';
@@ -18,6 +18,7 @@ export default function Account() {
         {user.pending_email && <LinkRow icon={MailWarning} title="Confirm your new email" note={user.pending_email} onPress={() => router.push('/profile/email')} />}
         <LinkRow icon={UserRoundPen} title="Edit profile" onPress={() => router.push('/profile/edit')} />
         <LinkRow icon={KeyRound} title={user.has_password ? 'Change password' : 'Set a password'} onPress={() => router.push('/profile/password')} />
+        <LinkRow icon={Trash2} title="Delete account" onPress={() => router.push('/profile/delete')} />
       </Group>
       <Group title="Membership and payments">
         <LinkRow icon={TicketCheck} title="Memberships" onPress={() => router.navigate('/membership')} />

@@ -20,6 +20,7 @@ Route::controller(SiteController::class)->name('site.')->group(function () {
     Route::get('/membership/{plan:slug}', 'plan')->name('plan');
     Route::post('/membership/{plan:slug}', 'buy')->middleware('throttle:forms')->name('buy');
     Route::get('/order/{token}', 'thanks')->name('thanks');
+    Route::view('/delete-account', 'site.delete-account')->name('delete-account');
     Route::get('/{page}', 'page')->whereIn('page', array_keys(SiteController::PAGES))->name('page');
 });
 

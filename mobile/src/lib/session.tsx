@@ -14,6 +14,8 @@ type Session = {
   retry: () => void;
   logIn: (result: { token: string; user: User }) => Promise<void>;
   logOut: () => void;
+  /** After the account was deleted: the server has already ended the login. */
+  endSession: () => void;
   setUser: (user: User) => void;
   players: Player[] | null;
   playersError: string | null;
@@ -128,6 +130,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         api('POST', '/auth/logout', { push_token: pushToken() }).catch(() => {});
         end(null);
       },
+      endSession: () => end(null),
       setUser,
       putPlayer: (player) =>
         setPlayers((list) => {

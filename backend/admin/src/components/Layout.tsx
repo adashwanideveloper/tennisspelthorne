@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api, session, useApi } from '../api';
-import { Icon, Logo } from './ui';
+import { FormDrawer, Icon, Input, Logo, useToast } from './ui';
 
 const MENU: [string, [string, string][]][] = [
   ['', [['/', 'Dashboard'], ['/calendar', 'Calendar'], ['/classes', 'Classes and trials'], ['/bookings', 'Bookings'], ['/results', 'Trial results']]],
@@ -20,6 +20,9 @@ export function Layout() {
     setOpen(false);
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  const [password, setPassword] = useState(false);
+  const toast = useToast();
 
   const logOut = () => {
     api('POST', '/logout').catch(() => {}).finally(() => session.end());
@@ -42,10 +45,25 @@ export function Layout() {
         </nav>
         <div className="me">
           <strong>{me.data?.data.name ?? '\u00a0'}</strong>
+          <button onClick={() => setPassword(true)}>Change password</button>
           <button onClick={logOut}>Log out</button>
         </div>
       </aside>
       <main><Outlet /></main>
+      {password && (
+        <FormDrawer
+          title="Change password"
+          save="Change password"
+          onClose={() => setPassword(false)}
+          submit={async (values) => {
+            await api('PUT', '/password', values);
+            toast('Password changed');
+          }}
+        >
+          <Input label="Current password" name="current_password" type="password" autoComplete="current-password" placeholder="Your password now" />
+          <Input label="New password" name="password" type="password" autoComplete="new-password" placeholder="Choose a new password" minLength={12} hint="At least 12 characters. Your other devices will be logged out." />
+        </FormDrawer>
+      )}
     </div>
   );
 }

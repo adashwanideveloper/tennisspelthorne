@@ -41,9 +41,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .side nav a.active::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--court); }
 .side nav { overflow-y: auto; min-height: 0; }
 .side nav h2 { font-size: 13px; font-weight: 520; color: var(--slate); padding: 9px 12px 3px; }
-.me { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-.me strong { font-weight: 600; }
-.me button { border: 0; background: none; padding: 6px; color: var(--court-deep); cursor: pointer; }
+.me { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.me strong { flex-basis: 100%; font-weight: 600; }
+.me button { border: 0; background: none; padding: 6px 0; color: var(--court-deep); cursor: pointer; }
 main { padding: 28px 34px 60px; max-width: 1280px; width: 100%; }
 
 .page-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -183,6 +183,7 @@ a.person:hover { text-decoration: none; color: var(--court-deep); }
 .steps .now { border-color: var(--ball); color: var(--ink); font-weight: 680; }
 .points { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .link { border: 0; background: none; padding: 0; color: var(--court-deep); cursor: pointer; font-weight: 600; }
+.link.danger { color: var(--red); margin-top: 18px; }
 .rows.todo li { padding: 0; }
 .todo a { display: flex; align-items: center; gap: 12px; padding: 12px 18px; color: var(--ink); }
 .todo b { min-width: 34px; height: 34px; border-radius: 10px; background: #e3f4bd; display: grid; place-items: center; font-weight: 720; }

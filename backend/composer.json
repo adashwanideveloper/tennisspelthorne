@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.6",
         "ext-gd": "*",
+        "ext-zip": "*",
         "firebase/php-jwt": "^7.3",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",

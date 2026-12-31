@@ -61,6 +61,7 @@
             <li><a href="{{ route('site.page', 'terms') }}">Terms and conditions</a></li>
             <li><a href="{{ route('site.page', 'privacy-policy') }}">Privacy policy</a></li>
             <li><a href="{{ route('site.page', 'refund-policy') }}">Refunds and cancellation</a></li>
+            <li><a href="{{ route('site.delete-account') }}">Delete your account</a></li>
             @foreach (config('site.social') as $name => $link)<li><a href="{{ $link }}">{{ $name }}</a></li>@endforeach
         </ul>
     </div>

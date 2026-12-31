@@ -23,3 +23,12 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+<IfModule mod_headers.c>
+    # "setifempty" keeps what the application has already set, for example for the forms on other websites.
+    Header always setifempty X-Content-Type-Options "nosniff"
+    Header always setifempty Referrer-Policy "strict-origin-when-cross-origin"
+    <If "%{REQUEST_URI} =~ m#^/admin#">
+        Header always setifempty Content-Security-Policy "frame-ancestors 'self'"
+    </If>
+</IfModule>

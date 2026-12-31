@@ -56,10 +56,16 @@ class FoundationTest extends TestCase
     public function test_admin_create_command_makes_a_working_login(): void
     {
         $this->artisan('admin:create')
-            ->expectsQuestion('First name', 'Real')->expectsQuestion('Last name', 'Admin')
-            ->expectsQuestion('Email', 'Boss@Example.com')->expectsQuestion('Password (at least 12 characters)', 'a-long-password')
+            ->expectsQuestion('Email', 'Boss@Example.com')->expectsQuestion('First name', 'Real')->expectsQuestion('Last name', 'Admin')
+            ->expectsQuestion('Password (at least 12 characters)', 'a-long-password')
             ->assertSuccessful();
 
         $this->postJson('/api/admin/login', ['email' => 'boss@example.com', 'password' => 'a-long-password'])->assertOk();
+
+        // The same command helps an Admin who forgot the password.
+        $this->artisan('admin:create')
+            ->expectsQuestion('Email', 'boss@example.com')->expectsConfirmation('Real Admin already has a login. Set a new password?', 'yes')
+            ->expectsQuestion('Password (at least 12 characters)', 'another-long-password')->assertSuccessful();
+        $this->postJson('/api/admin/login', ['email' => 'boss@example.com', 'password' => 'another-long-password'])->assertOk();
     }
 }

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Enums\CodePurpose;
+use App\Enums\Role;
 use App\Http\Requests\PersonRules;
 use App\Http\Resources\ProfileResource;
 use App\Models\Page;
 use App\Models\PushToken;
 use App\Models\User;
+use App\Services\AccountDeletion;
 use App\Services\VerificationCodes;
 use App\Support\Phone;
 use Illuminate\Http\JsonResponse;
@@ -85,10 +87,11 @@ class ProfileController
     public function updatePassword(Request $request): JsonResponse
     {
         $user = $request->user();
+        $length = $user->role === Role::Admin ? 12 : 8;
         // Accounts made on the website or with Google have no password yet.
         $data = $request->validate([
             'current_password' => [Rule::requiredIf($user->password !== null), 'nullable', 'string'],
-            'password' => ['required', 'string', Password::min(8), 'max:200'],
+            'password' => ['required', 'string', Password::min($length), 'max:200'],
         ]);
 
         if ($user->password !== null && ! Hash::check($data['current_password'], $user->password)) {
@@ -99,6 +102,21 @@ class ProfileController
         $user->tokens()->whereKeyNot($user->currentAccessToken()->getKey())->delete();
 
         return response()->json(['message' => 'Password changed.']);
+    }
+
+    /** Apple and Google ask for this in every app where people can make an account. */
+    public function destroy(Request $request, AccountDeletion $deletion): JsonResponse
+    {
+        $user = $request->user();
+        $data = $request->validate(['password' => [Rule::requiredIf($user->password !== null), 'nullable', 'string', 'max:200']]);
+
+        if ($user->password !== null && ! Hash::check($data['password'], $user->password)) {
+            throw ValidationException::withMessages(['password' => 'This password is not right.']);
+        }
+
+        $deletion->delete($user);
+
+        return response()->json(['data' => null, 'message' => 'Your account is deleted.']);
     }
 
     public function acceptTerms(Request $request): ProfileResource

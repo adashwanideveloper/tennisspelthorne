@@ -11,7 +11,7 @@ import { PlayerForm } from './PlayerForm';
 export function ParentDetail() {
   const { id } = useParams();
   const { data, error, reload } = useApi<{ data: Parent }>(`/parents/${id}`);
-  const [open, setOpen] = useState<'edit' | 'status' | 'child' | null>(null);
+  const [open, setOpen] = useState<'edit' | 'status' | 'child' | 'delete' | null>(null);
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -55,11 +55,26 @@ export function ParentDetail() {
             <div><dt>Last login</dt><dd>{parent.last_login_at ? date(parent.last_login_at) : 'Not yet'}</dd></div>
             {parent.notes && <div><dt>Club notes</dt><dd className="text">{parent.notes}</dd></div>}
           </dl>
+          <button className="link danger" onClick={() => setOpen('delete')}>Delete this family</button>
         </section>
       </div>
 
       {open === 'edit' && <ParentForm parent={parent} onClose={() => setOpen(null)} onSaved={reload} />}
       {open === 'child' && <PlayerForm parent={parent} onClose={() => setOpen(null)} onSaved={(player) => navigate(`/players/${player.id}`)} />}
+      {open === 'delete' && (
+        <Confirm
+          title={`Delete ${parent.name} and all their children?`}
+          text="Only do this when the family asks for it. Profiles, bookings, results and memberships are deleted for good, and cards are no longer charged. The records of their payments stay. This cannot be undone."
+          action="Delete for good"
+          danger
+          onClose={() => setOpen(null)}
+          onConfirm={async () => {
+            await api('DELETE', `/parents/${parent.id}`);
+            toast(`${parent.name} deleted`);
+            navigate('/parents', { replace: true });
+          }}
+        />
+      )}
       {open === 'status' && (
         <Confirm
           title={parent.is_active ? `Deactivate ${parent.name}?` : `Activate ${parent.name}?`}

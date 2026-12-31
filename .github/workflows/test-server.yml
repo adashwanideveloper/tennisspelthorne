@@ -1,0 +1,75 @@
+name: Test the server set-up
+
+# Runs backend/deploy/setup-server.sh on an empty Ubuntu server with MariaDB, and checks the result from outside.
+on:
+  push:
+    branches: [main]
+    paths: ['backend/deploy/**', 'backend/app/Console/**', 'backend/app/Services/Backups.php', '.github/workflows/test-server.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: test-server-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Start an empty server
+        run: |
+          printf 'FROM ubuntu:${{ matrix.ubuntu }}\nRUN apt-get update -q && apt-get install -yq systemd systemd-sysv openssh-server\nCMD ["/sbin/init"]\n' | docker build -q -t server -
+          docker run -d --name server --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /tmp server
+          sleep 5
+          docker exec server mkdir -p /var/www
+          # What is uploaded: the backend folder without the demo database.
+          rm -rf backend/admin backend/database/database.sqlite
+          docker cp backend server:/var/www/spelthorne
+      - name: Set it up
+        run: docker exec -e HTTPS=no server bash /var/www/spelthorne/deploy/setup-server.sh club.test admin@club.test
+      - name: Visit it
+        run: |
+          cat > visit.sh <<'SH'
+          set -eu
+          grep -q club.test /etc/hosts || echo '127.0.0.1 club.test' >> /etc/hosts
+          status() { code=$(curl -s -o /tmp/page -w '%{http_code}' "http://club.test$1"); echo "$code $1"; [ "$code" = "$2" ] || { head -c 600 /tmp/page; exit 1; }; }
+          status / 200; status /membership 200; status /delete-account 200; status /api/health 200; status /api/plans 200
+          status /admin/ 200; grep -q '<div id="root"' /tmp/page
+          status /.env 404; status /.user.ini 404; status /storage/ 404; status /artisan 404; status /up.php 404
+          for page in / /admin/; do curl -sI "http://club.test$page" | tee /tmp/head; grep -qi "frame-ancestors 'self'" /tmp/head; grep -qi nosniff /tmp/head; done
+          ! curl -sI http://club.test/ | grep -qi x-powered-by
+          cd /var/www/spelthorne
+          app() { sudo -u spelthorne -H php8.6 artisan "$@"; }
+          [ "$(stat -c %a .env)" = 600 ]
+          ! sudo -u www-data cat .env 2>/dev/null
+          app tinker --execute 'App\Models\User::create(["role" => "admin", "first_name" => "Test", "last_name" => "Admin", "email" => "admin@club.test", "password" => "a-long-password", "email_verified_at" => now()]);' || \
+            printf 'admin@club.test\nTest\nAdmin\na-long-password\n' | app admin:create
+          token=$(curl -s -H 'Content-Type: application/json' -d '{"email":"admin@club.test","password":"a-long-password"}' http://club.test/api/admin/login | grep -oE '"token":"[^"]+' | cut -d'"' -f4)
+          [ -n "$token" ]; curl -sf -H "Authorization: Bearer $token" http://club.test/api/admin/dashboard | head -c 200; echo
+          # A photo-sized upload reaches the application.
+          head -c 20000000 /dev/zero > /tmp/big; code=$(curl -s -o /dev/null -w '%{http_code}' -F "file=@/tmp/big" http://club.test/api/admin/login); echo "upload $code"; [ "$code" != 413 ]
+          # Backup, a mistake, and the backup again.
+          app backup:make; app backup:restore --test
+          mariadb spelthorne -e "DELETE FROM users; DELETE FROM pages"
+          app backup:restore --force
+          status /terms 200
+          [ "$(mariadb spelthorne -Ne 'SELECT count(*) FROM users')" = 1 ]
+          # The cron job runs by itself.
+          sleep 65; ls -la storage/logs; systemctl is-active nginx php8.6-fpm mariadb cron; ufw status | head -12
+          SH
+          docker cp visit.sh server:/tmp/visit.sh && docker exec server bash /tmp/visit.sh
+      - name: Update it, and set it up a second time
+        run: |
+          docker exec server bash /var/www/spelthorne/deploy/update.sh
+          docker exec -e HTTPS=no server bash /var/www/spelthorne/deploy/setup-server.sh club.test admin@club.test > second.log || { tail -40 second.log; exit 1; }
+          docker exec server curl -sf http://club.test/api/health

@@ -27,7 +27,7 @@ How is your information used?
 - To send you communications which you have requested and that may be of interest to you
 
 How long do we keep it?
-We review our retention periods for personal information on a regular basis. We will hold your personal information on our systems for as long as is necessary for the relevant activity, or as long as is set out in any relevant contract you hold with us.
+We review our retention periods for personal information on a regular basis. We will hold your personal information on our systems for as long as is necessary for the relevant activity, or as long as is set out in any relevant contract you hold with us. When you delete your account, we delete everything about your family. Only the records of payments stay for as long as tax law asks us to keep them.
 
 Who has access to your information?
 We will not sell or rent your information to third parties. We will not share your information with third parties for marketing purposes.
@@ -41,7 +41,7 @@ Photos
 We only use photos of players in publicity if you have agreed to it. You can change your mind at any time.
 
 How you can access and update your information
-You can see and correct your details in our app. You also have the right to ask for a copy of the information we hold about you, and to ask us to delete it. Please email info@tennisspelthorne.com.
+You can see and correct your details in our app. You can also delete your account there, under Account. You have the right to ask for a copy of the information we hold about you, and to ask us to delete it. Please email info@tennisspelthorne.com.
 
 Security
 When you give us personal information, we take steps to ensure that it's treated securely. Our website uses an encrypted connection. Where you have chosen a password which enables you to access certain parts of our services, you are responsible for keeping it confidential. We ask you not to share your password with anyone.

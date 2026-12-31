@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Requests\PersonRules;
 use App\Http\Resources\ParentResource;
 use App\Models\Guardian;
+use App\Services\AccountDeletion;
 use App\Services\Accounts;
 use App\Support\Phone;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Arr;
@@ -66,6 +68,14 @@ class ParentController
         $accounts->setActive($parent->user, $data['is_active']);
 
         return $this->resource($parent);
+    }
+
+    /** For a family that asks the club by email. */
+    public function destroy(Guardian $parent, AccountDeletion $deletion): JsonResponse
+    {
+        $deletion->delete($parent->user);
+
+        return response()->json(['message' => 'Deleted.']);
     }
 
     /** @return array{0: array, 1: array} */

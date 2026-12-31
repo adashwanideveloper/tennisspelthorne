@@ -75,6 +75,7 @@ Route::middleware(['auth:sanctum', 'account:parent,player'])->group(function () 
 
 Route::middleware(['auth:sanctum', 'account:parent'])->group(function () {
     Route::post('/profile/accept-terms', [ProfileController::class, 'acceptTerms']);
+    Route::post('/profile/delete', [ProfileController::class, 'destroy'])->middleware('throttle:login');
 
     Route::middleware('terms')->group(function () {
         Route::controller(ProfileController::class)->prefix('profile')->group(function () {
@@ -139,12 +140,14 @@ Route::post('/admin/login', [Admin\SessionController::class, 'store'])->middlewa
 Route::middleware(['auth:sanctum', 'account:admin'])->prefix('admin')->group(function () {
     Route::get('/me', [Admin\SessionController::class, 'show']);
     Route::post('/logout', [Admin\SessionController::class, 'destroy']);
+    Route::put('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:login');
     Route::get('/dashboard', Admin\DashboardController::class);
 
     foreach (['parents' => Admin\ParentController::class, 'players' => Admin\PlayerController::class, 'coaches' => Admin\CoachController::class] as $name => $controller) {
         Route::apiResource($name, $controller)->except('destroy');
         Route::patch("/{$name}/{".str($name)->singular().'}/status', [$controller, 'updateStatus']);
     }
+    Route::delete('/parents/{parent}', [Admin\ParentController::class, 'destroy']);
     Route::post('/players/{player}/photo', [Admin\PlayerController::class, 'storePhoto']);
     Route::get('/players/{player}/journey', [Admin\PlayerController::class, 'journey']);
     Route::post('/players/{player}/another-trial', [Admin\PlayerController::class, 'allowTrial']);
