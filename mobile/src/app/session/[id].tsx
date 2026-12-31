@@ -40,8 +40,9 @@ export default function SessionScreen() {
     } catch (e) {
       setMessage((e as ApiError).message);
       setBusy(false);
-      // The last place or the last free place may have gone.
+      // The last place or the last free place may have gone. Or the booking was made, and only the answer got lost.
       void reload();
+      void reloadPlayers();
     }
   };
 
@@ -50,7 +51,7 @@ export default function SessionScreen() {
       <Tag text={session.kind === 'trial' ? 'Trial' : 'Class'} tone={session.kind === 'trial' ? 'good' : 'info'} />
       <Heading className="mb-1 mt-3">{session.name}</Heading>
       <Body muted className="mb-6">{session.description ?? `${session.sport.name}, ${session.level.toLowerCase()} level`}</Body>
-      {message && <FormMessage text={message} />}
+      {message && session.state !== 'booked' && <FormMessage text={message} />}
       <SessionFacts session={session} />
 
       <View className="rounded-[28px] bg-brand-tint p-5" style={{ borderCurve: 'continuous' }}>
