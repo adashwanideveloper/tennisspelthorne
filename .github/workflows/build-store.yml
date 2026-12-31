@@ -81,6 +81,22 @@ jobs:
           jarsigner -verify spelthorne-tennis-google-play.aab | tee signature.txt
           grep -q 'jar verified' signature.txt
           ! keytool -printcert -jarfile spelthorne-tennis-google-play.aab | grep -q 'CN=Android Debug'
+      - name: Check what is inside
+        run: |
+          python3 - <<'PY'
+          import os, re, sys, zipfile
+          app = zipfile.ZipFile('spelthorne-tennis-google-play.aab')
+          manifest = app.read('base/manifest/AndroidManifest.xml')
+          code = app.read('base/assets/index.android.bundle')
+          permissions = sorted({name.decode() for name in re.findall(rb'android\.permission\.[A-Z_]+', manifest)})
+          print('Permissions:', *permissions, sep='\n  ')
+          wrong = {
+              'the live address is missing': os.environ['EXPO_PUBLIC_API_URL'].encode() not in code,
+              'it asks to draw over other apps': 'android.permission.SYSTEM_ALERT_WINDOW' in permissions,
+              'it asks for the camera, microphone or location': any(re.search('CAMERA|RECORD_AUDIO|LOCATION', name) for name in permissions),
+          }
+          sys.exit('\n'.join(text for text, found in wrong.items() if found) or None)
+          PY
       - uses: actions/upload-artifact@v7
         with: { name: google-play, path: mobile/spelthorne-tennis-google-play.aab, if-no-files-found: error }
 
