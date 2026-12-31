@@ -82,7 +82,7 @@ appId: com.spelthornecommunitytennis.app
 - waitForAnimationToEnd
 - takeScreenshot: 46-receipt
 - tapOn: 'Back to the app'
-- extendedWaitUntil: { visible: 'Open|Payment ID', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Open|Payment ID.*', timeout: 20000 }
 - tapOn: { text: 'Open', optional: true }
 - extendedWaitUntil: { visible: 'See the membership', timeout: 40000 }
 - waitForAnimationToEnd
