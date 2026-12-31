@@ -20,6 +20,7 @@ const LabelText = ({ children, optional, hidden }: { children: string; optional?
 
 type FieldProps = TextInputProps & { label: string; icon?: LucideIcon; error?: string; hint?: string; optional?: boolean; password?: boolean; suffix?: ReactNode };
 
+/** Fields with several lines get no `icon`: an iPhone then writes the placeholder over it. */
 export function Field({ label, icon: Icon, error, hint, optional, password, suffix, ...input }: FieldProps) {
   const [visible, setVisible] = useState(false);
   const end = password ? (
@@ -32,7 +33,7 @@ export function Field({ label, icon: Icon, error, hint, optional, password, suff
     <TextField isInvalid={!!error} className="mb-4 gap-0">
       <LabelText optional={optional} hidden>{label}</LabelText>
       <InputGroup>
-        {Icon && <InputGroup.Prefix isDecorative className={`pl-4 pr-3 ${input.multiline ? 'justify-start pt-[17px]' : ''}`}><Icon size={20} color={error ? color.red : color.slate} strokeWidth={1.9} /></InputGroup.Prefix>}
+        {Icon && <InputGroup.Prefix isDecorative className="pl-4 pr-3"><Icon size={20} color={error ? color.red : color.slate} strokeWidth={1.9} /></InputGroup.Prefix>}
         <InputGroup.Input
           variant="secondary"
           accessibilityLabel={label}

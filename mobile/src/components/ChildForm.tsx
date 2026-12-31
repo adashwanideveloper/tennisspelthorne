@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { Camera, ChevronLeft, Contact, HeartHandshake, NotebookPen, Phone, Trash2, UserRound } from '../icons';
+import { Camera, ChevronLeft, Contact, HeartHandshake, Phone, Trash2, UserRound } from '../icons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, Pressable, View } from 'react-native';
 import { api } from '../lib/api';
@@ -162,7 +162,7 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
     <>
       <SportTiles label="Sport" options={withCurrent(options.sports, player?.sport).map((sport) => ({ value: String(sport.id), text: sport.name }))} value={form.values.sport_id || null} onChange={(value) => form.set('sport_id', value)} error={form.errors.sport_id} />
       <Cards label="Training location" options={withCurrent(options.locations, player?.location).map((place) => ({ value: String(place.id), text: place.name, note: place.address }))} value={form.values.location_id || null} onChange={(value) => form.set('location_id', value)} error={form.errors.location_id} />
-      <Field label="Playing experience" icon={NotebookPen} optional multiline placeholder="For example: school club for one year" {...form.field('experience')} />
+      <Field label="Playing experience" optional multiline placeholder="For example: school club for one year" {...form.field('experience')} />
     </>
   );
   const emergency = (
