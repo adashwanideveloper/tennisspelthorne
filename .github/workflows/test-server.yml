@@ -63,7 +63,7 @@ jobs:
           # The cron job runs by itself.
           sleep 65; ls -la storage/logs; systemctl is-active nginx php8.6-fpm mariadb cron; ufw status | head -12
           SH
-          docker cp visit.sh server:/tmp/visit.sh && docker exec server bash /tmp/visit.sh
+          docker cp visit.sh server:/root/visit.sh && docker exec server bash /root/visit.sh
       - name: Update it, and set it up a second time
         run: |
           docker exec server bash /var/www/spelthorne/deploy/update.sh

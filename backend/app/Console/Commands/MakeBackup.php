@@ -14,7 +14,7 @@ class MakeBackup extends Command
     public function handle(Backups $backups): int
     {
         $file = $backups->make();
-        $this->info("Saved {$file} (".round(filesize($file) / 1024 ** 2, 1).' MB'.')');
+        $this->info("Saved {$file} (".max(0.1, round(filesize($file) / 1024 ** 2, 1)).' MB'.')');
 
         if (! config('club.backup.password')) {
             $this->warn('It is not locked. Set BACKUP_PASSWORD in .env before there is real data.');

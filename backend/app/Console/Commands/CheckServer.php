@@ -36,7 +36,7 @@ class CheckServer extends Command
         $this->must('Address uses https', str_starts_with($url, 'https://'), "APP_URL is {$url}");
         $answers = $this->answers("{$url}/api/health", '"ok"');
         $this->must('Website answers', $answers, "{$url}/api/health does not answer. Check the domain, the certificate and that it points to backend/public");
-        $this->must('.env cannot be downloaded', $answers && ! $this->answers("{$url}/.env", 'APP_KEY'), 'The domain has to point to backend/public, not to backend');
+        $this->must('.env cannot be downloaded', $answers && ! $this->answers("{$url}/.env", 'APP_KEY'), $answers ? 'The domain has to point to backend/public, not to backend' : 'Not known until the website answers');
         $this->must('Files can be saved', is_writable(storage_path('app/private')) && is_writable(storage_path('logs')) && is_writable(base_path('bootstrap/cache')), 'The web server needs to write in storage and bootstrap/cache');
 
         $this->section('Data');
@@ -59,7 +59,9 @@ class CheckServer extends Command
         $this->section('Payments and logins');
         $key = (string) config('services.stripe.secret');
         $this->must('Real card payments', str_starts_with($key, 'sk_live_') || str_starts_with($key, 'rk_live_'), $key === '' ? 'STRIPE_SECRET is empty, so families can only pay at the club' : 'STRIPE_SECRET is a test key, so no money moves');
-        $this->must('Stripe reports back', $key === '' || filled(config('services.stripe.webhook_secret')), 'STRIPE_WEBHOOK_SECRET is empty, so renewals and refunds are not noticed');
+        if ($key !== '') {
+            $this->must('Stripe reports back', filled(config('services.stripe.webhook_secret')), 'STRIPE_WEBHOOK_SECRET is empty, so renewals and refunds are not noticed');
+        }
         $this->should('Login with Google', filled(config('services.google.client_id')), 'Optional, see docs/GO-LIVE.md');
         $this->should('Sign in with Apple', filled(config('services.apple.client_id')), 'Optional. Apple asks for it when Google is on');
         $this->should('Codes by text message', config('services.sms.driver') === 'twilio', 'Optional, codes by email always work');
