@@ -27,7 +27,7 @@
     "The Admin Panel is a React app that uses the same API. Its build is committed, so php artisan serve is enough to show it at /admin/.",
     "Logins use Sanctum bearer tokens only, no cookies. App tokens last 180 days, Admin tokens 12 hours.",
     "Parents log in by email, children by Player ID and a password the parent sets. A child can only see their own profile.",
-    "Accounts are deactivated while a family takes a break. Deleting is for good, and keeps only payments without names.",
+    "Accounts are deactivated while a family takes a break. Deleting is for good, and keeps only payments, with the parent's name but no children's names or email address.",
     "UK formats: pounds, mobiles stored as +44, dates as day month year, time zone Europe/London.",
     "Player photos are private files, stored as 640 px JPEG without location data, and opened through links that expire after 6 hours.",
     "SQLite transactions are IMMEDIATE, because two sign-ups at once failed with 'database is locked' under DEFERRED.",

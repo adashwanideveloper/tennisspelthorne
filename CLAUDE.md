@@ -22,7 +22,7 @@
 - **Seats:** only `App\Services\Bookings` may change `seats_taken` or create bookings.
 - **Money and memberships:** only `App\Services\Payments` may change the status of a payment and only `App\Services\Memberships` a membership. A player's stage follows from them; nobody sets it by hand.
 - **Outside services** (Stripe, Google, Apple, Twilio, Expo) are optional: without keys the button or function is not there, and nothing breaks. Tests use `Http::fake` or the pretend Stripe, never the real service.
-- **Deleting people:** only `App\Services\AccountDeletion`. It ends card payments first, and keeps payment records without names. Everything new that belongs to a family must disappear with it.
+- **Deleting people:** only `App\Services\AccountDeletion`. It ends card payments first, and keeps payment records with the parent's name only. Everything new that belongs to a family must disappear with it.
 - **Live server:** `backend/deploy/` and `php artisan club:check`. A new setting that is needed there goes into both. New files of families belong in `storage/app/private`, because `App\Services\Backups` saves that folder.
 - **Stores:** no advertising, analytics or new permissions without updating `store/LISTING.md` and the privacy policy.
 - **Payment pages in the app** open through `mobile/src/lib/pay.ts`. The result is always read from the server, never from the link that opened the app.
