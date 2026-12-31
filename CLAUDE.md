@@ -22,11 +22,14 @@
 - **Seats:** only `App\Services\Bookings` may change `seats_taken` or create bookings.
 - **Money and memberships:** only `App\Services\Payments` may change the status of a payment and only `App\Services\Memberships` a membership. A player's stage follows from them; nobody sets it by hand.
 - **Outside services** (Stripe, Google, Apple, Twilio, Expo) are optional: without keys the button or function is not there, and nothing breaks. Tests use `Http::fake` or the pretend Stripe, never the real service.
+- **Deleting people:** only `App\Services\AccountDeletion`. It ends card payments first, and keeps payment records without names. Everything new that belongs to a family must disappear with it.
+- **Live server:** `backend/deploy/` and `php artisan club:check`. A new setting that is needed there goes into both. New files of families belong in `storage/app/private`, because `App\Services\Backups` saves that folder.
+- **Stores:** no advertising, analytics or new permissions without updating `store/LISTING.md` and the privacy policy.
 - **Payment pages in the app** open through `mobile/src/lib/pay.ts`. The result is always read from the server, never from the link that opened the app.
 - **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version. `react-native-worklets`, `react-native-reanimated` and `react-native-gesture-handler` are only in `package.json` to hold them at the versions Expo expects; newer ones break the Android build.
 
 ## Before you finish a task
 
 1. `php artisan test` and `vendor/bin/pint` in `backend/`; `npm run build` in `backend/admin/`; `npx tsc --noEmit` in `mobile/` (for the parts you changed).
-2. Update the check marks in `client.md`, `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now, and the endpoint list). `docs/WEBSITE-FORMS.md` and `docs/GO-LIVE.md` when the forms or the keys change.
+2. Update the check marks in `client.md`, `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now, and the endpoint list). `docs/WEBSITE-FORMS.md`, `docs/GO-LIVE.md`, `docs/APP-STORES.md` and `docs/handover` when the forms, the keys, the store builds or the Admin Panel change.
 3. Check `git status`: `database.sqlite` and `tennisspelthorne.sql` tracked, `.env` not listed. Commit and push.

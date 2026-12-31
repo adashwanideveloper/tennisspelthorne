@@ -8,7 +8,7 @@
       "instructions/docs/01-PRD.docx",
       "instructions/docs/02-Milestone-1-Build-Plan.docx"
     ],
-    "current_milestone": "Milestones 1, 2 and 3 built, plus the public website on the owner's request. Waiting for the client's keys (Stripe, Google, Apple, SMS, Expo), the member file, tests on real phones, a test server and client approval. client.md has the full checklist.",
+    "current_milestone": "Milestones 1, 2 and 3 built, plus the public website. Final stage prepared: server scripts, backups, account deletion, store builds and texts, handover papers. Not live: waiting for the client's server, domain, keys, store accounts, member file, tests on real phones and approval. client.md has the full checklist.",
     "folders": {
       "backend": "everything that runs on the domain: website, API, Admin Panel",
       "backend/admin": "Admin Panel source",
@@ -16,8 +16,10 @@
       "backend/resources/brand": "name and logo of the whole project",
       "mobile": "Expo app",
       ".github/workflows": "builds the test apps",
-      "docs": "context and screenshots",
-      "instructions": "quotation, PRD, build plan"
+      "docs": "guides, papers for the handover, context and screenshots",
+      "instructions": "quotation, PRD, build plan",
+      "backend/deploy": "set-up and update of the live server",
+      "store": "pictures, texts and answers for the app stores"
     }
   },
   "decisions": [
@@ -25,7 +27,7 @@
     "The Admin Panel is a React app that uses the same API. Its build is committed, so php artisan serve is enough to show it at /admin/.",
     "Logins use Sanctum bearer tokens only, no cookies. App tokens last 180 days, Admin tokens 12 hours.",
     "Parents log in by email, children by Player ID and a password the parent sets. A child can only see their own profile.",
-    "Accounts are deactivated, never deleted.",
+    "Accounts are deactivated while a family takes a break. Deleting is for good, and keeps only payments without names.",
     "UK formats: pounds, mobiles stored as +44, dates as day month year, time zone Europe/London.",
     "Player photos are private files, stored as 640 px JPEG without location data, and opened through links that expire after 6 hours.",
     "SQLite transactions are IMMEDIATE, because two sign-ups at once failed with 'database is locked' under DEFERRED.",
@@ -56,7 +58,10 @@
     "Google login goes through the backend and gives the app a one-time ticket, which works only with the secret of that phone. So one Google client is enough, and no Google package is in the app.",
     "Notifications on phones use Expo's service. The app contains them only when it is built with EAS_PROJECT_ID; otherwise nothing about them is shown.",
     "Keys for other websites are stored as a fingerprint, shown once, and can be limited to websites.",
-    "Imported families get no password. They log in with a code."
+    "Imported families get no password. They log in with a code.",
+    "The app is for phones, as in the quotation: supportsTablet is false, so the App Store asks for no iPad pictures. It still opens on an iPad in phone size.",
+    "Memberships are paid by card and not by in-app purchase, because they are coaching in person (Apple guideline 3.1.3(e)).",
+    "A backup is one AES-256 zip made by PHP, so it works on every hosting and moves between SQLite and MySQL."
   ],
   "modules": {
     "parent_account": "done (M1-01 to M1-06)",
@@ -79,7 +84,11 @@
     "reports_and_export": "done (Milestone 3)",
     "data_import": "done (Milestone 3): check, import in steps, invitations, undo; tested with made-up members",
     "banners_and_announcements": "done (Milestone 3)",
-    "social_login": "built, needs keys: docs/GO-LIVE.md"
+    "social_login": "built, needs keys: docs/GO-LIVE.md",
+    "account_deletion": "done: app, website page /delete-account, Admin Panel; App\\Services\\AccountDeletion",
+    "backups": "done: backup:make, backup:restore (--test), scheduled by BACKUP_EVERY. The second copy away from the server has to be arranged with the hosting provider",
+    "live_server": "deploy/setup-server.sh and update.sh for Ubuntu 24.04, tried by test-server.yml in a container without the certificate step. There is no PHP 8.6 for Ubuntu 26.04 yet. club:check lists what is missing",
+    "store_builds": "build-store.yml; 'rehearsal' works without keys. Signing for Apple and the upload are not tried yet"
   },
   "database": {
     "default": "SQLite, backend/database/database.sqlite, tracked in Git with demo data",
@@ -134,12 +143,12 @@
   "todo": [
     "Test the app on a real iPhone and Android phone, including the photo picker and the keyboard.",
     "Run php artisan data:mysql --import once on XAMPP itself; so far tested with MariaDB 10.11.",
-    "Set up the test server and an email account for real codes.",
-    "Before the app stores: account deletion from inside the app (Apple requires it), final bundle identifiers, EAS project.",
-    "TestFlight: add a signing and upload step to build-app.yml once the Apple Developer account exists.",
     "With the client's Stripe test keys: buy, renew, refused card, refund and cancel, with a real webhook.",
     "Set up Google, Apple, SMS and notifications with the client's accounts (docs/GO-LIVE.md) and try each on a real phone.",
-    "Trial import of the client's real member file on the test server."
+    "Trial import of the client's real member file on the test server.",
+    "Set up the live server with deploy/setup-server.sh, the email account, and the second copy of the backups.",
+    "Make the store accounts and secrets (docs/APP-STORES.md), then the first real build for both stores.",
+    "Go through docs/handover/03-Go-Live-and-Handover-Checklist.docx with the client."
   ],
   "open_questions": [
     "New name and logo, if they change.",
@@ -153,7 +162,8 @@
     "Which consents and medical details have to be recorded and imported?",
     "How long before a class can a booking be cancelled? Built as a setting per class, 24 hours by default.",
     "Payment gateway, and who owns the Apple and Google developer accounts.",
-    "Is one full calendar month's notice right for cancelling a monthly membership?"
+    "Is one full calendar month's notice right for cancelling a monthly membership?",
+    "Which backup plan: monthly, weekly or daily?"
   ],
   "history": [
     {
@@ -199,6 +209,10 @@
     {
       "date": "2026-12-31",
       "task": "Milestone 3: payments, permanent memberships, renewals, website booking form, embed code and API keys, banners, announcements, notifications, login with code, Google and Apple, reports with export, member import, in backend, website, Admin Panel and app."
+    },
+    {
+      "date": "2026-12-31",
+      "task": "Final stage prepared: account deletion, backups with restore test, server scripts tried on GitHub, club:check, signed store builds, store pictures and texts, Admin guide, security and backup plan, go-live checklist."
     }
   ]
 }

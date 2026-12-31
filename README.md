@@ -7,6 +7,8 @@ Membership, trials, classes and booking platform. It has a public website, an ap
 - Requirements and build plan: [`instructions/docs`](instructions/docs)
 - Put the forms on another website: [`docs/WEBSITE-FORMS.md`](docs/WEBSITE-FORMS.md)
 - Accounts and keys for going live: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)
+- Google Play and App Store: [`docs/APP-STORES.md`](docs/APP-STORES.md), with texts and pictures in [`store`](store/LISTING.md)
+- For the client's team: Admin guide, security and backup plan, go-live checklist in [`docs/handover`](docs/handover)
 - Project state for developers: [`docs/PROJECT_CONTEXT.json`](docs/PROJECT_CONTEXT.json)
 
 ## Download the latest app
@@ -63,14 +65,16 @@ The links work without a login only while this repository is public.
 | `backend/public/admin/` | The built Admin Panel. Do not edit: it is made from `backend/admin/` |
 | `backend/resources/brand/` | Name and logo of the whole project |
 | `mobile/` | iPhone and Android app (Expo SDK 58, React Native, TypeScript). Ready-made parts from [HeroUI Native](https://heroui.com), styled with Tailwind classes (Uniwind), Lucide icons, Figtree typeface |
-| `.github/workflows/` | `build-app.yml` builds the Android and iPhone app. `app-screens.yml` tries the newest build on a simulated iPhone and Android phone and takes pictures; start it by hand under **Actions** |
-| `docs/` | Guides for the website forms and for going live, project context, screenshots |
+| `.github/workflows/` | `build-app.yml` builds the Android and iPhone app. `app-screens.yml` tries the newest build on a simulated iPhone and Android phone and takes pictures; start it by hand under **Actions**. `build-store.yml` makes the signed files for the stores. `test-server.yml` tries the server set-up |
+| `backend/deploy/` | Set-up and update of the live server |
+| `store/` | Pictures, texts and answers for Google Play and the App Store |
+| `docs/` | Guides for the website forms, going live and the stores, papers for the handover, project context, screenshots |
 | `instructions/` | Quotation, PRD and Milestone 1 build plan |
 
 **What works**
 
 - Website: home, group coaching with the free session form, memberships with their own sign-up pages, booking of trials and classes, about, contact, terms, privacy policy, refunds.
-- Parents: register, verify by emailed code, log in with a password, a code, Google or Apple, reset a password, edit the profile, accept the terms, unique Parent ID.
+- Parents: register, verify by emailed code, log in with a password, a code, Google or Apple, reset a password, edit the profile, accept the terms, unique Parent ID, delete the account.
 - Children: one or more per parent, photo, sport, location, experience, emergency contact, unique Player ID, own login.
 - Trials and classes: a three-week calendar with free places, search by location, sport and time, only sessions for the child's age, booking with a Booking ID, cancel, move to another date.
 - The journey: registered, provisional member after booking a trial, then a membership offer or "journey closed" after the coach's result, and an active member as soon as the plan is paid.
@@ -185,6 +189,7 @@ Settings and passwords live in two files on your own computer. Git ignores them,
 | | `GOOGLE_…`, `APPLE_CLIENT_ID` | Login with Google and Apple, see [`docs/GO-LIVE.md`](docs/GO-LIVE.md). Empty = no button |
 | | `SMS_DRIVER`, `TWILIO_…` | Login codes by text message. `log` writes them to the log file |
 | | `EXPO_PUSH`, `EXPO_ACCESS_TOKEN` | Notifications on phones, see [`docs/GO-LIVE.md`](docs/GO-LIVE.md) |
+| | `BACKUP_EVERY`, `BACKUP_KEEP`, `BACKUP_PATH`, `BACKUP_PASSWORD` | Backups on the live server, see section 6 |
 | | `DEMO_PASSWORD` | Password of all demo parents, coaches and children |
 | | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | The Admin login of the demo. Not used in production |
 | `mobile/.env` | `EXPO_PUBLIC_API_URL` | Empty = finds your laptop by itself. Or the address of the backend, ending in `/api` |
@@ -403,12 +408,55 @@ Cancel and change plans in the Admin Panel, not in Stripe: then the family's mem
 
 ### Go live
 
-Only the `backend` folder goes to the server. It needs PHP 8.6, Composer, and MySQL or SQLite.
+Only the `backend` folder goes to the server. The easiest way is an empty server (VPS) with **Ubuntu 24.04**: one script sets up everything. GitHub tries this script on an empty Ubuntu server after every change (**Actions > Test the server set-up**).
 
-1. Upload `backend` without `admin/node_modules`, `vendor` and `.env`.
-2. Point the domain to **`backend/public`**, never to `backend` itself, and switch on HTTPS.
-3. Copy `.env.example` to `.env` and set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://YOUR-DOMAIN`, the database, `MAIL_…` and `STRIPE_…`.
-4. In `backend/`, run these one by one:
+1. Point your domain or subdomain to the IP address of the server.
+2. Upload `backend` to `/var/www/spelthorne`, without `vendor`, `admin/node_modules`, `.env` and `database/database.sqlite`.
+3. On the server, with your own domain and email address:
+
+   ```bash
+   sudo bash /var/www/spelthorne/deploy/setup-server.sh app.your-domain.com you@your-domain.com
+   ```
+
+   It installs PHP 8.6, Nginx, MariaDB and the firewall, makes an own user for the platform and for its database, writes `.env` with new passwords, sets up HTTPS and the cron job, makes a backup and tries it out.
+
+4. Fill in the email account and the keys in `.env`:
+
+   ```bash
+   sudo nano /var/www/spelthorne/.env
+   ```
+
+   ```bash
+   sudo bash /var/www/spelthorne/deploy/update.sh
+   ```
+
+5. Make the first Admin. The same command gives an Admin a new password:
+
+   ```bash
+   cd /var/www/spelthorne && sudo -u spelthorne php8.6 artisan admin:create
+   ```
+
+6. Ask the server what is still missing, until it says **Ready for real families**:
+
+   ```bash
+   cd /var/www/spelthorne && sudo -u spelthorne php8.6 artisan club:check
+   ```
+
+7. Switch on what you have accounts for: [`docs/GO-LIVE.md`](docs/GO-LIVE.md). Then the apps: [`docs/APP-STORES.md`](docs/APP-STORES.md).
+8. Go through [`docs/handover/03-Go-Live-and-Handover-Checklist.docx`](docs/handover) with the client.
+
+**A new version later:** upload the changed files and run `update.sh`. It makes a backup, updates the tables, and shows a short "back soon" page meanwhile.
+
+The start texts, plans and venues are added by themselves, but never the demo people. Passwords and keys go only in the server's `.env`, never in this repository. **Keep a copy of `APP_KEY` and `BACKUP_PASSWORD` in a password manager.** Without them, nobody can read the medical details or open a backup.
+
+<details>
+<summary>Hosting with a control panel instead of an own server</summary>
+
+It needs PHP 8.6 with `zip`, MySQL, Composer and a cron job.
+
+1. Upload `backend` as above, and point the domain to **`backend/public`**, never to `backend` itself. Switch on HTTPS.
+2. Copy `.env.example` to `.env` and set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://YOUR-DOMAIN`, `PAYMENTS_DEMO=false`, `BACKUP_PASSWORD`, the database and `MAIL_…`.
+3. In `backend/`, run these one by one:
 
    ```bash
    composer install --no-dev --optimize-autoloader
@@ -422,23 +470,40 @@ Only the `backend` folder goes to the server. It needs PHP 8.6, Composer, and My
    php artisan migrate --seed --force
    ```
 
-   ```bash
-   php artisan admin:create
-   ```
-
-5. Add one cron job, which sends the reminders, keeps the calendar filled and ends memberships that ran out. Use your own path:
+4. Add one cron job, with your own path. It sends the reminders, renews and ends memberships, and makes the backups:
 
    ```bash
    * * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1
    ```
 
-6. Allow uploads of 50 MB, for the coaches' videos. `backend/public/.user.ini` does it on most hosting; otherwise set `upload_max_filesize` and `post_max_size` in the hosting panel.
-7. Build the app with `https://YOUR-DOMAIN/api`.
-8. Switch on what you have accounts for: [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
+5. Allow uploads of 50 MB for the coaches' videos: `backend/public/.user.ini` does it on most hosting.
+6. Go on with step 5 above, without `sudo -u spelthorne`.
 
-In production, `--seed` adds the plans, texts and venues, but never the demo people. Delete the uploaded `database/database.sqlite` first if you use SQLite there, because it holds the demo logins.
+</details>
 
-Keep a safe copy of `APP_KEY`. Medical details are encrypted with it, and nobody can read them without it. Passwords and keys go only in the server's `.env`, never in this repository.
+### Backups
+
+The server makes a backup every month, week or day (`BACKUP_EVERY`). It is one zip file with the whole database and all photos and files, locked with `BACKUP_PASSWORD`, in `storage/backups` or `BACKUP_PATH`. The last 6 are kept (`BACKUP_KEEP`).
+
+**A backup on the same server does not help when the server breaks.** The quotation promises a second copy, kept by the hosting provider in the UK or EU. Switch on the provider's backup, or point `BACKUP_PATH` to its backup storage.
+
+| In `backend/` | What it does |
+| --- | --- |
+| `php artisan backup:make` | Make one now |
+| `php artisan backup:restore --test` | Try the newest one without changing anything. Do this before going live |
+| `php artisan backup:restore` | Put the newest one back. **It replaces all data.** Add a file name to choose another one |
+
+A restored backup also brings back families who deleted their account after it was made. Delete them again.
+
+### Hand over the source code
+
+After the full payment, this makes one file with the code, without the Git history:
+
+```bash
+git archive --format=zip --output=spelthorne-tennis-source.zip HEAD
+```
+
+The guides for the client's team are in [`docs/handover`](docs/handover).
 
 ## 7. API endpoints
 
@@ -464,6 +529,7 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | Parent or child | `GET /overview` | Next bookings, new messages, offers, memberships, open payments, banners |
 | | `GET /bookings`, `/bookings/{id}` | Own bookings |
 | Parent | `PUT /profile` | Change details; a new email needs a code |
+| | `POST /profile/delete` | Delete the family's account for good, with the password |
 | | `POST /profile/verify-email`, `/profile/accept-terms` | Confirm the new email, accept the terms |
 | | `PUT /profile/password` | Change password |
 | | `GET POST /children`, `GET PUT /children/{id}` | Own children only |
@@ -484,9 +550,10 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `PUT /coach/bookings/{id}/assessment` | Trial result |
 | | `POST /coach/bookings/{id}/files`, `DELETE /coach/files/{id}` | Files of a result |
 | | `PUT /coach/password` | Change password |
-| Admin | `POST /admin/login`, `/admin/logout`, `GET /admin/me` | Admin session (12 hours) |
+| Admin | `POST /admin/login`, `/admin/logout`, `GET /admin/me`, `PUT /admin/password` | Admin session (12 hours), change password |
 | | `GET /admin/dashboard` | Counts, newest players, ages |
 | | `GET POST /admin/parents`, `GET PUT /admin/parents/{id}` | Same for `/admin/players` and `/admin/coaches` |
+| | `DELETE /admin/parents/{id}` | Delete a family for good |
 | | `PATCH /admin/{parents\|players\|coaches\|plans}/{id}/status` | Activate or deactivate |
 | | `POST /admin/players/{id}/photo` | Set a photo |
 | | `GET /admin/players/{id}/journey`, `POST …/another-trial`, `PATCH …/offers/{id}` | A player's way to membership |
@@ -534,4 +601,5 @@ Errors have a `message`. Form errors (422) also have `errors` for each field. So
 | Paid at Stripe, but still "Waiting for payment" | Check the endpoint and signing secret under Stripe > Developers > Webhooks. |
 | No sessions in the calendar | The demo dates are old: `php artisan migrate:fresh --seed` makes new ones and deletes your data. With real data, check that the class is active under **Classes and trials**. |
 | No reminders | `php artisan schedule:work` on the laptop, the cron job on the server. |
+| "The backup cannot be opened" | `BACKUP_PASSWORD` is not the one it was made with. |
 | Photo or video upload is refused | `php tools/php-setup.php`, then restart `php artisan serve`. |

@@ -131,16 +131,28 @@ Last updated: 31 December 2026. Update this file whenever a line is finished.
 
 ## Final stage: go-live and handover
 
+Everything that can be prepared without the client's accounts is ready. **The platform is not live yet.**
+
 | | Feature | Note |
 | --- | --- | --- |
-| ❌ | Backend, Admin Panel and forms on the live domain | Upload only the `backend` folder, see the README |
-| ❌ | Final data import on the live system | |
+| | **Ready** | |
+| ✅ | Script that sets up the live server, with own user, firewall, updates, cron job and database | Tried by GitHub on an empty Ubuntu 24.04 server |
+| ✅ | Update script, and a check that lists what is still missing | `club:check` |
+| ✅ | Locked backups every month, week or day, with restore and restore test | |
+| ✅ | Delete account in the app, on the website and in the Admin Panel | Apple and Google ask for it |
+| ✅ | Admins change their own password | |
+| ✅ | Signed builds for both stores, by one click on GitHub | Android tried with a throw-away key, iPhone without a signature. [docs/APP-STORES.md](docs/APP-STORES.md) |
+| ✅ | Store pictures, texts and privacy answers | [store](store/LISTING.md). The client should approve them |
+| ✅ | Documentation: Admin guide, security and backup plan, go-live checklist | [docs/handover](docs/handover) |
+| | **Waiting for the client** | |
+| ❌ | Backend, Admin Panel and forms on the live domain | Needs the server and the domain. HTTPS can only be tried there |
+| ❌ | Second copy of the backups, away from the server | Hosting provider |
+| ❌ | Final data import on the live system | Needs the member file |
 | ❌ | Android app in the Google Play Store | Needs the Google Play account in the client's name |
 | ❌ | iPhone app in the App Store | Needs the Apple Developer account in the client's name |
-| ❌ | Admin login handed over | |
-| ❌ | Online walkthrough for the client's team | |
-| ❌ | Documentation | |
-| ❌ | Source code after full payment | |
+| ❌ | Admin login handed over | After going live |
+| ❌ | Online walkthrough for the client's team | Agenda for 60 minutes is in the checklist |
+| ❌ | Source code after full payment | One command, see the README |
 
 ---
 
@@ -164,5 +176,8 @@ The quotation says that the client's website is **not** redeveloped, and that me
 - ❌ Correct group times. The old website shows different times on its coaching page and its adult timetable, and "Sundays 9:30-10:30pm" was changed to am
 - ❌ Apple Developer account (a company also needs a D-U-N-S number) and Google Play account
 - ❌ Domain and hosting access, email account for sending
+- ❌ Backup plan: monthly (free), weekly or daily. Daily is what we advise
+- ❌ From which age a child may have a login. Google asks for the ages, and has extra rules for apps used by children under 13
+- ❌ Signature under the security and backup plan, and a data processing agreement
 - ❌ Member data in Excel or CSV
 - ❌ Permission to use the photos from the old website, some of which look like stock photos

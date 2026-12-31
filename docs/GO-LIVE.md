@@ -2,7 +2,9 @@
 
 The platform works without all of these. Each one switches something on. All accounts should belong to the client.
 
-**Where the values go:** in `backend/.env` on the server, never in this repository. After a change, run `php artisan config:clear`.
+The server itself is set up with one script: [README, "Go live"](../README.md#go-live).
+
+**Where the values go:** in `/var/www/spelthorne/.env` on the server, never in this repository. After a change, run `sudo bash /var/www/spelthorne/deploy/update.sh`.
 
 | You want | You need | Settings in `backend/.env` |
 | --- | --- | --- |
@@ -41,7 +43,7 @@ Messages always appear behind the bell in the app, and by email where that is im
 1. Make a project at <https://expo.dev>, and copy its project ID.
 2. **Android:** make a project at <https://console.firebase.google.com>, add the Android app `com.spelthornecommunitytennis.app`, and download `google-services.json`. Upload the Firebase service account key at expo.dev under **Credentials**.
 3. **iPhone:** make a push key (`.p8`) in the Apple Developer account and upload it at expo.dev under **Credentials**.
-4. Build the app with `EAS_PROJECT_ID=<project ID>` and `GOOGLE_SERVICES_JSON=<path to the file>`.
+4. Save the project ID and the content of `google-services.json` on GitHub, as in [APP-STORES.md](APP-STORES.md). The next build for the stores has notifications.
 
 The server needs an internet connection to `exp.host`. Expo Go and the test builds from GitHub do not receive notifications.
 
