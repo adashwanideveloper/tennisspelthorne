@@ -1,0 +1,11 @@
+# Used by the other files: tells the test app where the backend is. Starts and ends on the welcome page.
+appId: com.spelthornecommunitytennis.app
+---
+- tapOn: 'Test version.*'
+- tapOn: 'Address'
+- inputText: ${SERVER}
+# A slow simulator is still typing at this point.
+- extendedWaitUntil: { visible: '.*${SERVER}.*', timeout: 8000, optional: true }
+- takeScreenshot: 02-server
+- tapOn: 'Connect'
+- extendedWaitUntil: { visible: 'Create account', timeout: 25000, optional: true }

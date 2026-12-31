@@ -11,18 +11,14 @@ appId: com.spelthornecommunitytennis.app
     when: { visible: 'Wait' }
     commands:
       - tapOn: 'Wait'
-- tapOn: 'Test version.*'
-- tapOn: 'Address'
-- inputText: ${SERVER}
-- tapOn: 'Connect'
-- extendedWaitUntil: { visible: 'Create account', timeout: 15000, optional: true }
+- runFlow: connect.yaml
+# GitHub's computers can lose typed letters. Then once more from the start.
 - runFlow:
     when: { visible: 'Server address' }
     commands:
-      - tapOn: { text: 'Address.*', optional: true }
-      - eraseText: 30
-      - inputText: ${SERVER}
-      - tapOn: 'Connect'
+      - launchApp
+      - extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
+      - runFlow: connect.yaml
 - extendedWaitUntil: { visible: 'Create account', timeout: 40000 }
 - tapOn: 'Log in'
 - extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
