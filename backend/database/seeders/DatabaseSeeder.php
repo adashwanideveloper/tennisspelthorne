@@ -4,7 +4,10 @@ namespace Database\Seeders;
 
 use App\Enums\Gender;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Models\Announcement;
+use App\Models\Banner;
 use App\Models\Location;
 use App\Models\MembershipPlan;
 use App\Models\Order;
@@ -14,6 +17,7 @@ use App\Models\SessionRequest;
 use App\Models\Sport;
 use App\Models\User;
 use App\Services\Accounts;
+use App\Services\Payments;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -110,8 +114,24 @@ class DatabaseSeeder extends Seeder
         Player::where('first_name', 'Finn')->sole()->update(['is_active' => false]);
         $accounts->addParent(['first_name' => 'Billie', 'last_name' => 'Ford', 'email' => 'billie.ford@example.com', 'mobile' => '+447700900150'], ['town' => 'Ashford'], invite: false);
         $accounts->enablePlayerLogin(Player::where('first_name', 'Mia')->sole(), config('club.demo_password'));
-        $this->website();
+        // Nobody gets an email about demo data.
+        config(['mail.default' => 'array']);
         $this->call(BookingSeeder::class);
+        $this->website();
+        $this->news();
+    }
+
+    /** The banners on the Home screen of the app, and one announcement. */
+    private function news(): void
+    {
+        foreach ([['Try pickleball on Fridays', 'Easy to learn, for ages 16 and over.', 'pickleball', '/book'], ['Memberships from £19 a month', 'Coaching and courts all year round.', 'adults', '/membership']] as $position => [$title, $text, $picture, $link]) {
+            Banner::create(['title' => $title, 'text' => $text, 'image_path' => "site/img/{$picture}.jpg", 'link' => $link, 'position' => $position]);
+        }
+
+        $parents = User::where('role', Role::Parent)->where('is_active', true)->get();
+        $text = ['title' => 'Courts closed on Sunday morning', 'body' => 'We are cleaning the courts at Fordbridge Park on Sunday until 09:30. All trials and classes go ahead.'];
+        $parents->each(fn (User $parent) => $parent->notices()->create([...$text, 'kind' => 'news', 'link' => '/notices']));
+        Announcement::create([...$text, 'audience' => 'everyone', 'recipients' => $parents->count()]);
     }
 
     /** What the two website forms look like in the Admin Panel. */
@@ -131,18 +151,26 @@ class DatabaseSeeder extends Seeder
 
         foreach ([
             ['Nadia', 'Frost', 'female', 34, null, 'adult-plan', OrderStatus::Requested, 1],
-            ['Eli', 'Barnes', 'male', 9, 'Karen Barnes', 'junior-tots-plan', OrderStatus::Active, 6],
+            ['Eli', 'Barnes', 'male', 9, 'Karen Barnes', 'junior-tots-plan', OrderStatus::Pending, 6],
         ] as $index => [$first, $last, $gender, $age, $guardian, $slug, $status, $daysAgo]) {
             $plan = MembershipPlan::firstWhere('slug', $slug);
             $order = new Order([
                 'token' => Str::random(40), 'membership_plan_id' => $plan->id, 'plan_name' => $plan->name, 'price_pence' => $plan->price_pence, 'billing_type' => $plan->billing_type,
                 'first_name' => $first, 'last_name' => $last, 'gender' => $gender, 'date_of_birth' => now()->subYears($age)->subMonths(2)->toDateString(), 'guardian_name' => $guardian,
                 'email' => mb_strtolower("{$first}.{$last}@example.com"), 'phone' => '+44770090050'.$index, 'emergency_name' => "Pat {$last}", 'emergency_phone' => '+44770090060'.$index,
-                'medical' => 'None', 'status' => $status, 'terms_accepted_at' => now()->subDays($daysAgo), 'paid_at' => $status === OrderStatus::Active ? now()->subDays($daysAgo) : null,
+                'medical' => 'None', 'status' => $status, 'terms_accepted_at' => now()->subDays($daysAgo),
             ]);
             $order->forceFill(['created_at' => now()->subDays($daysAgo)])->save();
             // Not encrypted, so the demo can be read with any APP_KEY.
             DB::table('orders')->where('id', $order->id)->update(['medical' => 'None']);
+
+            // The paid one gets an account, a player and a membership, as after a real payment.
+            $payments = app(Payments::class);
+            $payment = $payments->forOrder($order);
+            $payment->forceFill(['created_at' => $order->created_at, 'is_request' => $status === OrderStatus::Requested])->save();
+            if ($status === OrderStatus::Pending) {
+                $payments->settle($payment, PaymentMethod::Online, 'DEMO-00051702', paidAt: $order->created_at);
+            }
         }
     }
 }

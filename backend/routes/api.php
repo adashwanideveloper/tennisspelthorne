@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\ChildController;
 use App\Http\Controllers\Api\CoachAreaController;
+use App\Http\Controllers\Api\FormController;
+use App\Http\Controllers\Api\MembershipController;
 use App\Http\Controllers\Api\OverviewController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PublicController;
@@ -24,23 +26,45 @@ Route::get('/pages/{slug}', [PublicController::class, 'page'])->whereIn('slug', 
 Route::get('/photos/{player}', [PublicController::class, 'photo'])->middleware('signed:relative')->name('players.photo');
 Route::get('/assessment-files/{file}', [PublicController::class, 'assessmentFile'])->middleware('signed:relative')->name('assessments.file');
 
+Route::get('/banners/{banner}/image', [PublicController::class, 'banner'])->name('banners.image');
+
+// Other websites: the three forms, with a key from the Admin Panel. See docs/WEBSITE-FORMS.md
+Route::middleware('form-key')->prefix('forms')->controller(FormController::class)->group(function () {
+    Route::get('/options', 'options');
+    Route::get('/sessions', 'sessions');
+    Route::middleware('throttle:form-api')->group(function () {
+        Route::post('/enquiry', 'enquiry');
+        Route::post('/membership', 'membership');
+        Route::post('/booking', 'booking');
+    });
+    Route::post('/booking/code', 'code')->middleware('throttle:codes');
+    Route::post('/booking/verify', 'verify')->middleware('throttle:login');
+});
+
 // Mobile app: sign-up and login
 Route::prefix('auth')->controller(AuthController::class)->group(function () {
     Route::middleware('throttle:codes')->group(function () {
         Route::post('/register', 'register');
         Route::post('/resend-code', 'resendCode');
         Route::post('/forgot-password', 'forgotPassword');
+        Route::post('/login-code', 'sendLoginCode');
     });
     Route::middleware('throttle:login')->group(function () {
         Route::post('/verify', 'verify');
         Route::post('/login', 'login');
         Route::post('/reset-password', 'resetPassword');
+        Route::post('/login-with-code', 'loginWithCode');
+        Route::post('/login-with-ticket', 'loginWithTicket');
+        Route::post('/apple', 'loginWithApple');
     });
     Route::post('/logout', 'logout')->middleware('auth:sanctum');
 });
 
 // Mobile app: everyone who is logged in
-Route::middleware(['auth:sanctum', 'account:parent,player,coach'])->get('/profile', [ProfileController::class, 'show']);
+Route::middleware(['auth:sanctum', 'account:parent,player,coach'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::post('/push-tokens', [ProfileController::class, 'addPushToken']);
+});
 
 // Mobile app: parents and children. A child only sees their own bookings.
 Route::middleware(['auth:sanctum', 'account:parent,player'])->group(function () {
@@ -66,6 +90,20 @@ Route::middleware(['auth:sanctum', 'account:parent'])->group(function () {
             Route::post('/bookings/{booking}/cancel', 'cancel');
             Route::post('/bookings/{booking}/move', 'move');
             Route::get('/children/{child}/journey', 'journey');
+        });
+
+        Route::controller(MembershipController::class)->whereNumber(['child', 'payment', 'booking'])->group(function () {
+            Route::prefix('children/{child}/membership')->group(function () {
+                Route::get('/', 'show');
+                Route::post('/', 'choose');
+                Route::post('/change', 'change');
+                Route::post('/cancel', 'cancel');
+                Route::post('/keep', 'keep');
+            });
+            Route::get('/payments', 'payments');
+            Route::get('/payments/{payment}', 'payment');
+            Route::post('/payments/{payment}/pay', 'pay');
+            Route::post('/bookings/{booking}/pay', 'payBooking');
         });
 
         Route::get('/notices', [OverviewController::class, 'notices']);
@@ -109,7 +147,6 @@ Route::middleware(['auth:sanctum', 'account:admin'])->prefix('admin')->group(fun
     }
     Route::post('/players/{player}/photo', [Admin\PlayerController::class, 'storePhoto']);
     Route::get('/players/{player}/journey', [Admin\PlayerController::class, 'journey']);
-    Route::patch('/players/{player}/stage', [Admin\PlayerController::class, 'updateStage']);
     Route::post('/players/{player}/another-trial', [Admin\PlayerController::class, 'allowTrial']);
     Route::patch('/players/{player}/offers/{offer}', [Admin\PlayerController::class, 'updateOffer']);
 
@@ -136,6 +173,46 @@ Route::middleware(['auth:sanctum', 'account:admin'])->prefix('admin')->group(fun
         Route::post('/bookings/{booking}/files', 'storeFile');
         Route::delete('/files/{file}', 'destroyFile');
         Route::get('/assessments', 'assessments');
+    });
+
+    // Members and money
+    Route::controller(Admin\MembershipController::class)->group(function () {
+        Route::get('/memberships', 'index');
+        Route::get('/players/{player}/membership', 'show');
+        Route::post('/players/{player}/membership', 'store');
+        Route::patch('/memberships/{membership}', 'update');
+        Route::post('/memberships/{membership}/change', 'change');
+        Route::post('/memberships/{membership}/cancel', 'cancel');
+        Route::post('/memberships/{membership}/keep', 'keep');
+    });
+    Route::controller(Admin\PaymentController::class)->prefix('payments')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/{payment}/paid', 'paid');
+        Route::post('/{payment}/refund', 'refund');
+        Route::post('/{payment}/cancel', 'cancel');
+    });
+    Route::get('/reports', [Admin\ReportController::class, 'show']);
+    Route::get('/export/{list}', [Admin\ReportController::class, 'export'])->whereIn('list', ['members', 'bookings', 'payments']);
+    Route::controller(Admin\ImportController::class)->prefix('imports')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/template', 'template');
+        Route::post('/', 'check');
+        Route::post('/{import}/step', 'step');
+        Route::post('/{import}/invite', 'invite');
+        Route::post('/{import}/undo', 'undo');
+    });
+
+    // News in the app, and the forms on other websites
+    Route::apiResource('banners', Admin\BannerController::class)->except('show');
+    Route::post('/banners/{banner}/image', [Admin\BannerController::class, 'image']);
+    Route::get('/announcements', [Admin\AnnouncementController::class, 'index']);
+    Route::post('/announcements', [Admin\AnnouncementController::class, 'store']);
+    Route::controller(Admin\ApiKeyController::class)->prefix('api-keys')->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::put('/{key}', 'update');
+        Route::post('/{key}/renew', 'renew');
+        Route::post('/{key}/revoke', 'revoke');
     });
 
     Route::apiResource('plans', Admin\PlanController::class)->only('index', 'store', 'update');

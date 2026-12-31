@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\Attendance;
+use App\Enums\PaymentMethod;
 use App\Http\Controllers\Api\CoachAreaController;
 use App\Http\Resources\RosterResource;
 use App\Models\Assessment;
@@ -12,6 +13,7 @@ use App\Models\ClubSession;
 use App\Models\Player;
 use App\Services\Assessments;
 use App\Services\Bookings;
+use App\Services\Payments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -23,13 +25,21 @@ class BookingController
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $filters = $request->validate([
+        $request->validate([
             'kind' => ['nullable', 'in:trial,class'], 'when' => ['nullable', 'in:coming,past'],
             'status' => ['nullable', 'in:booked,present,absent,cancelled,to_assess,to_pay'], 'per_page' => ['nullable', 'integer', 'between:1,100'],
         ]);
+
+        return RosterResource::collection(self::filtered($request)->with(RosterResource::WITH)->paginate($request->integer('per_page', 20)));
+    }
+
+    /** The same filters for the list and the export. */
+    public static function filtered(Request $request)
+    {
+        $filters = $request->query();
         $coming = ($filters['when'] ?? null) === 'coming';
 
-        return RosterResource::collection(Booking::search($request->query('search'))
+        return Booking::search($request->query('search'))
             ->join('club_sessions', 'club_sessions.id', '=', 'bookings.club_session_id')->select('bookings.*')
             ->when($filters['kind'] ?? null, fn ($query, $kind) => $query->whereHas('session.programme', fn ($programme) => $programme->where('kind', $kind)))
             ->when($filters['when'] ?? null, fn ($query) => $query->where('club_sessions.starts_at', $coming ? '>' : '<=', now()))
@@ -40,9 +50,7 @@ class BookingController
                 'to_assess' => $query->live()->where('attendance', Attendance::Present)->whereDoesntHave('assessment')->whereHas('session.programme', fn ($programme) => $programme->where('kind', 'trial')),
                 default => $query->live()->where('attendance', $status),
             })
-            ->with(RosterResource::WITH)
-            ->orderBy('club_sessions.starts_at', $coming ? 'asc' : 'desc')->orderByDesc('bookings.id')
-            ->paginate($request->integer('per_page', 20)));
+            ->orderBy('club_sessions.starts_at', $coming ? 'asc' : 'desc')->orderByDesc('bookings.id');
     }
 
     public function store(Request $request): JsonResponse
@@ -68,10 +76,19 @@ class BookingController
         return CoachAreaController::booking($booking);
     }
 
-    /** The money a family paid at the club. Paying in the app comes with the payments. */
-    public function paid(Request $request, Booking $booking): RosterResource
+    /** The money a family paid at the club. */
+    public function paid(Request $request, Booking $booking, Payments $payments): RosterResource
     {
-        $booking->update(['paid_at' => $request->validate(['paid' => ['required', 'boolean']])['paid'] ? now() : null]);
+        $data = $request->validate(['paid' => ['required', 'boolean'], 'method' => ['nullable', Rule::in(PaymentMethod::OFFLINE)]]);
+
+        if (! $data['paid']) {
+            $payments->undoBookingPayment($booking);
+        } elseif ($booking->owesPayment()) {
+            $payment = $payments->forBooking($booking);
+            $payments->closePage($payment);
+            $payments->settle($payment, PaymentMethod::from($data['method'] ?? 'cash'));
+        }
+        $booking->refresh();
 
         return CoachAreaController::booking($booking);
     }

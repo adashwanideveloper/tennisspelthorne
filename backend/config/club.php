@@ -26,6 +26,18 @@ return [
         'reminder_hours' => 24,
     ],
 
+    'membership' => [
+        // From when a plan that does not renew by itself is shown as "Renewal due", and the family is reminded.
+        'due_days' => 7,
+        // How long a member keeps the places in classes when a payment is late.
+        'grace_days' => 7,
+        // "One full calendar month's notice", see the refund policy. 0 = a membership ends with the paid period.
+        'notice_months' => 1,
+    ],
+
+    // Where the app may be opened again after a payment or a login in the browser.
+    'app_links' => ['spelthornetennis://', ...(env('APP_ENV') === 'production' ? [] : ['exp://', 'http://localhost:8081/'])],
+
     // How long a login lasts before the person has to log in again.
     'token_days' => ['app' => 180],
     'admin_token_hours' => 12,

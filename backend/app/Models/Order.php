@@ -12,9 +12,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-/** A membership bought on the website. */
-#[Fillable(['token', 'membership_plan_id', 'plan_name', 'price_pence', 'billing_type', 'first_name', 'last_name', 'gender', 'date_of_birth', 'school_year', 'guardian_name', 'email', 'phone', 'home_phone', 'emergency_name', 'emergency_phone', 'medical', 'photo_consent', 'marketing_consent', 'lta_registration', 'status', 'terms_accepted_at', 'stripe_session_id', 'stripe_customer_id', 'stripe_subscription_id', 'paid_at'])]
+/** The membership form of the website, as it was filled in. The money is in its payment. */
+#[Fillable(['token', 'membership_plan_id', 'plan_name', 'price_pence', 'billing_type', 'first_name', 'last_name', 'gender', 'date_of_birth', 'school_year', 'guardian_name', 'email', 'phone', 'home_phone', 'emergency_name', 'emergency_phone', 'medical', 'photo_consent', 'marketing_consent', 'lta_registration', 'status', 'terms_accepted_at', 'paid_at', 'starts_on', 'player_id', 'source'])]
 class Order extends Model
 {
     use HasCode, Searchable;
@@ -33,10 +34,20 @@ class Order extends Model
     {
         return [
             'billing_type' => BillingType::class, 'status' => OrderStatus::class, 'gender' => Gender::class,
-            'date_of_birth' => 'date:Y-m-d', 'medical' => Secret::class,
+            'date_of_birth' => 'date:Y-m-d', 'starts_on' => 'date:Y-m-d', 'medical' => Secret::class,
             'photo_consent' => 'boolean', 'marketing_consent' => 'boolean', 'lta_registration' => 'boolean',
             'terms_accepted_at' => 'datetime', 'paid_at' => 'datetime',
         ];
+    }
+
+    public function payment(): HasOne
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+    public function player(): BelongsTo
+    {
+        return $this->belongsTo(Player::class);
     }
 
     public function plan(): BelongsTo

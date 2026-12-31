@@ -9,15 +9,16 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** A player's seat in one session. Make and change it only through App\Services\Bookings, which keeps the seats right. */
-#[Fillable(['club_session_id', 'player_id', 'is_live', 'price_pence', 'paid_at', 'is_weekly', 'attendance', 'attendance_at', 'cancelled_at', 'cancelled_by', 'reminded_at'])]
+#[Fillable(['club_session_id', 'player_id', 'is_live', 'price_pence', 'paid_at', 'is_weekly', 'attendance', 'attendance_at', 'cancelled_at', 'cancelled_by', 'reminded_at', 'source'])]
 class Booking extends Model
 {
     use HasCode, Searchable;
 
-    protected $attributes = ['is_live' => true, 'price_pence' => 0, 'paid_at' => null, 'is_weekly' => false, 'attendance' => null, 'cancelled_at' => null, 'cancelled_by' => null, 'reminded_at' => null];
+    protected $attributes = ['is_live' => true, 'price_pence' => 0, 'paid_at' => null, 'is_weekly' => false, 'attendance' => null, 'cancelled_at' => null, 'cancelled_by' => null, 'reminded_at' => null, 'source' => null];
 
     protected function casts(): array
     {
@@ -88,6 +89,11 @@ class Booking extends Model
     public function player(): BelongsTo
     {
         return $this->belongsTo(Player::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     public function assessment(): HasOne

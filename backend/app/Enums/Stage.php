@@ -10,6 +10,8 @@ enum Stage: string
     case Offered = 'offered';
     case Closed = 'closed';
     case Member = 'member';
+    /** Was a member. */
+    case Lapsed = 'lapsed';
 
     public function label(): string
     {
@@ -19,6 +21,7 @@ enum Stage: string
             self::Offered => 'Membership Offered',
             self::Closed => 'Journey Closed',
             self::Member => 'Active Member',
+            self::Lapsed => 'Membership Expired',
         };
     }
 }

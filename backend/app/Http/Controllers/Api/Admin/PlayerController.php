@@ -9,7 +9,6 @@ use App\Models\Offer;
 use App\Models\Player;
 use App\Services\Accounts;
 use App\Services\Assessments;
-use App\Services\Bookings;
 use App\Services\Journey;
 use App\Services\PlayerPhotos;
 use Illuminate\Http\JsonResponse;
@@ -87,16 +86,6 @@ class PlayerController
     public function journey(Player $player, Journey $journey): JsonResponse
     {
         return response()->json(['data' => $journey->of($player, forClub: true)]);
-    }
-
-    /** For people who are members already, for example from the old system, or who stop being one. */
-    public function updateStage(Request $request, Player $player, Bookings $bookings): AdminPlayerResource
-    {
-        $data = $request->validate(['stage' => ['required', 'in:member,registered']]);
-        $player->update($data);
-        $bookings->syncStage($player);
-
-        return $this->resource($player);
     }
 
     public function allowTrial(Player $player, Assessments $assessments): AdminPlayerResource

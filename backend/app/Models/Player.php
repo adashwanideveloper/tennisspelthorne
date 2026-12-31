@@ -14,9 +14,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['guardian_id', 'user_id', 'first_name', 'last_name', 'date_of_birth', 'gender', 'sport_id', 'location_id', 'experience', 'school_year', 'emergency_name', 'emergency_relationship', 'emergency_phone', 'photo_path', 'legacy_membership_number', 'joined_on', 'is_active', 'notes', 'stage'])]
+#[Fillable(['guardian_id', 'user_id', 'first_name', 'last_name', 'date_of_birth', 'gender', 'sport_id', 'location_id', 'experience', 'school_year', 'emergency_name', 'emergency_relationship', 'emergency_phone', 'photo_path', 'legacy_membership_number', 'joined_on', 'is_active', 'notes', 'stage', 'import_id'])]
 class Player extends Model
 {
     use HasCode, HasFactory, Searchable;
@@ -98,6 +100,22 @@ class Player extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function membership(): HasOne
+    {
+        return $this->hasOne(Membership::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** The weekly classes this player comes to. */
+    public function programmes(): BelongsToMany
+    {
+        return $this->belongsToMany(Programme::class, 'enrolments')->withTimestamps();
     }
 
     public function assessments(): HasMany

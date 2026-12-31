@@ -41,7 +41,7 @@ class Timetable
             ]);
 
             if ($session->wasRecentlyCreated && $programme->weekly) {
-                $players ??= $programme->players()->where('players.is_active', true)->whereHas('guardian.user', fn ($user) => $user->where('is_active', true))->orderBy('enrolments.id')->get();
+                $players ??= $programme->players()->with('membership.plan')->where('players.is_active', true)->whereHas('guardian.user', fn ($user) => $user->where('is_active', true))->orderBy('enrolments.id')->get();
                 $session->setRelation('programme', $programme);
                 $players->each(fn (Player $player) => $this->bookings->bookWeekly($session, $player));
             }

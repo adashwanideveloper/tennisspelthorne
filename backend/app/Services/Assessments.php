@@ -55,7 +55,7 @@ class Assessments
         $player = $booking->player;
 
         // Later steps build on this result, so it is final once the family has moved on.
-        if ($previous && ($player->stage === Stage::Member || $player->assessments()->where('id', '>', $previous->id)->exists() || $player->stage === Stage::Provisional)) {
+        if ($previous && (in_array($player->stage, [Stage::Member, Stage::Lapsed], true) || $player->assessments()->where('id', '>', $previous->id)->exists() || $player->stage === Stage::Provisional)) {
             throw new ApiError('final', 'This result can no longer be changed.', 409);
         }
 
@@ -88,7 +88,7 @@ class Assessments
     /** After "Not Approved", or when an offer has run out, the club can let a child try once more. */
     public function allowAnotherTrial(Player $player): void
     {
-        if (! in_array($player->stage, [Stage::Closed, Stage::Offered], true)) {
+        if (! in_array($player->stage, [Stage::Closed, Stage::Offered, Stage::Lapsed], true)) {
             throw new ApiError('closed', "{$player->first_name} can already book a trial.", 409);
         }
 

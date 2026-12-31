@@ -8,12 +8,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 
-/** One-time codes sent by email. Only one code per address and purpose is valid at a time. */
+/** One-time codes sent by email, or by text message to a mobile. Only one code per address and purpose is valid at a time. */
 class VerificationCodes
 {
+    public function __construct(private Sms $sms) {}
+
     /**
      * Sends a new code, unless one was sent moments ago.
      *
+     * @param  string  $email  an email address, or a mobile number with its country code
      * @return int Seconds until another code may be requested.
      */
     public function send(string $email, CodePurpose $purpose, string $firstName): int
@@ -34,7 +37,9 @@ class VerificationCodes
             'expires_at' => now()->addMinutes(config('club.codes.expires_minutes')),
         ]);
 
-        Mail::to($email)->send(new CodeMail($code, $purpose, $firstName));
+        str_starts_with($email, '+')
+            ? $this->sms->send($email, "{$code} is your code for ".config('club.name').'. It works for '.config('club.codes.expires_minutes').' minutes.')
+            : Mail::to($email)->send(new CodeMail($code, $purpose, $firstName));
 
         return $wait;
     }

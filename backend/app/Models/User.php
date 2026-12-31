@@ -16,7 +16,7 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * One row per login, whatever the role. Role-specific details live in guardians, players and coaches.
  */
-#[Fillable(['role', 'first_name', 'last_name', 'email', 'pending_email', 'mobile', 'email_verified_at', 'password', 'is_active', 'terms_accepted_at', 'terms_version', 'last_login_at'])]
+#[Fillable(['role', 'first_name', 'last_name', 'email', 'pending_email', 'mobile', 'email_verified_at', 'password', 'is_active', 'terms_accepted_at', 'terms_version', 'last_login_at', 'google_id', 'apple_id', 'invited_at', 'import_id'])]
 #[Hidden(['password'])]
 class User extends Authenticatable
 {
@@ -32,6 +32,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'invited_at' => 'datetime',
             'is_active' => 'boolean',
             'password' => 'hashed',
         ];
@@ -55,6 +56,12 @@ class User extends Authenticatable
     public function coach(): HasOne
     {
         return $this->hasOne(Coach::class);
+    }
+
+    /** Phones that get push notifications. */
+    public function pushTokens(): HasMany
+    {
+        return $this->hasMany(PushToken::class);
     }
 
     public function notices(): HasMany

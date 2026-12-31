@@ -3,13 +3,16 @@
 namespace App\Services;
 
 use App\Enums\Attendance;
+use App\Enums\PaymentStatus;
 use App\Enums\Stage;
 use App\Models\Booking;
 use App\Models\ClubSession;
+use App\Models\Payment;
 use App\Models\Player;
 use App\Models\Programme;
 use App\Support\ApiError;
 use App\Support\Money;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -40,6 +43,7 @@ class Bookings
             Stage::Offered => "{$player->first_name}'s trial was approved. See the membership offer.",
             Stage::Closed => 'Please contact the club if you would like another trial.',
             Stage::Member => "{$player->first_name} is already a member. Please choose a class.",
+            Stage::Lapsed => "{$player->first_name} was a member before, so no trial is needed. Please choose a membership.",
         };
     }
 
@@ -82,8 +86,8 @@ class Bookings
                 return $no('closed', "This session is for {$programme->ages()}.");
             }
 
-            if ($programme->open_to === 'members' && $player->stage !== Stage::Member) {
-                return $no('closed', 'This class is for active members.');
+            if ($programme->open_to === 'members' && $reason = $this->memberProblem($session, $player)) {
+                return $no('closed', $reason);
             }
         } elseif ($session->ends_at->isPast()) {
             return $no('closed', 'This session is over.');
@@ -101,12 +105,40 @@ class Bookings
         return $session->seatsLeft() === 0 ? $no('full', 'This session is full.') : null;
     }
 
+    /** Why a class for members is closed for this child, or null. */
+    private function memberProblem(ClubSession $session, Player $player): ?string
+    {
+        $day = $session->localStart();
+        $membership = $player->loadMissing('membership.plan')->membership;
+
+        return match (true) {
+            $player->stage !== Stage::Member => 'This class is for active members.',
+            // Members from before the memberships had their own records.
+            $membership === null => null,
+            ! $membership->coversDay($day) => $membership->cancelled_at ? "{$player->first_name}'s membership ends on {$membership->finalDay()->format('j F')}." : "{$player->first_name}'s membership starts on {$membership->starts_on->format('j F')}.",
+            ! $membership->hasSessionLeft($day) => "{$membership->plan_name} includes {$membership->session_limit} sessions, and they are all booked.",
+            default => null,
+        };
+    }
+
+    /** Classes are part of the membership. Everyone else pays for each session. */
+    public function isIncluded(ClubSession $session, Player $player): bool
+    {
+        return ! $session->programme->isTrial() && $this->memberProblem($session, $player) === null;
+    }
+
+    /** What the next place costs this child. */
+    public function priceFor(ClubSession $session, Player $player): int
+    {
+        return $this->isIncluded($session, $player) ? 0 : $session->nextPrice();
+    }
+
     /** @param int|null $price what the person was shown. The free places may have gone in the meantime. */
-    public function book(ClubSession $session, Player $player, string $by = self::PARENT, ?int $price = null, bool $weekly = false, bool $notify = true): Booking
+    public function book(ClubSession $session, Player $player, string $by = self::PARENT, ?int $price = null, bool $weekly = false, bool $notify = true, ?string $source = null): Booking
     {
         $this->refuse($this->problem($session, $player, $this->held($player), $by));
 
-        $booking = DB::transaction(function () use ($session, $player, $by, $price, $weekly) {
+        $booking = DB::transaction(function () use ($session, $player, $by, $price, $weekly, $source) {
             $this->claimSeat($session);
 
             if ($session->programme->isTrial()) {
@@ -123,7 +155,7 @@ class Bookings
             Player::whereKey($player->id)->lockForUpdate()->value('id');
             $this->refuse($this->problem($session, $player, $this->held($player), $by, new Booking), except: 'full');
 
-            $booking = new Booking(['club_session_id' => $session->id, 'player_id' => $player->id, 'is_weekly' => $weekly, 'price_pence' => $this->priceNow($session, $price)]);
+            $booking = new Booking(['club_session_id' => $session->id, 'player_id' => $player->id, 'is_weekly' => $weekly, 'price_pence' => $this->priceNow($session, $player, $price), 'source' => $source]);
             $booking->setRelation('session', $session)->setRelation('player', $player)->save();
 
             return $booking;
@@ -134,7 +166,7 @@ class Bookings
             $this->notices->booking($booking, 'booking', $trial ? "Trial booked for {$player->first_name}" : "{$player->first_name} is booked", implode(' ', array_filter([
                 ($trial ? "{$player->first_name}'s place is reserved for " : 'The place is reserved for ').$session->when().'.',
                 $trial ? "{$player->first_name} is now a provisional member." : null,
-                $booking->price_pence > 0 ? 'Please pay '.Money::show($booking->price_pence).' at the club.' : null,
+                $booking->price_pence > 0 ? $this->askToPay($booking) : null,
             ])));
         }
 
@@ -160,12 +192,14 @@ class Bookings
 
             ClubSession::whereKey($booking->club_session_id)->where('seats_taken', '>', 0)->decrement('seats_taken');
             $this->syncStage($booking->player);
+            // The payment page of a cancelled booking closes. Money that is already paid is for the club to decide.
+            $booking->payments()->whereIn('status', [PaymentStatus::Pending, PaymentStatus::Failed])->get()->each(fn (Payment $payment) => app(Payments::class)->drop($payment));
         });
         $booking->refresh();
 
         if ($notify) {
             $name = $booking->player->first_name;
-            $this->notices->booking($booking, 'cancelled', "{$name}'s booking is cancelled", trim(($by === self::PARENT ? 'You have given the place back.' : 'The club has cancelled this booking.').' '.$reason).($booking->session->programme->isTrial() ? " You can book another trial for {$name} in the app." : ''));
+            $this->notices->booking($booking, 'cancelled', "{$name}'s booking is cancelled", trim(($by === self::PARENT ? 'You have given the place back.' : 'The club has cancelled this booking.'.($booking->paid_at ? ' We will contact you about your payment.' : '')).' '.$reason).($booking->session->programme->isTrial() ? " You can book another trial for {$name} in the app." : ''));
         }
     }
 
@@ -187,7 +221,7 @@ class Bookings
         DB::transaction(function () use ($booking, $to, $price) {
             $from = $booking->club_session_id;
             $this->claimSeat($to);
-            $newPrice = $booking->paid_at ? $booking->price_pence : $this->priceNow($to, $price);
+            $newPrice = $booking->paid_at ? $booking->price_pence : $this->priceNow($to, $booking->player, $price);
 
             $changed = Booking::whereKey($booking->id)->live()->where('club_session_id', $from)
                 ->update(['club_session_id' => $to->id, 'price_pence' => $newPrice, 'reminded_at' => null, 'is_weekly' => false]);
@@ -196,10 +230,12 @@ class Bookings
             }
 
             ClubSession::whereKey($from)->where('seats_taken', '>', 0)->decrement('seats_taken');
+            // Another day can have another price.
+            $booking->payments()->whereIn('status', [PaymentStatus::Pending, PaymentStatus::Failed])->get()->each(fn (Payment $payment) => app(Payments::class)->drop($payment));
         });
 
         $booking->refresh()->setRelation('session', $to);
-        $this->notices->booking($booking, 'booking', "New time for {$booking->player->first_name}", 'The booking has moved to '.$to->when().'.'.($booking->owesPayment() ? ' Please pay '.Money::show($booking->price_pence).' at the club.' : ''));
+        $this->notices->booking($booking, 'booking', "New time for {$booking->player->first_name}", 'The booking has moved to '.$to->when().'.'.($booking->owesPayment() ? ' '.$this->askToPay($booking) : ''));
     }
 
     /** Attendance from the day of the session on. "Cancelled" gives the seat back. */
@@ -233,7 +269,7 @@ class Bookings
     }
 
     /** Puts a child in a weekly class: a seat on every date that is already in the calendar. New dates follow by themselves. */
-    public function enrol(Programme $programme, Player $player): int
+    public function enrol(Programme $programme, Player $player, bool $notify = true): int
     {
         if ($programme->isTrial() || ! $programme->weekly) {
             $this->refuse(['state' => 'closed', 'message' => 'Players can only join a weekly class.']);
@@ -243,7 +279,9 @@ class Bookings
         $sessions = $programme->sessions()->goingAhead()->upcoming()->with('programme')->orderBy('starts_at')->get();
         $booked = $sessions->filter(fn (ClubSession $session) => $this->bookWeekly($session, $player))->count();
 
-        $this->notices->send($this->notices->parentOf($player), 'booking', "{$player->first_name} joins {$programme->name}", "{$programme->days()} from {$programme->times()}, {$programme->location->name}. You see every date in My bookings.", '/bookings');
+        if ($notify) {
+            $this->notices->send($this->notices->parentOf($player), 'booking', "{$player->first_name} joins {$programme->name}", "{$programme->days()} from {$programme->times()}, {$programme->location->name}. You see every date in My bookings.", '/bookings');
+        }
 
         return $booked;
     }
@@ -262,6 +300,11 @@ class Bookings
     /** Whether the seat could be booked. A full date or a clash only skips that date. */
     public function bookWeekly(ClubSession $session, Player $player): bool
     {
+        // A membership that has not started, is cancelled by then or has no sessions left. The club can still add others by hand.
+        if ($session->programme->open_to === 'members' && $player->stage === Stage::Member && $this->memberProblem($session, $player)) {
+            return false;
+        }
+
         try {
             $this->book($session, $player, self::CLUB, weekly: true, notify: false);
 
@@ -269,6 +312,31 @@ class Bookings
         } catch (ApiError) {
             return false;
         }
+    }
+
+    /** The dates of the weekly classes that are missing, for example after a renewal. */
+    public function refillWeekly(Player $player): void
+    {
+        $held = $this->held($player)->pluck('club_session_id');
+
+        foreach ($player->programmes()->where('is_active', true)->get() as $programme) {
+            $programme->sessions()->goingAhead()->upcoming()->whereNotIn('id', $held)->with('programme')->orderBy('starts_at')->get()
+                ->each(fn (ClubSession $session) => $this->bookWeekly($session, $player));
+        }
+    }
+
+    /** Gives back the places that came with a membership: all of them, or those after its last day. Sessions with their own price stay. */
+    public function releaseClasses(Player $player, ?CarbonInterface $after = null): void
+    {
+        if (! $after) {
+            $player->programmes()->detach();
+        }
+
+        $player->bookings()->live()->whereNull('attendance')
+            ->whereHas('session', fn ($session) => $session->upcoming()->when($after, fn ($query) => $query->whereDate('held_on', '>', $after->toDateString()))->whereHas('programme', fn ($programme) => $programme->where('kind', 'class')))
+            ->where(fn ($query) => $query->where('is_weekly', true)->orWhereHas('session.programme', fn ($programme) => $programme->where('open_to', 'members')->orWhere(fn ($open) => $open->where('price_pence', '>', 0)->where('bookings.price_pence', 0))))
+            ->with('session.programme', 'player')->get()
+            ->each(fn (Booking $booking) => $this->cancel($booking, self::CLUB, notify: false));
     }
 
     /** Gives back all future seats, for a player who is switched off. */
@@ -305,14 +373,18 @@ class Bookings
         $session->syncOriginalAttribute('seats_taken');
     }
 
-    private function priceNow(ClubSession $session, ?int $shown): int
+    private function askToPay(Booking $booking): string
     {
-        $programme = $session->programme;
-        $freeTaken = $session->bookings()->live()->where('price_pence', 0)->count();
-        $price = $programme->free_places !== null && $freeTaken >= $programme->free_places ? $programme->price_pence : 0;
+        return 'Please pay '.Money::show($booking->price_pence).(app(Payments::class)->enabled() ? ' in the app or at the club.' : ' at the club.');
+    }
+
+    private function priceNow(ClubSession $session, Player $player, ?int $shown): int
+    {
+        // Counted again, because the free places may have gone since the session was loaded.
+        $price = $this->priceFor($session->newQuery()->with('programme')->findOrFail($session->id), $player);
 
         if ($shown !== null && $price > $shown) {
-            throw new ApiError('price_changed', 'The last free place has just gone. This session now costs '.Money::show($price).'.', 409);
+            throw new ApiError('price_changed', $session->programme->isTrial() ? 'The last free place has just gone. This session now costs '.Money::show($price).'.' : 'This session costs '.Money::show($price).'.', 409);
         }
 
         return $price;

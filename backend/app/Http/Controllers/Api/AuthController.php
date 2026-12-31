@@ -9,6 +9,8 @@ use App\Http\Resources\ProfileResource;
 use App\Models\Player;
 use App\Models\User;
 use App\Services\Accounts;
+use App\Services\MemberCodes;
+use App\Services\SocialLogin;
 use App\Services\VerificationCodes;
 use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +27,7 @@ class AuthController
     /** Who logs in to the app with an email address. */
     private const WITH_EMAIL = [Role::Parent, Role::Coach];
 
-    public function __construct(private VerificationCodes $codes, private Accounts $accounts) {}
+    public function __construct(private VerificationCodes $codes, private Accounts $accounts, private MemberCodes $memberCodes, private SocialLogin $social) {}
 
     public function register(Request $request): JsonResponse
     {
@@ -104,8 +106,55 @@ class AuthController
         return $this->loggedIn($user);
     }
 
+    /** A code instead of a password, by email or to the mobile. */
+    public function sendLoginCode(Request $request): JsonResponse
+    {
+        $data = $request->validate(['login' => ['required', 'string', 'max:255']], ['login.required' => 'Please enter your email or mobile.']);
+
+        return response()->json(['data' => $this->memberCodes->send($data['login'], CodePurpose::Login, self::WITH_EMAIL)]);
+    }
+
+    public function loginWithCode(Request $request): JsonResponse
+    {
+        $data = $request->validate(['login' => ['required', 'string', 'max:255'], 'code' => ['required', 'digits:6']], ['code.*' => 'Enter the six numbers of the code.']);
+        $user = $this->memberCodes->redeem($data['login'], $data['code'], CodePurpose::Login, self::WITH_EMAIL)
+            ?? throw ValidationException::withMessages(['code' => 'That code is not right or has expired. Check the latest message or ask for a new code.']);
+
+        return $this->loggedIn($user);
+    }
+
+    /** The app comes back from Google with a ticket. */
+    public function loginWithTicket(Request $request): JsonResponse
+    {
+        $data = $request->validate(['ticket' => ['required', 'string', 'max:100'], 'secret' => ['required', 'string', 'max:200']]);
+        $user = $this->social->userOf($data['ticket'], $data['secret']) ?? throw new ApiError('ticket', 'The login took too long. Please try again.');
+
+        return $this->loggedIn($this->usable($user));
+    }
+
+    public function loginWithApple(Request $request): JsonResponse
+    {
+        abort_unless($this->social->hasApple(), 404);
+        $data = $request->validate(['identity_token' => ['required', 'string', 'max:5000'], 'first_name' => ['nullable', 'string', 'max:80'], 'last_name' => ['nullable', 'string', 'max:80']]);
+
+        return $this->loggedIn($this->usable($this->social->appleUser($data['identity_token'], $data['first_name'] ?? null, $data['last_name'] ?? null)));
+    }
+
+    private function usable(User $user): User
+    {
+        if (! $user->canUseAccount()) {
+            throw new ApiError('account_inactive', 'This account is switched off. Please contact the club.', 403);
+        }
+
+        return $user;
+    }
+
     public function logout(Request $request): JsonResponse
     {
+        // This phone gets no more notifications for the account.
+        if (is_string($request->input('push_token'))) {
+            $request->user()->pushTokens()->where('token', $request->input('push_token'))->delete();
+        }
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Logged out.']);

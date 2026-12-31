@@ -9,21 +9,33 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
-/** Messages to families: kept in the app and sent by email. */
+/** Messages to families: kept in the app, shown on the phone and sent by email. */
 class Notices
 {
     /** The demo data writes notices without sending emails. */
     public bool $emails = true;
 
-    /** @param array<string, string> $facts shown as a small table in the email */
-    public function send(User $user, string $kind, string $title, string $body, ?string $link = null, array $facts = []): void
+    public function __construct(private Push $push) {}
+
+    /**
+     * @param  array<string, string>  $facts  shown as a small table in the email
+     * @param  array{0: string, 1: string}|null  $button  its text and web address, in the email
+     */
+    public function send(User $user, string $kind, string $title, string $body, ?string $link = null, array $facts = [], ?array $button = null): void
     {
-        DB::afterCommit(function () use ($user, $kind, $title, $body, $link, $facts) {
+        DB::afterCommit(function () use ($user, $kind, $title, $body, $link, $facts, $button) {
             $user->notices()->create(['kind' => $kind, 'title' => $title, 'body' => $body, 'link' => $link]);
 
-            if ($this->emails && $user->email) {
+            // People from an import know nothing about their account before they are invited.
+            $isUnaware = $user->import_id && ! $user->invited_at && ! $user->last_login_at;
+            if (! $this->emails || $isUnaware) {
+                return;
+            }
+            defer(fn () => rescue(fn () => $this->push->send([$user->id], $title, $body, $link)), always: true);
+
+            if ($user->email) {
                 // After the answer has gone to the app, and a mail server that is down never breaks a booking.
-                defer(fn () => rescue(fn () => Mail::to($user->email)->send(new NoticeMail($user->first_name, $title, $body, $facts))), always: true);
+                defer(fn () => rescue(fn () => Mail::to($user->email)->send(new NoticeMail($user->first_name, $title, $body, $facts, $button))), always: true);
             }
         });
     }

@@ -116,12 +116,12 @@ class ProgrammeController
             throw ValidationException::withMessages(['starts_on' => 'Please choose today or a later date.']);
         }
 
-        // Trials are for beginners who are no members yet, and have the free places. Classes belong to the membership.
+        // Only trials have free places. Classes belong to the membership, and one that is open to all can have a price for everyone else.
         return [
             ...$data,
             'open_to' => $isTrial ? 'all' : $data['open_to'],
             'free_places' => $isTrial ? ($data['free_places'] ?? null) : null,
-            'price_pence' => $isTrial ? ($data['price_pence'] ?? 0) : 0,
+            'price_pence' => $isTrial || $data['open_to'] === 'all' ? ($data['price_pence'] ?? 0) : 0,
             'ends_on' => $data['weekly'] ? ($data['ends_on'] ?? null) : null,
         ];
     }

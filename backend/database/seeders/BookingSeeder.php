@@ -3,17 +3,20 @@
 namespace Database\Seeders;
 
 use App\Enums\Attendance;
-use App\Enums\Stage;
+use App\Enums\PaymentMethod;
 use App\Models\Booking;
 use App\Models\ClubSession;
 use App\Models\Coach;
 use App\Models\Location;
+use App\Models\MembershipPlan;
 use App\Models\Player;
 use App\Models\Programme;
 use App\Models\Sport;
 use App\Services\Assessments;
 use App\Services\Bookings;
+use App\Services\Memberships;
 use App\Services\Notices;
+use App\Services\Payments;
 use App\Services\Timetable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -39,16 +42,22 @@ class BookingSeeder extends Seeder
         ['trial', 'Adult Trial', 0, 0, 3, 'beginner', [18, 99], 2, '18:00', 60, 12, 'all', 'For complete beginners and people coming back to tennis.'],
     ];
 
-    public function run(Timetable $timetable, Bookings $bookings, Assessments $assessments, Notices $notices): void
+    public function run(Timetable $timetable, Bookings $bookings, Assessments $assessments, Notices $notices, Payments $payments, Memberships $memberships): void
     {
         $notices->emails = false;
         $now = Carbon::now();
+        $clock = Carbon::getTestNow();
 
         try {
+            // [player, days ago, plan, how it was paid]. One is active, one is due soon, one is late and one has expired.
+            foreach ([['Jan', 38, 'Court Membership', PaymentMethod::Cash], ['Dana', 33, 'Adult Plan', PaymentMethod::Online], ['Lily', 28, 'Junior Tots Plan', PaymentMethod::BankTransfer], ['Jack', 16, 'Junior Tots Plan', PaymentMethod::Online], ['Ella', 16, 'Junior Performance Plan', PaymentMethod::Online]] as [$name, $daysAgo, $plan, $method]) {
+                Carbon::setTestNow($now->copy()->subDays($daysAgo)->setTime(10, 0));
+                $this->pay($payments, $name, $plan, $method);
+            }
+
             Carbon::setTestNow($now->copy()->subDays(15)->setTime(9, 0));
             $this->programmes($timetable);
             foreach (['Ella' => 'Junior Performance', 'Jack' => 'Junior Beginners', 'Lily' => 'Junior Beginners', 'Dana' => 'Adult Tennis'] as $name => $class) {
-                $this->player($name)->update(['stage' => Stage::Member]);
                 $bookings->enrol($this->programme($class), $this->player($name));
             }
             $trials = [];
@@ -78,12 +87,22 @@ class BookingSeeder extends Seeder
                 $bookings->book($next->fresh('programme'), $this->player($name));
             }
 
-            $this->player('Mia')->update(['stage' => Stage::Member]);
-            $bookings->enrol($this->programme('Junior Beginners'), $this->player('Mia'));
+            $this->pay($payments, 'Mia', 'Junior Tots Plan', PaymentMethod::Online, 'Junior Beginners');
+            $memberships->daily();
+            // A card that did not work, for the list of payments.
+            $payments->fail($payments->forPlan($this->player('Dana'), MembershipPlan::firstWhere('name', 'Adult Plan')));
         } finally {
-            Carbon::setTestNow();
+            Carbon::setTestNow($clock);
             $notices->emails = true;
         }
+    }
+
+    private function pay(Payments $payments, string $player, string $plan, PaymentMethod $method, ?string $class = null): void
+    {
+        $payment = $payments->forPlan($this->player($player), MembershipPlan::where('name', $plan)->sole(), $class ? $this->programme($class) : null);
+        $payments->settle($payment, $method, match ($method) {
+            PaymentMethod::Online => 'DEMO-'.str_pad((string) (48120 + $payment->id * 37), 8, '0', STR_PAD_LEFT), PaymentMethod::BankTransfer => "SCT {$player}", default => null,
+        });
     }
 
     private function programmes(Timetable $timetable): void
@@ -101,7 +120,9 @@ class BookingSeeder extends Seeder
             $timetable->create([
                 'kind' => $kind, 'name' => $name, 'description' => $description, 'sport_id' => $sports[$sport], 'location_id' => $locations[$location], 'coach_id' => $coaches[$coach],
                 'level' => $level, 'age_min' => $ages[0], 'age_max' => $ages[1], 'capacity' => $places, 'weekly' => true, 'starts_on' => $first->toDateString(), 'start_time' => $time,
-                'duration_minutes' => $minutes, 'open_to' => $openTo, 'free_places' => $kind === 'trial' ? 5 : null, 'price_pence' => $kind === 'trial' ? 1000 : 0,
+                'duration_minutes' => $minutes, 'open_to' => $openTo, 'free_places' => $kind === 'trial' ? 5 : null, 'price_pence' => match (true) {
+                    $kind === 'trial' => 1000, $openTo === 'all' => 800, default => 0
+                },
             ]);
         }
     }

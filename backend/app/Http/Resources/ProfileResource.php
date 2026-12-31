@@ -25,7 +25,7 @@ class ProfileResource extends JsonResource
         }
 
         if ($this->role === Role::Coach) {
-            return [...$profile, 'code' => $this->coach->code, 'email' => $this->email, 'mobile' => $this->mobile, 'qualification' => $this->coach->qualification];
+            return [...$profile, 'code' => $this->coach->code, 'email' => $this->email, 'mobile' => $this->mobile, 'has_password' => $this->password !== null, 'qualification' => $this->coach->qualification];
         }
 
         return [
@@ -36,6 +36,7 @@ class ProfileResource extends JsonResource
             'mobile' => $this->mobile,
             'telephone' => $this->guardian->telephone,
             ...$this->guardian->only(Guardian::ADDRESS_FIELDS),
+            'has_password' => $this->password !== null,
             'terms_accepted' => $this->terms_accepted_at !== null,
             'status' => 'Account Active',
         ];

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountUsable;
+use App\Http\Middleware\EnsureFormKey;
 use App\Http\Middleware\EnsureTermsAccepted;
 use App\Http\Middleware\ForceJsonResponse;
 use Illuminate\Foundation\Application;
@@ -20,8 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->prepend(ForceJsonResponse::class);
         $middleware->throttleApi();
-        $middleware->preventRequestForgery(except: ['stripe/webhook']);
-        $middleware->alias(['account' => EnsureAccountUsable::class, 'terms' => EnsureTermsAccepted::class]);
+        $middleware->preventRequestForgery(except: ['stripe/webhook', 'embed/*']);
+        $middleware->alias(['account' => EnsureAccountUsable::class, 'terms' => EnsureTermsAccepted::class, 'form-key' => EnsureFormKey::class]);
         // The role first, so nobody can find out which records exist.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureAccountUsable::class);
     })

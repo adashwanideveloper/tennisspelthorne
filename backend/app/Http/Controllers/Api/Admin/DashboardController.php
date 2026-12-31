@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\Attendance;
+use App\Enums\MembershipState;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\Role;
 use App\Enums\Stage;
 use App\Http\Resources\AdminPlayerResource;
@@ -10,8 +13,12 @@ use App\Http\Resources\SessionResource;
 use App\Models\Booking;
 use App\Models\ClubSession;
 use App\Models\Guardian;
+use App\Models\Membership;
 use App\Models\MembershipPlan;
+use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Player;
+use App\Models\SessionRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
@@ -51,6 +58,15 @@ class DashboardController
                 'to_mark' => ClubSession::goingAhead()->where('ends_at', '<', now())->whereHas('bookings', fn ($booking) => $booking->live()->whereNull('attendance'))->count(),
                 'to_assess' => $trials()->where('attendance', Attendance::Present)->whereDoesntHave('assessment')->count(),
                 'to_pay' => Booking::live()->where('price_pence', '>', 0)->whereNull('paid_at')->count(),
+            ],
+            'memberships' => collect(MembershipState::cases())->mapWithKeys(fn (MembershipState $state) => [$state->value => Membership::inState($state)->count()]),
+            'payments' => [
+                'received_this_month_pence' => (int) Payment::where('status', PaymentStatus::Paid)->where('paid_at', '>=', $monthStart)->sum('amount_pence'),
+                'failed' => Payment::where('status', PaymentStatus::Failed)->count(),
+            ],
+            'website' => [
+                'new_requests' => SessionRequest::where('status', 'new')->count(),
+                'orders_to_arrange' => Order::where('status', OrderStatus::Requested)->count(),
             ],
             'stages' => collect(Stage::cases())->map(fn (Stage $stage) => ['stage' => $stage, 'label' => $stage->label(), 'count' => (int) ($stages[$stage->value] ?? 0)]),
             'age_groups' => collect(self::AGE_GROUPS)

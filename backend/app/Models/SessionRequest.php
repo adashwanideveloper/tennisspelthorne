@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 /** Someone who asked for a free session on the website. */
-#[Fillable(['first_name', 'last_name', 'email', 'phone', 'programme', 'experience', 'days', 'message', 'heard_from', 'status', 'notes'])]
+#[Fillable(['first_name', 'last_name', 'email', 'phone', 'programme', 'experience', 'days', 'message', 'heard_from', 'status', 'notes', 'source'])]
 class SessionRequest extends Model
 {
     use HasCode, Searchable;

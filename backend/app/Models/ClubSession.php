@@ -35,10 +35,10 @@ class ClubSession extends Model
         return max(0, $this->capacity - $this->seats_taken);
     }
 
-    /** What the next seat costs: the first places of a trial are free. */
+    /** What the next seat costs someone who is not a member: the first places of a trial are free. */
     public function nextPrice(): int
     {
-        return $this->freeLeft() === 0 ? $this->programme->price_pence : 0;
+        return ! $this->programme->isTrial() || $this->freeLeft() === 0 ? $this->programme->price_pence : 0;
     }
 
     /** Free places left, or null when this session has no such limit. Load many sessions with withFreeCount(). */
@@ -46,7 +46,7 @@ class ClubSession extends Model
     {
         $free = $this->programme->free_places;
 
-        if ($free === null || $this->programme->price_pence === 0) {
+        if ($free === null || ! $this->programme->isTrial() || $this->programme->price_pence === 0) {
             return null;
         }
 

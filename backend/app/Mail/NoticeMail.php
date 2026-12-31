@@ -9,8 +9,11 @@ use Illuminate\Mail\Mailables\Envelope;
 /** One email for every message in the app, see App\Services\Notices. */
 class NoticeMail extends Mailable
 {
-    /** @param array<string, string> $facts */
-    public function __construct(public string $firstName, public string $heading, public string $body, public array $facts = []) {}
+    /**
+     * @param  array<string, string>  $facts
+     * @param  array{0: string, 1: string}|null  $button
+     */
+    public function __construct(public string $firstName, public string $heading, public string $body, public array $facts = [], public ?array $button = null) {}
 
     public function envelope(): Envelope
     {

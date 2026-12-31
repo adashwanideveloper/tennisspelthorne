@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\PaymentStatus;
 use App\Enums\Role;
 use App\Enums\Stage;
 use App\Http\Resources\BookingResource;
+use App\Http\Resources\MembershipResource;
+use App\Models\Banner;
 use App\Models\Booking;
+use App\Models\Membership;
 use App\Models\Offer;
+use App\Models\Payment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,6 +29,9 @@ class OverviewController
         return response()->json(['data' => [
             'next' => BookingResource::collection($next),
             'unread' => $user->notices()->whereNull('read_at')->count(),
+            'banners' => Banner::showing()->limit(6)->get()->map(fn (Banner $banner) => [...$banner->only('id', 'title', 'text', 'link'), 'image_url' => $banner->imageUrl()]),
+            'memberships' => MembershipResource::collection(Membership::whereHas('player', fn ($player) => $player->of($user)->where('is_active', true))->with(MembershipResource::WITH)->orderBy('player_id')->get()),
+            'to_pay' => $user->role === Role::Player ? 0 : Payment::forFamily($user)->where('is_request', true)->whereIn('status', [PaymentStatus::Pending, PaymentStatus::Failed])->count(),
             'offers' => $user->role === Role::Player ? [] : Offer::whereHas('player', fn ($player) => $player->of($user)->where('stage', Stage::Offered))
                 ->with('player')->latest('id')->get()->unique('player_id')->reject->hasExpired()
                 ->map(fn (Offer $offer) => ['player_id' => $offer->player_id, 'name' => $offer->player->first_name, 'level' => $offer->level->label(), 'expires_on' => $offer->expires_on?->format('Y-m-d')])->values(),

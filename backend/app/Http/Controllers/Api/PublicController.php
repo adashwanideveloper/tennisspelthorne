@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\AssessmentFile;
+use App\Models\Banner;
 use App\Models\Location;
 use App\Models\MembershipPlan;
 use App\Models\Page;
 use App\Models\Player;
 use App\Models\Setting;
 use App\Models\Sport;
+use App\Services\Sms;
+use App\Services\SocialLogin;
 use App\Support\Money;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
@@ -17,12 +20,13 @@ use Symfony\Component\HttpFoundation\Response;
 /** What the app may read without a login. */
 class PublicController
 {
-    /** The choices in the "Add child" form. */
-    public function options(): JsonResponse
+    /** The choices in the "Add child" form, and the ways to log in that are set up. */
+    public function options(SocialLogin $social, Sms $sms): JsonResponse
     {
         return response()->json(['data' => [
             'sports' => Sport::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'locations' => Location::where('is_active', true)->orderBy('name')->get(['id', 'name', 'address']),
+            'login' => ['google' => $social->hasGoogle(), 'apple' => $social->hasApple(), 'mobile_code' => $sms->enabled()],
         ]]);
     }
 
@@ -55,6 +59,13 @@ class PublicController
         abort_unless(Storage::disk('local')->exists($file->path), 404);
 
         return Storage::disk('local')->response($file->path, $file->name, ['Cache-Control' => 'private, max-age=3600', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    public function banner(Banner $banner): Response
+    {
+        abort_unless($banner->image_path && Storage::disk('local')->exists($banner->image_path), 404);
+
+        return Storage::disk('local')->response($banner->image_path, null, ['Cache-Control' => 'public, max-age=604800']);
     }
 
     /** Only reachable through a signed link, see PlayerPhotos::url(). */
