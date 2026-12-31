@@ -88,3 +88,26 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'Pay the next period', timeout: 20000 }
 - waitForAnimationToEnd
 - takeScreenshot: 48-member
+# Last of all, the family leaves. Apple and Google both ask for this.
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
+- tapOn: { text: 'Account', retryTapIfNoChange: true }
+- extendedWaitUntil: { visible: 'Your details', timeout: 10000 }
+- scrollUntilVisible: { element: 'Delete account', direction: DOWN }
+- tapOn: 'Delete account'
+- extendedWaitUntil: { visible: 'Your password', timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: 49-delete
+- tapOn: 'To be sure it is you'
+- inputText: 'password'
+# Closes the keyboard, which can cover the button.
+- tapOn: 'This deletes your family.*'
+- tapOn: { text: 'Delete account', below: 'Your password' }
+- extendedWaitUntil: { visible: 'Delete for good\?', timeout: 10000 }
+- waitForAnimationToEnd
+- takeScreenshot: 50-delete-sure
+- tapOn: 'Yes, delete it'
+- extendedWaitUntil: { visible: 'Create account', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 51-deleted

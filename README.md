@@ -601,5 +601,5 @@ Errors have a `message`. Form errors (422) also have `errors` for each field. So
 | Paid at Stripe, but still "Waiting for payment" | Check the endpoint and signing secret under Stripe > Developers > Webhooks. |
 | No sessions in the calendar | The demo dates are old: `php artisan migrate:fresh --seed` makes new ones and deletes your data. With real data, check that the class is active under **Classes and trials**. |
 | No reminders | `php artisan schedule:work` on the laptop, the cron job on the server. |
-| "The backup cannot be opened" | `BACKUP_PASSWORD` is not the one it was made with. |
+| "The backup did not open" | `BACKUP_PASSWORD` is not the one it was made with. |
 | Photo or video upload is refused | `php tools/php-setup.php`, then restart `php artisan serve`. |
