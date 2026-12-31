@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { Check } from '../icons';
 import { color } from '../theme';
 import type { Plan } from '../types';
@@ -29,7 +29,7 @@ function PlanCard({ plan, open, onOpen, action }: { plan: Plan; open: boolean; o
           </View>
         </Pressable>
         {open && (
-          <Animated.View entering={FadeIn.duration(220)} className="px-4 pb-4">
+          <View className="px-4 pb-4">
             <View className="gap-2.5 border-t border-line pt-4">
               {plan.features.map((feature) => (
                 <View key={feature} className="flex-row gap-2.5">
@@ -39,7 +39,7 @@ function PlanCard({ plan, open, onOpen, action }: { plan: Plan; open: boolean; o
               ))}
             </View>
             {action}
-          </Animated.View>
+          </View>
         )}
       </View>
     </Animated.View>

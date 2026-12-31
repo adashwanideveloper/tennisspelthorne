@@ -4,6 +4,8 @@ appId: com.spelthornecommunitytennis.app
 ---
 - launchApp:
     clearState: true
+    # An iPhone keeps the last login in its Keychain.
+    clearKeychain: true
 - extendedWaitUntil: { visible: 'Create account|Wait', timeout: 60000 }
 - runFlow:
     when: { visible: 'Wait' }
@@ -44,10 +46,14 @@ appId: com.spelthornecommunitytennis.app
 - runFlow:
     when: { platform: iOS }
     commands:
-      - extendedWaitUntil: { visible: 'Your players|Not Now|Please fill in your password.|We cannot reach.*', timeout: 60000 }
+      - extendedWaitUntil: { visible: 'Your players|Not Now|Please fill in your password.|We cannot reach.*|These details do not match.*', timeout: 60000 }
       - runFlow:
-          when: { visible: 'Please fill in your password.|We cannot reach.*' }
+          when: { visible: 'Please fill in your password.|We cannot reach.*|These details do not match.*' }
           commands:
+            - tapOn: 'Password'
+            - eraseText: 20
+            - inputText: 'password'
+            - extendedWaitUntil: { visible: 'never shown', timeout: 5000, optional: true }
             - pressKey: Enter
 - extendedWaitUntil: { visible: 'Your players|Not Now', timeout: 40000 }
 - tapOn: { text: 'Not Now', optional: true }

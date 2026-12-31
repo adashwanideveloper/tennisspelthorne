@@ -58,10 +58,14 @@ appId: com.spelthornecommunitytennis.app
 - runFlow:
     when: { platform: iOS }
     commands:
-      - extendedWaitUntil: { visible: 'Your players|Not Now|Please fill in your password.|We cannot reach.*', timeout: 60000 }
+      - extendedWaitUntil: { visible: 'Your players|Not Now|Please fill in your password.|We cannot reach.*|These details do not match.*', timeout: 60000 }
       - runFlow:
-          when: { visible: 'Please fill in your password.|We cannot reach.*' }
+          when: { visible: 'Please fill in your password.|We cannot reach.*|These details do not match.*' }
           commands:
+            - tapOn: 'Password'
+            - eraseText: 20
+            - inputText: 'password'
+            - extendedWaitUntil: { visible: 'never shown', timeout: 5000, optional: true }
             - pressKey: Enter
 # iPhones offer to save the password, a moment after the home screen appears.
 - extendedWaitUntil: { visible: 'Your players|Not Now', timeout: 40000 }
