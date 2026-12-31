@@ -24,7 +24,7 @@
             @break
         @default
             <h1>{{ Money::show($payment->amount_pence) }} to pay</h1>
-            <p>If you have just paid, this can take a minute. <a href="{{ url()->full() }}">Check again</a></p>
+            @if ($payment->stripe_session_id)<p>If you have just paid, this can take a minute. <a href="{{ url()->full() }}">Check again</a></p>@endif
     @endswitch
 
     @if ($app)
@@ -41,7 +41,7 @@
         <div><dt>Name</dt><dd>{{ $payment->payer_name }}</dd></div>
         @if ($payment->player?->membership && $payment->membership_plan_id && $payment->paid_at)<div><dt>Membership ID</dt><dd>{{ $payment->player->membership->code }}</dd></div>@endif
         @if ($payment->period_from)<div><dt>Period</dt><dd>{{ $payment->period_from->format('j F Y') }} to {{ $payment->period_to->format('j F Y') }}</dd></div>@endif
-        <div><dt>Paid to</dt><dd>{{ config('site.company') }}</dd></div>
+        <div><dt>{{ $payment->paid_at ? 'Paid to' : 'Pay to' }}</dt><dd>{{ config('site.company') }}</dd></div>
     </dl>
     @if ($payment->paid_at)<p class="no-print"><button class="button line" onclick="print()">Print or save as PDF</button></p>@endif
 </div>

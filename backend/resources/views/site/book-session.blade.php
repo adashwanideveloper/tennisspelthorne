@@ -85,7 +85,7 @@
                 <form method="post" action="{{ $action }}">
                     @csrf
                     <input type="hidden" name="step" value="new">
-                    @include('site.choices', ['name' => 'for', 'label' => 'Who will play?', 'options' => ['child' => 'My child', 'me' => 'Me'], 'value' => $class->age_min >= 18 ? 'me' : 'child'])
+                    @include('site.choices', ['name' => 'for', 'label' => 'Who will play?', 'options' => ['child' => 'My child', 'me' => 'Me'], 'value' => $class->age_min >= 16 ? 'me' : 'child'])
                     <div class="pair">
                         @include('site.field', ['name' => 'first_name', 'label' => 'Your first name', 'example' => 'Karen', 'auto' => 'given-name'])
                         @include('site.field', ['name' => 'last_name', 'label' => 'Your last name', 'example' => 'Smith', 'auto' => 'family-name'])

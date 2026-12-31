@@ -13,12 +13,18 @@
     frame.title = titles[form];
     frame.style.cssText = 'width:100%;height:700px;border:0;display:block';
     place.append(frame);
+
+    // The next page of the form starts at its top, also when the visitor had scrolled down.
+    let pages = 0;
+    frame.addEventListener('load', () => {
+      if (pages++ && frame.getBoundingClientRect().top < 0) frame.scrollIntoView();
+    });
   });
 
   addEventListener('message', (event) => {
     if (event.origin !== server || typeof event.data?.spelthorneForm !== 'number') return;
     document.querySelectorAll('iframe').forEach((frame) => {
-      if (frame.contentWindow === event.source) frame.style.height = `${Math.min(event.data.spelthorneForm, 6000)}px`;
+      if (frame.contentWindow === event.source) frame.style.height = `${Math.min(event.data.spelthorneForm + 4, 6000)}px`;
     });
   });
 })();

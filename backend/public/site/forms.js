@@ -56,8 +56,9 @@
 
     // Inside another website: tells it how high the form is, so it needs no scroll bar.
     if (window.parent !== window) {
-        const tell = () => parent.postMessage({ spelthorneForm: document.documentElement.scrollHeight }, '*');
-        new ResizeObserver(tell).observe(document.body);
+        const main = document.getElementById('main');
+        const tell = () => parent.postMessage({ spelthorneForm: main.offsetHeight }, '*');
+        new ResizeObserver(tell).observe(main);
         tell();
     }
 })();

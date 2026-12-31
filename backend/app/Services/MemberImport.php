@@ -105,6 +105,15 @@ class MemberImport
         return $import;
     }
 
+    /** A file that was checked but never imported holds personal data, so it does not stay longer than a day. */
+    public function tidy(): void
+    {
+        Import::whereNotNull('path')->where('created_at', '<', now()->subDay())->get()->each(function (Import $import) {
+            Storage::disk('local')->delete($import->path);
+            $import->processed > 0 ? $import->update(['path' => null]) : $import->delete();
+        });
+    }
+
     /** Emails the parents of this import how to log in, a few at a time. */
     public function invite(Import $import): int
     {

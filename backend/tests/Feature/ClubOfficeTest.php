@@ -100,6 +100,13 @@ class ClubOfficeTest extends TestCase
         $columns = str_getcsv($heading, escape: '');
         $row = fn (array $values) => implode(',', array_map(fn (string $column) => $values[$column] ?? '', $columns));
         $good = ['First name' => 'Tom', 'Last name' => 'Reed', 'Date of birth' => '4/1/2017', 'Gender' => 'M', 'Parent email' => 'reed@example.com', 'Parent first name' => 'Sue', 'Parent last name' => 'Reed', 'Mobile' => '07700900881', 'Plan' => 'junior tots plan', 'Plan start' => '01/01/2027', 'Plan end' => '31/01/2027', 'Class' => 'Junior Beginners', 'Membership number' => 'OLD-7'];
+        // A file that nobody imports is gone the next day.
+        $path = Import::findOrFail($first['id'])->path;
+        $this->travel(25)->hours();
+        $this->artisan('club:hourly')->assertSuccessful();
+        Storage::disk('local')->assertMissing($path);
+        Mail::fake();
+
         $before = [User::count(), Player::count()];
         $checked = $this->check(implode("\n", [
             $heading, $row($good), $row([...$good, 'First name' => 'Una', 'Mobile' => '', 'Class' => '', 'Plan end' => '30/11/2026', 'Plan start' => '01/11/2026']), $row($good), '',
