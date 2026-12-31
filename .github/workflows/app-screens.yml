@@ -58,7 +58,7 @@ jobs:
           for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{time_total}\n' http://localhost:8000/api/health; done
           curl -s -o /dev/null -w 'login %{http_code} %{time_total}\n' -H 'Accept: application/json' -d 'login=alex.morgan@example.com&password=password' http://localhost:8000/api/auth/login
           mkdir screens && cd screens
-          for flow in screens coach; do
+          for flow in screens coach membership; do
             maestro --device "$phone" test -e SERVER=localhost:8000 "../mobile/.maestro/$flow.yaml" || { xcrun simctl io "$phone" screenshot "99-$flow-stopped-here.png"; touch failed; }
           done
       - name: Allow the Android emulator to use the processor's fast mode

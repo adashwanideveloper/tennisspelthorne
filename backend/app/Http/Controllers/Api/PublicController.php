@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Player;
 use App\Models\Setting;
 use App\Models\Sport;
+use App\Services\Payments;
 use App\Services\Sms;
 use App\Services\SocialLogin;
 use App\Support\Money;
@@ -21,12 +22,13 @@ use Symfony\Component\HttpFoundation\Response;
 class PublicController
 {
     /** The choices in the "Add child" form, and the ways to log in that are set up. */
-    public function options(SocialLogin $social, Sms $sms): JsonResponse
+    public function options(SocialLogin $social, Sms $sms, Payments $payments): JsonResponse
     {
         return response()->json(['data' => [
             'sports' => Sport::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'locations' => Location::where('is_active', true)->orderBy('name')->get(['id', 'name', 'address']),
             'login' => ['google' => $social->hasGoogle(), 'apple' => $social->hasApple(), 'mobile_code' => $sms->enabled()],
+            'pays_online' => $payments->enabled(),
         ]]);
     }
 

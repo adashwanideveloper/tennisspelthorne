@@ -5,6 +5,7 @@ import { Text } from 'react-native';
 import { Button } from '../components/Button';
 import { Check, Field, Pair } from '../components/Field';
 import { Screen } from '../components/Screen';
+import { SocialButtons } from '../components/SocialButtons';
 import { Body } from '../components/Type';
 import { api } from '../lib/api';
 import { useForm } from '../lib/useForm';
@@ -37,6 +38,7 @@ export default function Register() {
         </Body>
       </Check>
       <Button title="Continue" onPress={save} busy={form.busy} />
+      <SocialButtons />
     </Screen>
   );
 }

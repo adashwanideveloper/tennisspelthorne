@@ -9,11 +9,13 @@ import { Loading, Problem, Screen } from '../../../components/Screen';
 import { DayTile, Tag } from '../../../components/Sessions';
 import { useToast } from '../../../components/Toast';
 import { Small } from '../../../components/Type';
-import { ArrowRight, CalendarSync, CalendarX, ClipboardCheck } from '../../../icons';
+import { ArrowRight, CalendarSync, CalendarX, ClipboardCheck, CreditCard } from '../../../icons';
 import { api } from '../../../lib/api';
 import { hours } from '../../../lib/format';
+import { pay } from '../../../lib/pay';
 import { useSession } from '../../../lib/session';
 import { useLoad } from '../../../lib/useLoad';
+import { useOptions } from '../../../lib/useOptions';
 import { passFor } from '../../../theme';
 import type { Booking } from '../../../types';
 
@@ -32,6 +34,7 @@ export default function BookingScreen() {
   return (
     <Screen>
       <Ticket booking={booking} />
+      {booking.owes_payment && user?.role === 'parent' && <PayBooking booking={booking} />}
       <SessionFacts session={session} short />
 
       {booking.has_result && user?.role === 'parent' && <Button title="See the result" icon={ClipboardCheck} onPress={() => router.push(`/child/${player.id}/result`)} className="mb-3" />}
@@ -61,6 +64,26 @@ export default function BookingScreen() {
         }}
       />
     </Screen>
+  );
+}
+
+/** Card payment where the club has it, otherwise the desk. */
+function PayBooking({ booking }: { booking: Booking }) {
+  const online = useOptions()?.pays_online;
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  if (!online) return <Small className="-mt-2 mb-6 text-center">Please pay {booking.price} at the club.</Small>;
+
+  const start = async () => {
+    setBusy(true);
+    await pay(`/bookings/${booking.id}/pay`).catch((error: Error) => toast(error.message, 'bad'));
+    setBusy(false);
+  };
+  return (
+    <View className="mb-6">
+      <Button title={`Pay ${booking.price} now`} icon={CreditCard} onPress={start} busy={busy} />
+      <Small className="mt-2.5 text-center">You can also pay at the club.</Small>
+    </View>
   );
 }
 

@@ -9,6 +9,7 @@ const TONES = {
   good: 'bg-lime-tint text-[#3F5F00]',
   wait: 'bg-[#FFF2D4] text-[#7A4B00]',
   info: 'bg-brand-tint text-[#00507F]',
+  bad: 'bg-[#FDEEED] text-[#8F231D]',
   off: 'bg-[#E9EEF2] text-slate',
 };
 type Tone = keyof typeof TONES;
@@ -16,6 +17,7 @@ type Tone = keyof typeof TONES;
 const STATUS: Record<string, Tone> = {
   'Trial Place Reserved': 'info', Booked: 'info', 'Assessment Pending': 'wait', Approved: 'good', Attended: 'good', 'Active Member': 'good',
   'Provisional Member': 'info', 'Membership Offered': 'good', 'Player Registered': 'info',
+  Active: 'good', Paid: 'good', 'Starts soon': 'info', 'Renewal due': 'wait', 'Payment overdue': 'bad', 'Waiting for payment': 'wait', 'Payment failed': 'bad',
 };
 
 export function Tag({ text, tone = STATUS[text] ?? 'off' }: { text: string; tone?: Tone }) {

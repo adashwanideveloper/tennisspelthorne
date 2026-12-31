@@ -6,14 +6,13 @@ import { Fact, Group } from '../../../components/Rows';
 import { Loading, Problem, Screen } from '../../../components/Screen';
 import { BookingCard } from '../../../components/Sessions';
 import { Body, Heading, Section, Small } from '../../../components/Type';
-import { CalendarClock, Check, ChevronRight, MessageCircle } from '../../../icons';
+import { CalendarClock, Check, ChevronRight, MessageCircle, TicketCheck } from '../../../icons';
 import { longDate } from '../../../lib/format';
 import { useLoad } from '../../../lib/useLoad';
-import { openSite } from '../../../lib/website';
 import { color } from '../../../theme';
 import type { Journey, Stage } from '../../../types';
 
-const STEP: Record<Stage, number> = { registered: 0, provisional: 1, offered: 2, closed: 2, member: 3 };
+const STEP: Record<Stage, number> = { registered: 0, provisional: 1, offered: 2, closed: 2, member: 3, lapsed: 3 };
 
 const TEXT: Record<Stage, (name: string) => [string, string]> = {
   registered: (name) => [`${name} is registered`, 'The next step is a trial, to meet the coach and try it out.'],
@@ -21,6 +20,7 @@ const TEXT: Record<Stage, (name: string) => [string, string]> = {
   offered: (name) => [`Well done, ${name}!`, 'The coach has approved the trial. Now choose a membership that fits.'],
   closed: () => ['Thank you for coming', 'We cannot offer a place at the moment. Please talk to us if you would like to try again.'],
   member: (name) => [`${name} is an active member`, 'You can book classes in the Book tab.'],
+  lapsed: (name) => [`${name}'s membership has ended`, 'We would love to see you back. You can start again at any time.'],
 };
 
 /** From registration to membership, with the coach's assessment and the offer. */
@@ -37,7 +37,7 @@ export default function ChildJourney() {
     <Screen>
       <View className="mb-7 mt-1 flex-row" accessible accessibilityLabel={`Step ${STEP[stage] + 1} of 4, ${data.status}`}>
         {steps.map((step, index) => {
-          const done = index < STEP[stage] || stage === 'member';
+          const done = index < STEP[stage] || stage === 'member' || stage === 'lapsed';
           const now = index === STEP[stage];
           return (
             <View key={step} className="flex-1 items-center gap-2">
@@ -75,17 +75,18 @@ export default function ChildJourney() {
             <>
               <Section className="mb-3">Choose a membership</Section>
               {offer.plans.map((plan) => (
-                <Pressable key={plan.id} onPress={() => openSite(plan.path)} accessibilityRole="link" accessibilityLabel={`${plan.name}, ${plan.price} ${plan.period}`} className="mb-2.5 flex-row items-center gap-3 rounded-[20px] bg-mist px-4 py-3.5 active:opacity-70" style={{ borderCurve: 'continuous' }}>
+                <Pressable key={plan.id} onPress={() => router.push(`/child/${id}/membership?plan=${plan.id}`)} accessibilityRole="button" accessibilityLabel={`${plan.name}, ${plan.price} ${plan.period}`} className="mb-2.5 flex-row items-center gap-3 rounded-[20px] bg-mist px-4 py-3.5 active:opacity-70" style={{ borderCurve: 'continuous' }}>
                   <Text className="flex-1 text-[16px] leading-[22px] font-semibold text-ink">{plan.name}</Text>
                   <Text className="text-[16px] leading-[22px] font-bold text-ink">{plan.price}<Text className="text-[13px] font-medium text-slate"> {plan.period}</Text></Text>
                   <ChevronRight size={20} color={color.faint} />
                 </Pressable>
               ))}
-              <Small className="mb-7 mt-1 text-center">You sign up on the club's website.</Small>
               {offer.classes.length > 0 && (
+                <View className="mt-5">
                 <Group title={`Classes at ${offer.level.toLowerCase()} level`}>
                   {offer.classes.map((item) => <Fact key={item.id} icon={CalendarClock} label={`${item.name}, ${item.location}`} value={`${item.days}, ${item.times}`} />)}
                 </Group>
+                </View>
               )}
             </>
           )}
@@ -100,6 +101,7 @@ export default function ChildJourney() {
           <Small className="mt-2">{[assessment.coach, longDate(assessment.date)].filter(Boolean).join(', ')}</Small>
         </View>
       )}
+      {(stage === 'member' || stage === 'lapsed') && <Button title={stage === 'member' ? 'See the membership' : 'Start again'} kind="soft" icon={TicketCheck} onPress={() => router.push(`/child/${id}/membership`)} />}
       {stage === 'closed' && <Button title="Contact the club" kind="soft" icon={MessageCircle} onPress={() => router.push('/page/contact')} />}
     </Screen>
   );

@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { CalendarPlus, ClipboardCheck, KeyRound } from '../../../icons';
+import { CalendarPlus, ClipboardCheck, KeyRound, TicketCheck } from '../../../icons';
 import { useEffect } from 'react';
 import { Button } from '../../../components/Button';
 import { PlayerProfile } from '../../../components/PlayerProfile';
@@ -8,7 +8,9 @@ import { Loading, Problem } from '../../../components/Screen';
 import { useSession } from '../../../lib/session';
 import type { Stage } from '../../../types';
 
-const JOURNEY: Record<Stage, string> = { registered: 'Trial and membership', provisional: 'Trial and membership', offered: 'See the result and offer', closed: 'See the result', member: 'Trial and membership' };
+const JOURNEY: Record<Stage, string> = { registered: 'Trial and membership', provisional: 'Trial and membership', offered: 'See the result and offer', closed: 'See the result', member: 'Trial and results', lapsed: 'Trial and results' };
+
+const MEMBERSHIP: Record<Stage, string> = { registered: 'After the trial', provisional: 'After the trial', offered: 'Choose a plan', closed: 'Not possible right now', member: 'Plan, class and payments', lapsed: 'Start again' };
 
 export default function ChildProfile() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,6 +43,7 @@ export default function ChildProfile() {
         first={
           <Group>
             <LinkRow icon={ClipboardCheck} title={JOURNEY[player.stage]} note={player.stage === 'registered' ? 'Next step: a trial' : player.status} onPress={() => router.push(`/child/${id}/result`)} />
+            <LinkRow icon={TicketCheck} title="Membership" note={MEMBERSHIP[player.stage]} onPress={() => router.push(`/child/${id}/membership`)} />
             {player.is_active && <LinkRow icon={CalendarPlus} title="Book a session" note="Trials and classes" onPress={() => router.navigate(`/book?view=find&player=${id}`)} />}
           </Group>
         }

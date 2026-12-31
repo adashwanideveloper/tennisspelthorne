@@ -39,6 +39,7 @@ export type ParentUser = {
   town: string | null;
   county: string | null;
   postcode: string | null;
+  has_password: boolean;
   terms_accepted: boolean;
   status: string;
 };
@@ -47,11 +48,11 @@ export type ParentUser = {
 export type PlayerUser = { role: 'player'; first_name: string; last_name: string; name: string; player: Player };
 
 /** A coach sees their own sessions, takes attendance and writes trial results. */
-export type CoachUser = { role: 'coach'; first_name: string; last_name: string; name: string; code: string; email: string; mobile: string; qualification: string | null };
+export type CoachUser = { role: 'coach'; first_name: string; last_name: string; name: string; code: string; email: string; mobile: string; has_password: boolean; qualification: string | null };
 
 export type User = ParentUser | PlayerUser | CoachUser;
 
-export type Options = { sports: Named[]; locations: (Named & { address: string | null })[] };
+export type Options = { sports: Named[]; locations: (Named & { address: string | null })[]; login: { google: boolean; apple: boolean; mobile_code: boolean }; pays_online: boolean };
 
 export type Page = {
   slug: string;
@@ -63,7 +64,7 @@ export type Page = {
 /** A membership on sale. `path` is its page on the website. */
 export type Plan = { id: number; name: string; price: string; period: string; features: string[]; path: string };
 
-export type Stage = 'registered' | 'provisional' | 'offered' | 'closed' | 'member';
+export type Stage = 'registered' | 'provisional' | 'offered' | 'closed' | 'member' | 'lapsed';
 export type Kind = 'trial' | 'class';
 export type Attendance = 'present' | 'absent' | 'cancelled';
 
@@ -151,8 +152,76 @@ export type Journey = {
   } | null;
 };
 
+export type ClassFacts = { id: number; name: string; level: string; days: string; times: string; location: string; coach: string | null };
+
+/** The permanent membership of one player. Dates are written "2027-01-31". */
+export type Membership = {
+  id: number;
+  code: string;
+  player: { id: number; code: string; name: string; first_name: string };
+  plan_id: number;
+  plan: string;
+  price: string;
+  period: string;
+  state: 'upcoming' | 'active' | 'due' | 'overdue' | 'expired' | 'cancelled';
+  status: string;
+  is_running: boolean;
+  level_name: string | null;
+  starts_on: string;
+  ends_on: string;
+  auto_renews: boolean;
+  cancelled: boolean;
+  last_day: string | null;
+  next_plan: string | null;
+  session_limit: number | null;
+  sessions_used: number | null;
+  classes: ClassFacts[];
+};
+
+export type Payment = {
+  id: number;
+  code: string;
+  description: string;
+  player: { id: number; code: string; name: string } | null;
+  amount: string;
+  status: 'pending' | 'paid' | 'failed' | 'refunded' | 'cancelled';
+  status_label: string;
+  is_open: boolean;
+  method_label: string | null;
+  for: 'booking' | 'membership';
+  booking_id: number | null;
+  period_from: string | null;
+  period_to: string | null;
+  paid_at: string | null;
+  refunded_at: string | null;
+  created_at: string;
+  /** The receipt on the website. */
+  path: string;
+};
+
+/** What a family can do with the plan of one child. */
+export type ChildMembership = {
+  player: { id: number; code: string; name: string; first_name: string };
+  stage: Stage;
+  status: string;
+  membership: Membership | null;
+  last_day_if_cancelled: string | null;
+  offer: { level: string; expires_on: string | null } | null;
+  /** Why no plan can be bought right now. */
+  problem: string | null;
+  pays_online: boolean;
+  earliest_start: string;
+  plans: (Plan & { renews: boolean; session_limit: number | null })[];
+  classes: ClassFacts[];
+  payments: Payment[];
+};
+
 /** A class or trial a coach runs every week. */
 export type WeeklyClass = { id: number; kind: Kind; name: string; days: string; times: string; location: string; level: string; players_count: number };
 
-export type Overview = { next: Booking[]; unread: number; offers: { player_id: number; name: string; level: string; expires_on: string | null }[] };
+export type Overview = { next: Booking[]; unread: number; offers: { player_id: number; name: string; level: string; expires_on: string | null }[]; banners: Banner[]; memberships: Membership[]; to_pay: number };
+
+/** A picture the club puts on the home screen. */
+export type Banner = { id: number; title: string; text: string | null; link: string | null; image_url: string | null };
+
 export type Notice = { id: number; kind: string; title: string; body: string; link: string | null; read_at: string | null; created_at: string };

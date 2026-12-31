@@ -23,7 +23,7 @@ export function Avatar({ player, size, localPhoto, onPass }: { player: Face; siz
 }
 
 /** The seam of a tennis ball, partly outside the card. */
-function Ball({ ink }: { ink: string }) {
+export function Ball({ ink }: { ink: string }) {
   return (
     <View className="absolute" style={{ right: -72, top: -84 }} aria-hidden>
       <Svg width={210} height={210} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={0.7}>

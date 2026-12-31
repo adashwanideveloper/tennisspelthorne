@@ -40,6 +40,8 @@ export const dayNumber = (iso: string) => Number(iso.slice(8, 10));
 export const addDays = (iso: string, days: number) => new Date(utc(iso).getTime() + days * 86_400_000).toISOString().slice(0, 10);
 /** "Monday 4 January" */
 export const dayName = (iso: string) => `${weekday(iso)} ${dayNumber(iso)} ${month(iso)}`;
+/** "30 Jan 2027" */
+export const shortDate = (iso: string) => `${dayNumber(iso)} ${month(iso).slice(0, 3)} ${iso.slice(0, 4)}`;
 /** "Mon 4 Jan" */
 export const shortDay = (iso: string) => `${weekday(iso).slice(0, 3)} ${dayNumber(iso)} ${month(iso).slice(0, 3)}`;
 

@@ -109,8 +109,16 @@ appId: com.spelthornecommunitytennis.app
 - waitForAnimationToEnd
 - takeScreenshot: 13-home-booked
 - tapOn: 'Membership'
-- extendedWaitUntil: { visible: 'Choose Junior Tots Plan', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Membership of Mia Morgan.*', timeout: 20000 }
+- waitForAnimationToEnd
 - takeScreenshot: 14-membership
+- tapOn: 'Membership of Mia Morgan.*'
+- extendedWaitUntil: { visible: 'Training', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 14b-member
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
 - tapOn: 'Account'
 - extendedWaitUntil: { visible: 'Your details', timeout: 10000 }
 - takeScreenshot: 15-account

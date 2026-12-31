@@ -1,73 +1,74 @@
-import { Check, ShieldCheck } from '../../icons';
-import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, RefreshControl, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
-import { Dot } from '../../components/Field';
+import { Dialog } from '../../components/Dialog';
+import { MemberPass } from '../../components/MemberPass';
+import { PlanList } from '../../components/PlanList';
+import { Avatar } from '../../components/Players';
+import { Group, LinkRow } from '../../components/Rows';
 import { Loading, Problem, Screen } from '../../components/Screen';
-import { tick } from '../../components/Toast';
-import { Small } from '../../components/Type';
-import { api } from '../../lib/api';
-import { openSite } from '../../lib/website';
+import { Body, Section } from '../../components/Type';
+import { ChevronRight, ReceiptText } from '../../icons';
+import { useLoad } from '../../lib/useLoad';
+import { usePlayers } from '../../lib/usePlayers';
 import { color } from '../../theme';
-import type { Plan } from '../../types';
+import type { Overview, Plan, Player } from '../../types';
 
-/** The plans on sale. Paying happens on the club's website, on the secure payment page. */
+const open = (player: { id: number }, plan?: Plan) => router.push(`/child/${player.id}/membership${plan ? `?plan=${plan.id}` : ''}`);
+
+/** The memberships of the family, the payments, and the plans on sale. */
 export default function Membership() {
-  const [plans, setPlans] = useState<Plan[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { players, error, retry } = usePlayers();
+  const { data: overview, error: overviewError, reload, refreshing, onRefresh } = useLoad<Overview>('/overview');
+  const { data: plans } = useLoad<Plan[]>('/plans');
   const [chosen, setChosen] = useState<number | null>(null);
+  const [asking, setAsking] = useState<Plan | null>(null);
 
-  const load = useCallback(() => {
-    setError(null);
-    api<Plan[]>('GET', '/plans').then(setPlans, (e: Error) => setError(e.message));
-  }, []);
-  useEffect(load, [load]);
+  if (!players || !overview) return error || overviewError ? <Problem message={(error ?? overviewError)!} retry={() => { retry(); void reload(); }} /> : <Loading />;
+  const { memberships } = overview;
+  const without = players.filter((player) => player.is_active && !memberships.some((membership) => membership.player.id === player.id));
 
-  if (!plans) return error ? <Problem message={error} retry={load} /> : <Loading />;
-  if (plans.length === 0) return <Screen tab title="Membership" intro="There are no plans on sale right now." />;
-
-  const open = plans.find((item) => item.id === chosen) ?? plans[0];
+  // With one child there is nothing to ask.
+  const choose = (plan: Plan) => (players.length === 0 ? router.push('/child/new') : players.length === 1 ? open(players[0], plan) : setAsking(plan));
 
   return (
-    <Screen tab title="Membership" intro="Choose the plan that fits your family.">
-      <View className="gap-3">
-        {plans.map((plan) => <PlanCard key={plan.id} plan={plan} open={plan === open} onOpen={() => { tick(); setChosen(plan.id); }} />)}
-      </View>
-      <View className="mt-5 flex-row items-center justify-center gap-2">
-        <ShieldCheck size={17} color={color.slate} />
-        <Small>You sign up on the club's website.</Small>
-      </View>
+    <Screen tab title="Membership" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} />}>
+      {memberships.length > 0 && <View className="mb-4 gap-3">{memberships.map((membership) => <MemberPass key={membership.id} membership={membership} onPress={() => open(membership.player)} />)}</View>}
+      {without.length > 0 && <View className="mb-7 gap-2.5">{without.map((player) => <PlayerRow key={player.id} player={player} note={NOTE[player.stage]} onPress={() => open(player)} />)}</View>}
+      <Group><LinkRow icon={ReceiptText} title="Payments and receipts" note={overview.to_pay ? `${overview.to_pay} to pay` : undefined} onPress={() => router.push('/payments')} /></Group>
+
+      {!!plans?.length && (
+        <>
+          <Section className="mb-3">Our plans</Section>
+          <PlanList plans={plans} chosen={chosen ?? plans[0].id} onChoose={setChosen} action={(plan) => <Button title="Choose this plan" accessibilityLabel={`Choose ${plan.name}`} onPress={() => choose(plan)} className="mt-5" />} />
+        </>
+      )}
+
+      <Dialog open={!!asking} onClose={() => setAsking(null)} title="Who is it for?">
+        <Body muted className="mb-4">{asking?.name}, {asking?.price} {asking?.period}</Body>
+        <View className="gap-2.5">
+          {players.map((player) => <PlayerRow key={player.id} player={player} note={player.status} onPress={() => { const plan = asking!; setAsking(null); open(player, plan); }} />)}
+        </View>
+      </Dialog>
     </Screen>
   );
 }
 
-function PlanCard({ plan, open, onOpen }: { plan: Plan; open: boolean; onOpen: () => void }) {
+const NOTE: Record<Player['stage'], string> = {
+  registered: 'No membership yet. A free trial comes first.', provisional: 'No membership yet. It starts after the trial.', offered: 'Passed the trial. Choose a plan.',
+  closed: 'No membership', member: 'No plan yet', lapsed: 'The membership has ended',
+};
+
+function PlayerRow({ player, note, onPress }: { player: Player; note: string; onPress: () => void }) {
   return (
-    <Animated.View layout={LinearTransition.duration(220)}>
-      <View className={`rounded-[24px] border-2 ${open ? 'border-brand bg-white' : 'border-mist bg-mist'}`} style={{ borderCurve: 'continuous' }}>
-        <Pressable onPress={onOpen} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${plan.name}, ${plan.price} ${plan.period}`} className="flex-row items-center gap-3.5 p-4 active:opacity-70">
-          <Dot on={open} />
-          <Text className="flex-1 text-[17px] leading-[23px] font-bold text-ink">{plan.name}</Text>
-          <View className="items-end">
-            <Text className="text-[22px] leading-[27px] font-bold tracking-[-0.5px] text-ink">{plan.price}</Text>
-            <Text className="text-[13px] leading-[17px] font-medium text-slate">{plan.period}</Text>
-          </View>
-        </Pressable>
-        {open && (
-          <Animated.View entering={FadeIn.duration(220)} className="px-4 pb-4">
-            <View className="gap-2.5 border-t border-line pt-4">
-              {plan.features.map((feature) => (
-                <View key={feature} className="flex-row gap-2.5">
-                  <View className="mt-px h-5 w-5 items-center justify-center rounded-full bg-lime"><Check size={13} color={color.ink} strokeWidth={3.2} /></View>
-                  <Text className="flex-1 text-[15px] leading-[21px] font-normal text-ink">{feature}</Text>
-                </View>
-              ))}
-            </View>
-            <Button title="Choose this plan" accessibilityLabel={`Choose ${plan.name}`} onPress={() => openSite(plan.path)} className="mt-5" />
-          </Animated.View>
-        )}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${player.name}, ${note}`} className="flex-row items-center gap-3.5 rounded-[24px] bg-mist p-4 active:opacity-70" style={{ borderCurve: 'continuous' }}>
+      <Avatar player={player} size={46} />
+      <View className="flex-1">
+        <Text className="text-[17px] leading-[23px] font-bold text-ink">{player.name}</Text>
+        <Text className="text-[14px] leading-[19px] font-normal text-slate">{note}</Text>
       </View>
-    </Animated.View>
+      <ChevronRight size={20} color={color.faint} />
+    </Pressable>
   );
 }

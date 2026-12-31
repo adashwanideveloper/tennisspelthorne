@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ParentUser, Player, User } from '../types';
 import { api, ApiError, setToken, whenLoggedOut } from './api';
 import { CAN_CHANGE_SERVER, setApiUrl } from '../config';
+import { pushToken } from './pushToken';
 import { serverStore, tokenStore } from './storage';
 
 type Session = {
@@ -99,7 +100,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // The home screen can stay open behind a logout, so it does not notice the next login by itself.
-  const parent = user?.role === 'parent' ? user.code : null;
+  // The server shows a family only after the terms.
+  const parent = user?.role === 'parent' && user.terms_accepted ? user.code : null;
   useEffect(() => {
     if (parent) void reloadPlayers();
   }, [parent, reloadPlayers]);
@@ -123,7 +125,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setStatus('ready');
       },
       logOut: () => {
-        api('POST', '/auth/logout').catch(() => {});
+        api('POST', '/auth/logout', { push_token: pushToken() }).catch(() => {});
         end(null);
       },
       setUser,

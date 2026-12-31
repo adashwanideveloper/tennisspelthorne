@@ -45,7 +45,9 @@ class FoundationTest extends TestCase
     {
         $this->seed();
 
-        $this->getJson('/api/options')->assertOk()->assertJsonCount(3, 'data.sports')->assertJsonCount(3, 'data.locations');
+        $this->getJson('/api/options')->assertOk()->assertJsonCount(3, 'data.sports')->assertJsonCount(3, 'data.locations')->assertJsonPath('data.pays_online', false);
+        config(['services.stripe.demo' => true]);
+        $this->getJson('/api/options')->assertJsonPath('data.pays_online', true);
         $this->getJson('/api/pages/terms')->assertOk()->assertJsonPath('data.title', 'Terms and conditions');
         $this->getJson('/api/pages/contact')->assertOk()->assertJsonPath('data.contact.email', 'tennisspelthorne@gmail.com');
         $this->getJson('/api/pages/secret')->assertNotFound();

@@ -10,7 +10,7 @@ adb shell mkdir -p "$app/lib/arm64" && adb push libs/lib/arm64-v8a/. "$app/lib/a
 adb shell settings put global hide_error_dialogs 1
 mkdir screens && cd screens
 # An emulator reaches the computer it runs on at 10.0.2.2.
-for flow in screens coach; do
+for flow in screens coach membership; do
   maestro test -e SERVER=10.0.2.2:8000 "../mobile/.maestro/$flow.yaml" || { adb exec-out screencap -p > "99-$flow-stopped-here.png"; touch failed; }
 done
 adb logcat -b crash -d > crash.txt

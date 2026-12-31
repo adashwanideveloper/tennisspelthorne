@@ -1,4 +1,4 @@
-import { CloudOff, TriangleAlert, type LucideIcon } from '../icons';
+import { CloudOff, Info, TriangleAlert, type LucideIcon } from '../icons';
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -49,11 +49,13 @@ export function Screen({ title, intro, message, tab, top = tab, width = contentW
   );
 }
 
-export function FormMessage({ text }: { text: string }) {
+/** What went wrong, or with `calm` something good to know. */
+export function FormMessage({ text, calm }: { text: string; calm?: boolean }) {
+  const Icon = calm ? Info : TriangleAlert;
   return (
-    <View className="mb-5 flex-row gap-3 rounded-2xl bg-[#FDEEED] px-4 py-3.5" accessibilityRole="alert">
-      <TriangleAlert size={20} color={color.red} strokeWidth={2.2} />
-      <Text className="flex-1 text-[15px] leading-[20px] font-medium text-[#8F231D]">{text}</Text>
+    <View className={`mb-5 flex-row gap-3 rounded-2xl px-4 py-3.5 ${calm ? 'bg-brand-tint' : 'bg-[#FDEEED]'}`} accessibilityRole="alert">
+      <Icon size={20} color={calm ? color.brand : color.red} strokeWidth={2.2} />
+      <Text className={`flex-1 text-[15px] leading-[20px] font-medium ${calm ? 'text-ink' : 'text-[#8F231D]'}`}>{text}</Text>
     </View>
   );
 }

@@ -10,6 +10,9 @@ const name = brand.name;
 // Test builds also allow it, because there the tester types the address of a laptop.
 const usesPlainHttp = process.env.EXPO_PUBLIC_TEST_BUILD === '1' || (process.env.EXPO_PUBLIC_API_URL?.startsWith('http://') ?? false);
 
+// Notifications on the phone need the club's own Expo project, and Firebase for Android (docs/GO-LIVE.md).
+const easProject = process.env.EAS_PROJECT_ID;
+
 // The GitHub build passes its run number, so every new build installs over the previous one.
 const buildNumber = Number(process.env.BUILD_NUMBER) || 1;
 
@@ -26,6 +29,7 @@ const config: ExpoConfig = {
     buildNumber: String(buildNumber),
     bundleIdentifier: 'com.spelthornecommunitytennis.app',
     supportsTablet: true,
+    usesAppleSignIn: true,
     infoPlist: {
       CFBundleDisplayName: brand.app_label,
       ITSAppUsesNonExemptEncryption: false,
@@ -37,10 +41,14 @@ const config: ExpoConfig = {
     versionCode: buildNumber,
     package: 'com.spelthornecommunitytennis.app',
     adaptiveIcon: { backgroundColor: '#FFFFFF', foregroundImage: './assets/adaptive-icon.png' },
+    ...(process.env.GOOGLE_SERVICES_JSON && { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }),
   },
   web: { favicon: './assets/favicon.png', bundler: 'metro', output: 'single' },
+  ...(easProject && { extra: { eas: { projectId: easProject } } }),
   plugins: [
     'expo-router',
+    'expo-apple-authentication',
+    ['expo-notifications', { icon: './assets/notification.png', color: '#0069A8' }],
     'expo-secure-store',
     'expo-system-ui',
     // Android shows only what fits in a circle of 192.

@@ -12,6 +12,7 @@ import { api, ApiError } from '../../lib/api';
 import { hours } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { useLoad } from '../../lib/useLoad';
+import { useOptions } from '../../lib/useOptions';
 import { color } from '../../theme';
 import type { Booking, OpenSession } from '../../types';
 
@@ -24,6 +25,7 @@ export default function SessionScreen() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const toast = useToast();
+  const online = useOptions()?.pays_online;
 
   if (!session || !player) return error ? <Problem message={error} retry={reload} /> : <Loading />;
 
@@ -60,7 +62,7 @@ export default function SessionScreen() {
           <Text className="pb-1 text-[15px] leading-[20px] font-semibold text-ink">{session.seats_left === 0 ? 'Full' : `${session.seats_left} of ${session.capacity} places left`}</Text>
         </View>
         {session.price_pence > 0
-          ? <Text className="mt-1 text-[14px] leading-[19px] font-normal text-slate">The free places are taken. Please pay at the club.</Text>
+          ? <Text className="mt-1 text-[14px] leading-[19px] font-normal text-slate">{session.kind === 'trial' ? 'The free places are taken. ' : ''}{online ? 'Pay by card after booking, or at the club.' : 'Please pay at the club.'}</Text>
           : session.free_left !== null && <Text className="mt-1 text-[14px] leading-[19px] font-normal text-slate">{session.free_left === 1 ? 'This is the last free place.' : `${session.free_left} free places left.`}</Text>}
         {session.state === 'open' ? <Button title={`Book for ${player.first_name}`} onPress={book} busy={busy} className="mt-4" /> : (
           <View className="mt-4 flex-row gap-2.5 rounded-[18px] bg-white p-4">

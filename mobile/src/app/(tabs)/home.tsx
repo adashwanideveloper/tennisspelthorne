@@ -1,22 +1,25 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { ArrowRight, Bell, CalendarClock, MailWarning, MessageCircle, Plus, TicketCheck, UserRoundPlus, type LucideIcon } from '../../icons';
+import { router, type Href } from 'expo-router';
+import { ArrowRight, Bell, CalendarClock, CreditCard, MailWarning, MessageCircle, Plus, TicketCheck, UserRoundPlus, type LucideIcon } from '../../icons';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand } from '../../brand';
 import { Button } from '../../components/Button';
 import { IconTile } from '../../components/Icon';
 import { PlayerPass } from '../../components/Players';
+import { PushCard } from '../../components/PushCard';
 import { Group, LinkRow } from '../../components/Rows';
 import { Loading, Problem, Screen } from '../../components/Screen';
 import { BookingCard } from '../../components/Sessions';
 import { Body, Heading, Section, Small } from '../../components/Type';
+import { siteUrl } from '../../config';
 import { greeting, shortDay } from '../../lib/format';
+import { openLink } from '../../lib/links';
 import { useParent } from '../../lib/session';
 import { useLoad } from '../../lib/useLoad';
 import { usePlayers } from '../../lib/usePlayers';
 import { color, contentWidth, wideScreen } from '../../theme';
-import type { Overview, Player } from '../../types';
+import type { Banner, Overview, Player } from '../../types';
 
 const addChild = () => router.push('/child/new');
 
@@ -47,6 +50,7 @@ export default function Home() {
         <View className={wide ? 'flex-row items-start gap-8' : ''}>
           <View className={wide ? 'min-w-0 flex-1' : ''}>
             {overview?.offers.map((offer) => <OfferCard key={offer.player_id} offer={offer} />)}
+            {overview && <Dues overview={overview} />}
             {players.length === 0 ? <NoPlayers /> : <Passes players={players} stacked={wide} />}
           </View>
           <View className={wide ? 'min-w-0 flex-1' : ''}>
@@ -65,7 +69,9 @@ export default function Home() {
                 {overview.next.slice(0, 2).map((booking) => <BookingCard key={booking.id} booking={booking} onPress={() => router.push(`/booking/${booking.id}`)} />)}
               </View>
             )}
-            <FreeSession />
+            <PushCard quiet />
+            {overview && <Banners banners={overview.banners} />}
+            {!overview?.memberships.some((membership) => membership.is_running) && <FreeSession />}
           </View>
         </View>
       )}
@@ -116,6 +122,57 @@ function OfferCard({ offer }: { offer: Overview['offers'][number] }) {
       </View>
       <View className="h-11 w-11 items-center justify-center rounded-full bg-ink"><ArrowRight size={21} color={color.white} strokeWidth={2.4} /></View>
     </Pressable>
+  );
+}
+
+/** Memberships that need money, and requests from the club. */
+function Dues({ overview }: { overview: Overview }) {
+  const late = overview.memberships.filter((membership) => !membership.cancelled && ['due', 'overdue'].includes(membership.state));
+  if (late.length === 0 && overview.to_pay === 0) return null;
+  const [first] = late;
+  const [title, text, link]: [string, string, Href] = late.length === 1
+    ? [first.state === 'overdue' ? `${first.player.first_name}'s payment is overdue` : `${first.player.first_name}'s membership ends soon`, `Renew the ${first.plan} for ${first.price}`, `/child/${first.player.id}/membership`]
+    : late.length > 1 ? ['Memberships to renew', late.map((membership) => membership.player.first_name).join(' and '), '/membership']
+    : [overview.to_pay === 1 ? 'A payment is waiting' : `${overview.to_pay} payments are waiting`, 'See what is open', '/payments'];
+
+  return (
+    <Pressable onPress={() => router.push(link)} accessibilityRole="button" accessibilityLabel={`${title}. ${text}`} className="mb-7 flex-row items-center gap-3.5 rounded-[24px] bg-[#FFF2D4] p-4 active:opacity-80" style={{ borderCurve: 'continuous' }}>
+      <IconTile icon={CreditCard} size={48} tint="bg-white" ink="#7A4B00" />
+      <View className="flex-1">
+        <Text className="text-[17px] leading-[23px] font-bold text-ink">{title}</Text>
+        <Text className="text-[14px] leading-[20px] font-medium text-[#5E4310]">{text}</Text>
+      </View>
+      <ArrowRight size={21} color={color.ink} strokeWidth={2.4} />
+    </Pressable>
+  );
+}
+
+/** Pictures the club puts here in the Admin Panel. */
+function Banners({ banners }: { banners: Banner[] }) {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  if (banners.length === 0) return null;
+  const room = Math.min(width >= wideScreen ? (Math.min(width - 40, 980) - 32) / 2 : width - insets.left - insets.right - 40, contentWidth);
+  const card = banners.length > 1 ? Math.min(room - 34, 400) : room;
+
+  return (
+    <View className="mb-7">
+      <Section className="mb-3">From the club</Section>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={card + 12} snapToAlignment="start" className="-mx-5" contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}>
+        {banners.map((banner) => (
+          <Pressable key={banner.id} disabled={!banner.link} onPress={() => banner.link && openLink(banner.link)} accessibilityRole={banner.link ? 'button' : 'text'} accessibilityLabel={[banner.title, banner.text].filter(Boolean).join('. ')} style={{ width: card, borderCurve: 'continuous' }} className="overflow-hidden rounded-[24px] bg-mist active:opacity-90">
+            {banner.image_url && <Image source={{ uri: siteUrl(banner.image_url) }} style={{ width: card, height: card / 2 }} contentFit="cover" transition={150} accessibilityIgnoresInvertColors aria-hidden />}
+            <View className="flex-row items-center gap-3 p-4">
+              <View className="flex-1">
+                <Text className="text-[17px] leading-[23px] font-bold text-ink">{banner.title}</Text>
+                {banner.text && <Text className="text-[14px] leading-[20px] font-normal text-slate">{banner.text}</Text>}
+              </View>
+              {banner.link && <ArrowRight size={21} color={color.brand} strokeWidth={2.4} />}
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 

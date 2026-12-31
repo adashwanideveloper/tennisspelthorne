@@ -17,6 +17,7 @@ import { Button } from '../components/Button';
 import { Problem } from '../components/Screen';
 import { CAN_CHANGE_SERVER } from '../config';
 import { SessionProvider, useSession } from '../lib/session';
+import { usePush } from '../lib/push';
 import { color } from '../theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -40,6 +41,7 @@ export default function RootLayout() {
 function Screens() {
   const { status, user, retry, logOut } = useSession();
   const [fontsLoaded, fontError] = useFonts({ Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold });
+  usePush();
   // Without the typeface the app still works, with the phone's own font.
   const ready = status !== 'starting' && (fontsLoaded || !!fontError);
 
@@ -83,6 +85,8 @@ function Screens() {
         <Stack.Screen name="register" />
         <Stack.Screen name="verify" />
         <Stack.Screen name="login" />
+        <Stack.Screen name="login-code" />
+        <Stack.Screen name="enter-code" />
         <Stack.Screen name="forgot" />
         <Stack.Screen name="reset" />
       </Stack.Protected>
@@ -98,6 +102,9 @@ function Screens() {
         <Stack.Screen name="child/[id]/edit" />
         <Stack.Screen name="child/[id]/login" />
         <Stack.Screen name="child/[id]/result" />
+        <Stack.Screen name="child/[id]/membership" />
+        <Stack.Screen name="payments" />
+        <Stack.Screen name="payment/[id]" />
         <Stack.Screen name="session/[id]" />
         <Stack.Screen name="booking/[id]/move" />
         <Stack.Screen name="notices" />
