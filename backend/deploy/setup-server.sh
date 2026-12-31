@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sets up a new Ubuntu server (24.04 or 26.04) for the platform. It can be run again without harm.
+# Sets up a new server with Ubuntu 24.04 for the platform. It can be run again without harm.
 #
 #   1. Point the (sub)domain to the server's IP address.
 #   2. Upload the backend folder to /var/www/spelthorne, without vendor, .env and database/database.sqlite.
@@ -29,6 +29,7 @@ say '1. Programs'
 apt-get update -q
 apt-get install -yq software-properties-common ca-certificates curl unzip sudo cron
 apt-cache show "php$PHP-fpm" >/dev/null 2>&1 || { add-apt-repository -y ppa:ondrej/php; apt-get update -q; }
+apt-cache show "php$PHP-fpm" >/dev/null 2>&1 || { echo "There is no PHP $PHP for this version of Ubuntu. Use Ubuntu 24.04."; exit 1; }
 apt-get install -yq nginx mariadb-server certbot python3-certbot-nginx ufw fail2ban unattended-upgrades \
   "php$PHP-fpm" "php$PHP-cli" "php$PHP-mysql" "php$PHP-sqlite3" "php$PHP-mbstring" "php$PHP-xml" "php$PHP-curl" "php$PHP-zip" "php$PHP-gd" "php$PHP-intl" "php$PHP-bcmath"
 if ! command -v composer >/dev/null; then
@@ -47,19 +48,22 @@ chmod 755 "$APP" "$APP/public"
 chmod 700 "$APP"/{app,config,database,routes,storage}
 
 say '3. Settings and database'
+systemctl enable --now mariadb
 if [ ! -f "$APP/.env" ]; then
+  # Gets its real name at the end, so a run that stops half way starts here again.
+  new="$APP/.env.new"
+  install -o "$NAME" -g "$NAME" -m 600 "$APP/.env.example" "$new"
   secret() { openssl rand -hex 20; }
-  set_env() { sed -i "s|^#\? \?$1=.*|$1=$2|" "$APP/.env"; grep -q "^$1=" "$APP/.env" || echo "$1=$2" >> "$APP/.env"; }
-  install -o "$NAME" -g "$NAME" -m 600 "$APP/.env.example" "$APP/.env"
+  set_env() { if grep -q "^$1=" "$new"; then sed -i "s|^$1=.*|$1=$2|" "$new"; else echo "$1=$2" >> "$new"; fi; }
   password=$(secret)
   set_env APP_ENV production; set_env APP_DEBUG false; set_env APP_URL "https://$DOMAIN"; set_env LOG_STACK daily; set_env LOG_LEVEL warning
-  set_env DB_CONNECTION mysql; set_env DB_DATABASE "$NAME"; set_env DB_USERNAME "$NAME"; set_env DB_PASSWORD "$password"
+  set_env DB_CONNECTION mysql; set_env DB_HOST localhost; set_env DB_DATABASE "$NAME"; set_env DB_USERNAME "$NAME"; set_env DB_PASSWORD "$password"
   set_env PAYMENTS_DEMO false; set_env SESSION_SECURE_COOKIE true; set_env BACKUP_PASSWORD "$(secret)"
-  set_env DEMO_ADMIN_EMAIL ''; set_env DEMO_ADMIN_PASSWORD ''; set_env DEMO_PASSWORD ''
+  for demo in DEMO_ADMIN_EMAIL DEMO_ADMIN_PASSWORD DEMO_PASSWORD; do set_env $demo ''; done
   mariadb -e "CREATE DATABASE IF NOT EXISTS \`$NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
     CREATE USER IF NOT EXISTS '$NAME'@'localhost'; ALTER USER '$NAME'@'localhost' IDENTIFIED BY '$password';
     GRANT ALL PRIVILEGES ON \`$NAME\`.* TO '$NAME'@'localhost'; FLUSH PRIVILEGES;"
-  sed -i 's|^DB_HOST=.*|DB_HOST=localhost|' "$APP/.env"
+  mv "$new" "$APP/.env"
 fi
 
 say '4. Application'

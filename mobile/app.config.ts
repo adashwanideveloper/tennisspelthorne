@@ -16,11 +16,19 @@ const easProject = process.env.EAS_PROJECT_ID;
 // The GitHub build passes its run number, so every new build installs over the previous one.
 const buildNumber = Number(process.env.BUILD_NUMBER) || 1;
 
+// The version people see in the stores. Raise it for every update there.
+const version = '1.0.0';
+
+// A store build without a real address would open on the family's phone and find nothing.
+if (process.env.STORE_BUILD === '1' && !process.env.EXPO_PUBLIC_API_URL?.match(/^https:\/\/.+\/api$/)) {
+  throw new Error('A store build needs EXPO_PUBLIC_API_URL, for example https://app.your-domain.com/api');
+}
+
 const config: ExpoConfig = {
   name,
   slug: 'spelthorne-community-tennis',
   scheme: 'spelthornetennis',
-  version: '1.0.0',
+  version,
   orientation: 'portrait',
   userInterfaceStyle: 'light',
   backgroundColor: '#FFFFFF',
@@ -28,7 +36,8 @@ const config: ExpoConfig = {
   ios: {
     buildNumber: String(buildNumber),
     bundleIdentifier: 'com.spelthornecommunitytennis.app',
-    supportsTablet: true,
+    // For iPhones, as agreed. It also runs on an iPad, in the size of an iPhone.
+    supportsTablet: false,
     usesAppleSignIn: true,
     infoPlist: {
       CFBundleDisplayName: brand.app_label,
@@ -40,6 +49,8 @@ const config: ExpoConfig = {
   android: {
     versionCode: buildNumber,
     package: 'com.spelthornecommunitytennis.app',
+    // Only for the error window while developing. Google asks questions about it.
+    ...(process.env.STORE_BUILD === '1' && { blockedPermissions: ['android.permission.SYSTEM_ALERT_WINDOW'] }),
     adaptiveIcon: { backgroundColor: '#FFFFFF', foregroundImage: './assets/adaptive-icon.png' },
     ...(process.env.GOOGLE_SERVICES_JSON && { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }),
   },
@@ -48,7 +59,7 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-apple-authentication',
-    ['expo-notifications', { icon: './assets/notification.png', color: '#0069A8' }],
+    ['expo-notifications', { icon: './assets/notification.png', color: '#0069A8', mode: process.env.STORE_BUILD === '1' ? 'production' : 'development' }],
     'expo-secure-store',
     'expo-system-ui',
     // Android shows only what fits in a circle of 192.

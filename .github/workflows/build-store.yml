@@ -1,0 +1,142 @@
+name: Build for the app stores
+
+# Makes the signed files for Google Play and the App Store. Start it by hand once the backend is live.
+# Which secrets it needs and how to get them: docs/APP-STORES.md
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: 'Live backend, for example https://app.your-domain.com/api'
+        required: true
+        type: string
+      platform:
+        type: choice
+        options: [both, android, ios]
+        default: both
+      rehearsal:
+        description: 'Only try it: Android gets a throw-away signature, and nothing goes to Apple'
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-store
+
+permissions:
+  contents: read
+
+env:
+  CI: '1'
+  STORE_BUILD: '1'
+  EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
+  # Higher than every test build, and one more each time, as both stores want it.
+  BUILD_NUMBER: ${{ github.run_number }}
+  EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+
+jobs:
+  android:
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Get the signing key ready
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          REHEARSAL: ${{ inputs.rehearsal }}
+        run: |
+          if [ "$REHEARSAL" = true ]; then
+            PASSWORD=$(openssl rand -hex 12)
+            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" -alias upload -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Rehearsal' -storepass "$PASSWORD" -keypass "$PASSWORD" 2>/dev/null
+          else
+            [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ] || { echo '::error::ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD is missing, see docs/APP-STORES.md'; exit 1; }
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          fi
+          echo "::add-mask::$PASSWORD"
+          echo "KEY_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          if [ -n "$GOOGLE_SERVICES" ]; then
+            echo "$GOOGLE_SERVICES" > "$RUNNER_TEMP/google-services.json"
+            echo "GOOGLE_SERVICES_JSON=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build the bundle
+        working-directory: mobile/android
+        run: |
+          ./gradlew bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" -Pandroid.injected.signing.store.password="$KEY_PASSWORD" \
+            -Pandroid.injected.signing.key.alias=upload -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+      - name: Check the signature
+        run: |
+          mv android/app/build/outputs/bundle/release/app-release.aab spelthorne-tennis-google-play.aab
+          jarsigner -verify spelthorne-tennis-google-play.aab | tee signature.txt
+          grep -q 'jar verified' signature.txt
+          ! keytool -printcert -jarfile spelthorne-tennis-google-play.aab | grep -q 'CN=Android Debug'
+      - uses: actions/upload-artifact@v7
+        with: { name: google-play, path: mobile/spelthorne-tennis-google-play.aab, if-no-files-found: error }
+
+  ios:
+    if: inputs.platform != 'android'
+    runs-on: macos-26
+    timeout-minutes: 90
+    defaults: { run: { working-directory: mobile } }
+    env:
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      ISSUER: ${{ secrets.APP_STORE_ISSUER_ID }}
+      REHEARSAL: ${{ inputs.rehearsal }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - name: Get the App Store key ready
+        if: ${{ !inputs.rehearsal }}
+        env: { KEY: '${{ secrets.APP_STORE_KEY }}' }
+        run: |
+          [ -n "$TEAM" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ] || { echo '::error::A secret for Apple is missing, see docs/APP-STORES.md'; exit 1; }
+          echo "$KEY" > "$RUNNER_TEMP/AuthKey.p8"
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: mobile/ios
+      - run: echo "APP=$(basename ios/*.xcworkspace .xcworkspace)" >> "$GITHUB_ENV"
+      - name: Build the archive
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          if [ "$REHEARSAL" = true ]; then sign=(CODE_SIGNING_ALLOWED=NO); else
+            sign=(DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          fi
+          xcodebuild -workspace "$APP.xcworkspace" -scheme "$APP" -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" COMPILER_INDEX_STORE_ENABLE=NO "${sign[@]}" archive | xcbeautify --quiet
+          plist="$RUNNER_TEMP/app.xcarchive/Products/Applications/$APP.app/Info.plist"
+          for key in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion UIDeviceFamily; do echo "$key: $(/usr/libexec/PlistBuddy -c "Print $key" "$plist" | tr '\n' ' ')"; done
+          # The store version must not be able to talk to an unprotected server.
+          [ "$(/usr/libexec/PlistBuddy -c 'Print NSAppTransportSecurity:NSAllowsArbitraryLoads' "$plist")" = false ]
+      - name: Sign it and send it to TestFlight
+        if: ${{ !inputs.rehearsal }}
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
