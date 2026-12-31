@@ -8,7 +8,7 @@
       "instructions/docs/01-PRD.docx",
       "instructions/docs/02-Milestone-1-Build-Plan.docx"
     ],
-    "current_milestone": "Milestones 1 and 2 built, plus the public website, two of the three website forms and Stripe code from Milestone 3, on the owner's request. Waiting for tests on real phones, a test server and client approval. client.md has the full checklist.",
+    "current_milestone": "Milestones 1, 2 and 3 built, plus the public website on the owner's request. Waiting for the client's keys (Stripe, Google, Apple, SMS, Expo), the member file, tests on real phones, a test server and client approval. client.md has the full checklist.",
     "folders": {
       "backend": "everything that runs on the domain: website, API, Admin Panel",
       "backend/admin": "Admin Panel source",
@@ -24,7 +24,6 @@
     "Laravel 13 on PHP 8.6, the latest stable versions, as the owner asked.",
     "The Admin Panel is a React app that uses the same API. Its build is committed, so php artisan serve is enough to show it at /admin/.",
     "Logins use Sanctum bearer tokens only, no cookies. App tokens last 180 days, Admin tokens 12 hours.",
-    "Verification is a 6-digit code by email: 10 minutes, 5 tries, 60 seconds between emails. SMS is not in the quotation.",
     "Parents log in by email, children by Player ID and a password the parent sets. A child can only see their own profile.",
     "Accounts are deactivated, never deleted.",
     "UK formats: pounds, mobiles stored as +44, dates as day month year, time zone Europe/London.",
@@ -39,7 +38,6 @@
     "The public website is server-rendered Blade with one CSS file, no build step. It is not part of the quotation; the owner asked for it.",
     "The forms ask what the forms of the old website asked. Medical details are encrypted with APP_KEY (app/Casts/Secret.php).",
     "Stripe Checkout with price_data: plans come from the Admin Panel, nothing is set up in Stripe. Without keys an order is saved as 'requested'. The webhook and the thank-you page both confirm a payment; only the first one sends the emails.",
-    "The app opens the website to buy a plan. Memberships are real-world services, so Apple's in-app purchase is not needed.",
     "Test builds (EXPO_PUBLIC_TEST_BUILD=1) let the tester type the server address and allow http. Store builds must not set it.",
     "A programme is a class or trial (once or weekly); each of its dates is a club_session with its own seat counter. Seats are claimed with one UPDATE that checks the capacity, and a unique index stops a child from being booked twice, so overbooking is not possible on SQLite or MySQL.",
     "The price the app showed is sent with the booking. If the last free place went meanwhile, the server answers 409 price_changed and the parent confirms the new price.",
@@ -49,7 +47,16 @@
     "Messages are stored (notices) and sent by email. Push notifications belong to Milestone 3.",
     "Weekly classes are filled 8 weeks ahead by club:hourly and whenever a calendar is opened, so it also works without the scheduler. Reminders need the scheduler.",
     "Every app screen loads through lib/useLoad, which ties the data to the person logged in: tabs can stay mounted behind a logout.",
-    "HeroUI's dialog animation is off in browsers only, because Reanimated places it wrongly there."
+    "HeroUI's dialog animation is off in browsers only, because Reanimated places it wrongly there.",
+    "Verification is a 6-digit code by email: 10 minutes, 5 tries, 60 seconds between codes. The same code can log in, by email or, with an SMS provider, by text message.",
+    "Payments are Stripe Checkout pages in the browser, also from the app. Memberships are real-world services, so Apple's in-app purchase is not needed. After paying, the app asks the server for the result and does not trust the link that opened it.",
+    "Without Stripe keys a demo payment page stands in (PAYMENTS_DEMO). It never works in production; without keys there, families ask for a plan and pay at the club.",
+    "A membership without automatic renewal is due 7 days before its end, overdue for 7 days after it, then it ends and the class places are released (config/club.php).",
+    "Notice for cancelling: one full calendar month for cards that renew by themselves, otherwise the end of the paid time. The client has to confirm it.",
+    "Google login goes through the backend and gives the app a one-time ticket, which works only with the secret of that phone. So one Google client is enough, and no Google package is in the app.",
+    "Notifications on phones use Expo's service. The app contains them only when it is built with EAS_PROJECT_ID; otherwise nothing about them is shown.",
+    "Keys for other websites are stored as a fingerprint, shown once, and can be limited to websites.",
+    "Imported families get no password. They log in with a code."
   ],
   "modules": {
     "parent_account": "done (M1-01 to M1-06)",
@@ -60,13 +67,19 @@
     "app_shell_and_content_pages": "done (M1-18 to M1-20)",
     "website": "done: home, coaching, membership, about, contact, legal pages (owner's request)",
     "free_session_form": "done (M3 website form 3)",
-    "membership_form": "done; Stripe tested only with a pretend Stripe, no parent account is created yet",
-    "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'. Android and iPhone builds succeed. app-screens.yml walks through the newest build on a simulated iPhone and Android phone (scripts: mobile/.maestro/screens.yaml and coach.yaml, pictures: release 'app-screens'). Nobody has installed them on a real phone yet. The simulator build needs its local signature ('-'), or iOS blocks the Keychain",
+    "membership_form": "done, creates or links the parent's account; Stripe tested only with a pretend Stripe",
+    "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'. Android and iPhone builds succeed. app-screens.yml walks through the newest build on a simulated iPhone and Android phone (scripts: mobile/.maestro/screens.yaml, coach.yaml and membership.yaml, pictures: release 'app-screens'). Nobody has installed them on a real phone yet. The simulator build needs its local signature ('-'), or iOS blocks the Keychain",
     "classes_trials_bookings": "done (Milestone 2): calendar, booking, cancel, move, weekly players",
     "coach_area": "done (Milestone 2): attendance, assessment, files",
-    "journey_and_offers": "done (Milestone 2); membership after payment is Milestone 3",
-    "notifications": "in the app and by email done, push not started",
-    "payments": "prepared, see membership_form"
+    "journey_and_offers": "done; paying makes a permanent member",
+    "notifications": "in the app and by email done; push is built but needs Expo, Firebase and Apple accounts",
+    "payments": "done (Milestone 3): app, website, at the club, requests, refunds, receipts. Real Stripe not tried yet",
+    "memberships": "done (Milestone 3): buy, renew, change, cancel, keep, reminders, session limit",
+    "website_forms_and_api_keys": "done (Milestone 3): link, embed code, API, docs/WEBSITE-FORMS.md",
+    "reports_and_export": "done (Milestone 3)",
+    "data_import": "done (Milestone 3): check, import in steps, invitations, undo; tested with made-up members",
+    "banners_and_announcements": "done (Milestone 3)",
+    "social_login": "built, needs keys: docs/GO-LIVE.md"
   },
   "database": {
     "default": "SQLite, backend/database/database.sqlite, tracked in Git with demo data",
@@ -80,16 +93,22 @@
       "pages, settings": "app texts and contact details",
       "verification_codes": "hashed one-time codes",
       "session_requests": "free session form",
-      "orders": "memberships sold on the website",
+      "orders": "membership forms from the website",
       "programmes": "classes and trials: coach, location, ages, level, places, free places, price, days, booking rules",
       "club_sessions": "one date of a programme, with seats_taken",
       "bookings": "player on a session; is_live is 1 or NULL for the unique index",
       "enrolments": "weekly players of a class",
       "assessments, assessment_files": "trial results and their files",
       "offers": "membership offers with an end date",
-      "notices": "messages for parents"
+      "notices": "messages for parents",
+      "memberships": "the plan of a player: period, state is worked out from the dates, Stripe subscription",
+      "payments": "every payment for a plan or booking, with method, reference and period",
+      "api_keys": "keys for forms on other websites, only their fingerprint",
+      "banners, announcements": "news from the club",
+      "push_tokens": "phones that want notifications",
+      "imports": "member files that were checked or imported"
     },
-    "ids": "PAR-, PLY-, COA-, TRL- (trial), BKG- (class booking), OFR- (offer), FRE- (free session) and ORD- (order) followed by the 6-digit row number",
+    "ids": "PAR-, PLY-, COA-, TRL- (trial), BKG- (class booking), OFR- (offer), FRE- (free session) ORD- (order), MEM- (membership) and PAY- (payment) followed by the 6-digit row number",
     "mysql": "XAMPP on the owner's laptop. php artisan data:mysql writes backend/database/tennisspelthorne.sql (tracked) from SQLite; --import loads it into the local MySQL and replaces what is there. DB_CONNECTION is the only line to change. See README section 5"
   },
   "environment": {
@@ -113,14 +132,14 @@
     "Every API change gets a feature test, including who is refused."
   ],
   "todo": [
-    "Test the membership form with the client's Stripe test keys and one real webhook.",
     "Test the app on a real iPhone and Android phone, including the photo picker and the keyboard.",
     "Run php artisan data:mysql --import once on XAMPP itself; so far tested with MariaDB 10.11.",
     "Set up the test server and an email account for real codes.",
     "Before the app stores: account deletion from inside the app (Apple requires it), final bundle identifiers, EAS project.",
     "TestFlight: add a signing and upload step to build-app.yml once the Apple Developer account exists.",
-    "Membership form: create or link the parent's account, and show the membership in the app.",
-    "Milestone 3: payments in the app, permanent membership after payment, push notifications, API keys, reports."
+    "With the client's Stripe test keys: buy, renew, refused card, refund and cancel, with a real webhook.",
+    "Set up Google, Apple, SMS and notifications with the client's accounts (docs/GO-LIVE.md) and try each on a real phone.",
+    "Trial import of the client's real member file on the test server."
   ],
   "open_questions": [
     "New name and logo, if they change.",
@@ -133,7 +152,8 @@
     "From which age may a child have their own login?",
     "Which consents and medical details have to be recorded and imported?",
     "How long before a class can a booking be cancelled? Built as a setting per class, 24 hours by default.",
-    "Payment gateway, and who owns the Apple and Google developer accounts."
+    "Payment gateway, and who owns the Apple and Google developer accounts.",
+    "Is one full calendar month's notice right for cancelling a monthly membership?"
   ],
   "history": [
     {
@@ -175,6 +195,10 @@
     {
       "date": "2026-12-30",
       "task": "Milestone 2: trials, classes, bookings, coach area, results, offers and messages in backend, Admin Panel and app. Sharp photos, checks and examples on every form, own demo Admin login."
+    },
+    {
+      "date": "2026-12-31",
+      "task": "Milestone 3: payments, permanent memberships, renewals, website booking form, embed code and API keys, banners, announcements, notifications, login with code, Google and Apple, reports with export, member import, in backend, website, Admin Panel and app."
     }
   ]
 }

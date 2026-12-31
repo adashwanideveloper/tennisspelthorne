@@ -5,6 +5,8 @@ Membership, trials, classes and booking platform. It has a public website, an ap
 - What is achieved and what is not: [`client.md`](client.md)
 - Install the test app on a phone: [`install_app_guide.md`](install_app_guide.md)
 - Requirements and build plan: [`instructions/docs`](instructions/docs)
+- Put the forms on another website: [`docs/WEBSITE-FORMS.md`](docs/WEBSITE-FORMS.md)
+- Accounts and keys for going live: [`docs/GO-LIVE.md`](docs/GO-LIVE.md)
 - Project state for developers: [`docs/PROJECT_CONTEXT.json`](docs/PROJECT_CONTEXT.json)
 
 ## Download the latest app
@@ -31,6 +33,10 @@ The links work without a login only while this repository is public.
 | --- | --- | --- |
 | ![Three-week calendar](docs/screenshots/app-book.png) | ![Booking ticket](docs/screenshots/app-ticket.png) | ![Trial result and membership offer](docs/screenshots/app-offer.png) |
 
+| Memberships | Buy a plan | Payment |
+| --- | --- | --- |
+| ![Memberships of the family](docs/screenshots/app-membership.png) | ![Plan, class and first day](docs/screenshots/app-buy.png) | ![Result of a payment](docs/screenshots/app-paid.png) |
+
 | Coach: sessions | Coach: trial result | Add a child |
 | --- | --- | --- |
 | ![Sessions of a coach](docs/screenshots/app-coach.png) | ![Assessment form](docs/screenshots/app-coach-result.png) | ![Child form](docs/screenshots/app-form.png) |
@@ -43,6 +49,10 @@ The links work without a login only while this repository is public.
 
 ![A player's journey from trial to membership](docs/screenshots/admin-journey.png)
 
+![Reports](docs/screenshots/admin-reports.png)
+
+![Payments](docs/screenshots/admin-payments.png)
+
 ## 1. Overview and folder structure
 
 | Folder | What it is |
@@ -54,19 +64,22 @@ The links work without a login only while this repository is public.
 | `backend/resources/brand/` | Name and logo of the whole project |
 | `mobile/` | iPhone and Android app (Expo SDK 58, React Native, TypeScript). Ready-made parts from [HeroUI Native](https://heroui.com), styled with Tailwind classes (Uniwind), Lucide icons, Figtree typeface |
 | `.github/workflows/` | `build-app.yml` builds the Android and iPhone app. `app-screens.yml` tries the newest build on a simulated iPhone and Android phone and takes pictures; start it by hand under **Actions** |
-| `docs/` | Project context and screenshots |
+| `docs/` | Guides for the website forms and for going live, project context, screenshots |
 | `instructions/` | Quotation, PRD and Milestone 1 build plan |
 
 **What works**
 
-- Website: home, group coaching with the free session form, memberships with their own sign-up pages, about, contact, terms, privacy policy, refunds. Card payment through Stripe once you add its keys.
-- Parents: register, verify by emailed code, log in, reset a password, edit the profile, accept the terms, unique Parent ID.
+- Website: home, group coaching with the free session form, memberships with their own sign-up pages, booking of trials and classes, about, contact, terms, privacy policy, refunds.
+- Parents: register, verify by emailed code, log in with a password, a code, Google or Apple, reset a password, edit the profile, accept the terms, unique Parent ID.
 - Children: one or more per parent, photo, sport, location, experience, emergency contact, unique Player ID, own login.
 - Trials and classes: a three-week calendar with free places, search by location, sport and time, only sessions for the child's age, booking with a Booking ID, cancel, move to another date.
-- The journey: registered, provisional member after booking a trial, then a membership offer or "journey closed" after the coach's result. The Admin makes a player an active member (automatic after payment in Milestone 3).
+- The journey: registered, provisional member after booking a trial, then a membership offer or "journey closed" after the coach's result, and an active member as soon as the plan is paid.
+- Memberships: Membership ID, class and coach, buy, renew, change, cancel, reminders before the end, and an end when nobody pays. Cards that renew by themselves with Stripe.
+- Payments: by card in the app and on the website, or at the club. Payment history and receipts for families, payment requests and refunds for the Admin.
 - Coaches in the app: own sessions, attendance, trial results with points, remarks and files (photo, video, PDF, Word).
-- Messages in the app and by email: booking, reminder, change, cancellation, trial result.
-- Admin Panel: dashboard, calendar, classes and trials (one date or every week), weekly players, bookings, trial results, parents, players, coaches, membership plans, memberships sold, free session requests, sports and locations, website and app texts. Add, edit, search, filter, activate and deactivate.
+- Messages in the app and by email: booking, reminder, change, cancellation, trial result, payment, renewal. Announcements and banners from the club.
+- Forms for other websites: free session, booking and membership, as a link, as embed code or through the API with a key.
+- Admin Panel: dashboard, reports with charts and Excel or CSV export, calendar, classes and trials, bookings, trial results, parents, players, coaches, members, payments, plans, sign-ups from the website, enquiries, import of up to 5,000 members, banners and messages, keys for other websites, sports and locations, website and app texts.
 
 **Demo logins** (fake people, created by the seeder; the password is `DEMO_PASSWORD` in `backend/.env`, by default `password`. The Admin has their own: `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`)
 
@@ -75,6 +88,10 @@ The links work without a login only while this repository is public.
 | Admin | `dev.ashwanitiwari@gmail.com`, password `123456789` | Admin Panel |
 | Parent with two children | `alex.morgan@example.com` | App |
 | Parent with a membership offer | `taylor.evans@example.com` | App |
+| Parent whose membership ends soon | `chris.nguyen@example.com` | App |
+| Player with an overdue payment | `dana.hughes@example.com` | App |
+| Family with an ended membership | `lena.kowalski@example.com` | App |
+| Family with a trial to pay | `priya.shah@example.com` | App |
 | Coach with a result to write | `rachel.stone@example.com` | App |
 | Child | `PLY-000020` (Mia Morgan) | App |
 | Deactivated parent (login is refused) | `jamie.walsh@example.com` | App |
@@ -85,9 +102,22 @@ The links work without a login only while this repository is public.
 
 - A trial or class has a coach, location, age group, level, number of places, price and booking rules. Weekly ones fill the calendar by themselves, 8 weeks ahead.
 - Parents see the next 21 days. How long before the start they can cancel or move is set for each class.
-- "First 5 places free, then paid" is set per trial date in the Admin Panel. The demo asks £10 after that, to be paid at the club. **Both numbers are examples until the client confirms them.**
+- "First 5 places free, then paid" is set per trial date in the Admin Panel. The demo asks £10 after that, by card or at the club. **Both numbers are examples until the client confirms them.**
 - Active members book classes without paying again. An offer is valid for 14 days; the Admin can change the date.
+- A plan can have a limit of sessions for each period. The app counts them.
+- A class can have a price for players without a membership. Empty = members only.
 - The numbers 21 days, 8 weeks and 14 days are in `backend/config/club.php` under `booking`.
+
+**How memberships and payments work**
+
+- A plan can be bought after a passed trial. When the money arrives, the player gets a Membership ID, the chosen weekly class and the status Active Member.
+- **Without Stripe keys, paying opens a demo page where no money moves**, so you can show everything. `PAYMENTS_DEMO=false` switches it off, and families then pay at the club. It never works on the live server.
+- Plans that do not renew by themselves are "Renewal due" 7 days before the end. After the end, the member keeps the places for 7 days ("Payment overdue"), then the membership ends.
+- Cancelling: a card that renews monthly has one full calendar month's notice, as in the refund policy. Other memberships end with the paid time. Until then the family can still change its mind.
+- The Admin can enter cash and bank transfers, send a payment request, refund, change and cancel.
+- These numbers are in `backend/config/club.php` under `membership`.
+
+**The demo dates get older.** Run `php artisan migrate:fresh --seed` on the day you show the demo, so that the "ends soon" and "overdue" examples are right. It deletes your local data.
 
 ## 2. Run it on your laptop (Windows, SQLite)
 
@@ -125,7 +155,7 @@ php artisan serve
 
 - Website: <http://localhost:8000>
 - Admin Panel: <http://localhost:8000/admin/> with `dev.ashwanitiwari@gmail.com` / `123456789`
-- Reminders: run `php artisan schedule:work` in a second window. It sends the reminders for trials and classes a day before
+- Reminders: run `php artisan schedule:work` in a second window. It sends the reminders for sessions and renewals, and ends memberships that ran out
 - API check: <http://localhost:8000/api/health> shows `{"status":"ok"}`
 
 Keep port 8000. Port 8081 belongs to Expo, and the app looks for the backend on 8000.
@@ -150,7 +180,11 @@ Settings and passwords live in two files on your own computer. Git ignores them,
 | | `DB_HOST` to `DB_PASSWORD` | Your MySQL login. The normal XAMPP values are already filled in |
 | | `APP_URL` | The address of the backend, for example `http://192.168.1.20:8000` when you test on a phone |
 | | `MAIL_…` | Your email account, to send real codes |
-| | `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Card payments, see section 6. Empty = the club arranges payment itself |
+| | `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Card payments, see section 6. Empty = a demo page where no money moves |
+| | `PAYMENTS_DEMO` | `false` = no demo page, families pay at the club |
+| | `GOOGLE_…`, `APPLE_CLIENT_ID` | Login with Google and Apple, see [`docs/GO-LIVE.md`](docs/GO-LIVE.md). Empty = no button |
+| | `SMS_DRIVER`, `TWILIO_…` | Login codes by text message. `log` writes them to the log file |
+| | `EXPO_PUSH`, `EXPO_ACCESS_TOKEN` | Notifications on phones, see [`docs/GO-LIVE.md`](docs/GO-LIVE.md) |
 | | `DEMO_PASSWORD` | Password of all demo parents, coaches and children |
 | | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | The Admin login of the demo. Not used in production |
 | `mobile/.env` | `EXPO_PUBLIC_API_URL` | Empty = finds your laptop by itself. Or the address of the backend, ending in `/api` |
@@ -345,7 +379,9 @@ Do not use `sqlite3 .dump`: its SQL does not run on MySQL. Player photos are fil
 | `/group-coaching` | Coaching times and the free session form |
 | `/membership`, `/membership/{plan}` | Plans, and the sign-up page of each plan |
 | `/about`, `/contact`, `/terms`, `/privacy-policy`, `/refund-policy` | Texts, edited in the Admin Panel |
-| `/order/{token}` | Thank-you page after signing up |
+| `/book`, `/book/{session}` | Book a trial or class |
+| `/embed/{enquiry\|booking\|membership}` | The forms for other websites, only with a key |
+| `/order/{token}`, `/payment/{token}` | Thank-you page and receipt |
 | `/product/{plan}` | Old address of a plan, forwards to the new one |
 
 The start texts in `backend/database/content/` come from the club's old website. They are copied into the database once. After that, edit them in the Admin Panel.
@@ -355,15 +391,15 @@ The start texts in `backend/database/content/` come from the club's old website.
 You need no products in Stripe. Name, price and billing period come from the plans in the Admin Panel.
 
 1. In the [Stripe Dashboard](https://dashboard.stripe.com), copy the **test** secret key (`sk_test_…`) into `STRIPE_SECRET` in `backend/.env`.
-2. Under **Developers > Webhooks**, add the endpoint `https://YOUR-DOMAIN/stripe/webhook` with these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`. Copy its signing secret (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
-3. Restart the backend, buy a plan with the test card `4242 4242 4242 4242`, any future date and any CVC. It has to show as **Paid** under **Memberships sold**.
+2. Under **Developers > Webhooks**, add the endpoint `https://YOUR-DOMAIN/stripe/webhook` with these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`, `charge.refunded`. Copy its signing secret (`whsec_…`) into `STRIPE_WEBHOOK_SECRET`.
+3. Restart the backend, buy a plan with the test card `4242 4242 4242 4242`, any future date and any CVC. It has to show as **Paid** under **Payments**.
 4. For real payments, switch Stripe to live mode, and repeat steps 1 and 2 with the live key.
 
 On your laptop, Stripe cannot reach the webhook. Payments are still confirmed, because the thank-you page asks Stripe itself. Later changes, such as a failed renewal, need the webhook.
 
 **For Stripe to approve the domain**, it looks for: what is sold and the price, contact details, terms, privacy policy, refund and cancellation policy, and `https`. The website has these pages. In Stripe, enter the new domain as the business website, and make the business name match `company` in `backend/config/site.php`.
 
-Refunds, cancellations and plan changes are done in the Stripe Dashboard.
+Refund, cancel and change plans in the Admin Panel, not in Stripe: then the family's membership, places and messages change with it.
 
 ### Go live
 
@@ -390,7 +426,7 @@ Only the `backend` folder goes to the server. It needs PHP 8.6, Composer, and My
    php artisan admin:create
    ```
 
-5. Add one cron job, which sends the reminders and keeps the calendar filled. Use your own path:
+5. Add one cron job, which sends the reminders, keeps the calendar filled and ends memberships that ran out. Use your own path:
 
    ```bash
    * * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1
@@ -398,6 +434,7 @@ Only the `backend` folder goes to the server. It needs PHP 8.6, Composer, and My
 
 6. Allow uploads of 50 MB, for the coaches' videos. `backend/public/.user.ini` does it on most hosting; otherwise set `upload_max_filesize` and `post_max_size` in the hosting panel.
 7. Build the app with `https://YOUR-DOMAIN/api`.
+8. Switch on what you have accounts for: [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
 
 In production, `--seed` adds the plans, texts and venues, but never the demo people. Delete the uploaded `database/database.sqlite` first if you use SQLite there, because it holds the demo logins.
 
@@ -410,7 +447,7 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | Who | Method and address | What it does |
 | --- | --- | --- |
 | Everyone | `GET /health` | Server check |
-| | `GET /options` | Sports and locations for the child form |
+| | `GET /options` | Sports, locations, ways to log in, and whether cards can be used |
 | | `GET /plans` | Plans on sale, with what each one includes |
 | | `GET /pages/{terms\|privacy\|refunds\|about\|contact\|coaching}` | App texts and contact details |
 | | `GET /photos/{player}` | Player photo, only with the signed link from a profile (6 hours) |
@@ -418,9 +455,13 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `POST /auth/verify`, `/auth/resend-code` | Confirm the email address |
 | | `POST /auth/login` | Parent and coach by email, child by Player ID |
 | | `POST /auth/forgot-password`, `/auth/reset-password` | New password by code |
+| | `POST /auth/login-code`, `/auth/login-with-code` | Log in with a code by email or text message |
+| | `POST /auth/login-with-ticket`, `/auth/apple` | Finish the login with Google, log in with Apple |
+| Other websites, with a key | `/forms/…` | The three forms, see [`docs/WEBSITE-FORMS.md`](docs/WEBSITE-FORMS.md) |
 | Parent, child or coach | `POST /auth/logout` | End this login |
 | | `GET /profile` | Own profile |
-| Parent or child | `GET /overview` | Next bookings, new messages, open offers |
+| | `POST /push-tokens` | This phone wants notifications |
+| Parent or child | `GET /overview` | Next bookings, new messages, offers, memberships, open payments, banners |
 | | `GET /bookings`, `/bookings/{id}` | Own bookings |
 | Parent | `PUT /profile` | Change details; a new email needs a code |
 | | `POST /profile/verify-email`, `/profile/accept-terms` | Confirm the new email, accept the terms |
@@ -433,6 +474,10 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `POST /bookings` | Book: `session_id`, `player_id`, `price_pence` (the price that was shown) |
 | | `POST /bookings/{id}/cancel`, `/bookings/{id}/move` | Cancel, or move to another `session_id` |
 | | `GET /children/{id}/journey` | Trial, result and membership offer |
+| | `GET POST /children/{id}/membership` | The membership and what can be bought; buy or renew: `plan_id`, `programme_id`, `starts_on`, `return_to` |
+| | `POST …/membership/change`, `…/cancel`, `…/keep` | Change the plan, cancel, take the cancellation back |
+| | `GET /payments`, `/payments/{id}` | Payments; one payment is checked with Stripe |
+| | `POST /payments/{id}/pay`, `/bookings/{id}/pay` | Address of the payment page |
 | | `GET /notices`, `POST /notices/read` | Messages |
 | Coach | `GET /coach/sessions`, `/coach/sessions/{id}` | Own sessions, and who is booked |
 | | `PUT /coach/bookings/{id}/attendance` | `present`, `absent`, `cancelled` or empty |
@@ -444,14 +489,21 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `GET POST /admin/parents`, `GET PUT /admin/parents/{id}` | Same for `/admin/players` and `/admin/coaches` |
 | | `PATCH /admin/{parents\|players\|coaches\|plans}/{id}/status` | Activate or deactivate |
 | | `POST /admin/players/{id}/photo` | Set a photo |
-| | `GET /admin/players/{id}/journey`, `PATCH …/stage`, `POST …/another-trial`, `PATCH …/offers/{id}` | A player's way to membership |
+| | `GET /admin/players/{id}/journey`, `POST …/another-trial`, `PATCH …/offers/{id}` | A player's way to membership |
 | | `GET POST /admin/programmes`, `GET PUT …/{id}`, `PATCH …/{id}/status` | Classes and trials |
 | | `POST /admin/programmes/{id}/players`, `DELETE …/players/{id}` | Weekly players of a class |
 | | `GET /admin/calendar`, `GET PUT …/{session}`, `POST …/{session}/cancel` | Dates in the calendar |
 | | `GET POST /admin/bookings`, `POST …/{id}/cancel`, `PUT …/{id}/{attendance\|paid\|assessment}` | Bookings |
 | | `GET /admin/assessments` | Trial results |
 | | `GET POST /admin/plans`, `PUT /admin/plans/{id}` | Membership plans |
-| | `GET /admin/orders`, `GET PUT /admin/orders/{id}` | Memberships sold on the website |
+| | `GET /admin/orders`, `GET PUT /admin/orders/{id}` | Membership forms from the website |
+| | `GET /admin/memberships`, `GET POST /admin/players/{id}/membership` | Members; one player's membership, give or renew a plan |
+| | `PATCH /admin/memberships/{id}`, `POST …/{change\|cancel\|keep}` | Edit, change, cancel |
+| | `GET /admin/payments`, `POST …/{id}/{paid\|refund\|cancel}` | Payments |
+| | `GET /admin/reports`, `GET /admin/export/{members\|bookings\|payments}` | Reports, Excel and CSV files |
+| | `GET POST /admin/imports`, `GET …/template`, `POST …/{id}/{step\|invite\|undo}` | Import of members |
+| | `GET POST /admin/banners`, `PUT DELETE …/{id}`, `POST …/{id}/image`, `GET POST /admin/announcements` | Banners and messages |
+| | `GET POST /admin/api-keys`, `PUT …/{id}`, `POST …/{id}/{renew\|revoke}` | Keys for other websites |
 | | `GET /admin/session-requests`, `PUT …/{id}` | Free session requests |
 | | `GET POST /admin/{sports\|locations}`, `PUT …/{id}` | Choices in the app |
 | | `GET /admin/content`, `PUT /admin/content/contact`, `PUT /admin/content/pages/{name}` | Website and app texts |
@@ -476,8 +528,10 @@ Errors have a `message`. Form errors (422) also have `errors` for each field. So
 | No code in the inbox | See "Where is the 6-digit code?" in section 2. |
 | "Too many tries" | Wait one minute, or `php artisan cache:clear` while developing. |
 | Admin Panel shows an old version | `npm run build` in `backend/admin/`, then reload the page. |
-| Card payment does not appear | `STRIPE_SECRET` is empty in `backend/.env`. Fill it in and restart. |
-| Paid, but the order stays "Not paid" | Check the endpoint and signing secret under Stripe > Developers > Webhooks. |
+| The payment page says "Demo payment" | `STRIPE_SECRET` is empty in `backend/.env`. Fill it in and restart. |
+| No button for Google or Apple | Their settings are empty in `backend/.env`. Apple only shows on iPhones. See [`docs/GO-LIVE.md`](docs/GO-LIVE.md). |
+| Everybody's membership has ended in the demo | The demo dates are old: `php artisan migrate:fresh --seed`. |
+| Paid at Stripe, but still "Waiting for payment" | Check the endpoint and signing secret under Stripe > Developers > Webhooks. |
 | No sessions in the calendar | The demo dates are old: `php artisan migrate:fresh --seed` makes new ones and deletes your data. With real data, check that the class is active under **Classes and trials**. |
 | No reminders | `php artisan schedule:work` on the laptop, the cron job on the server. |
 | Photo or video upload is refused | `php tools/php-setup.php`, then restart `php artisan serve`. |

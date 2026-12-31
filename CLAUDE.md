@@ -20,10 +20,13 @@
 - **App parts:** use HeroUI Native through the wrappers in `mobile/src/components` (`Button`, `Field`, `Rows`, `Toast`…), style with Tailwind class names (Uniwind), and add icons only to `mobile/src/icons.ts`. Do not install `@lodev09/react-native-true-sheet` (needed by HeroUI's BottomSheet and Select): it does not run in Expo Go, which the owner uses.
 - **App screens** load data with `useLoad` and change bookings only through the API; never work out places, prices or permissions in the app. New screens go into the right `Stack.Protected` group in `mobile/src/app/_layout.tsx`.
 - **Seats:** only `App\Services\Bookings` may change `seats_taken` or create bookings.
+- **Money and memberships:** only `App\Services\Payments` may change the status of a payment and only `App\Services\Memberships` a membership. A player's stage follows from them; nobody sets it by hand.
+- **Outside services** (Stripe, Google, Apple, Twilio, Expo) are optional: without keys the button or function is not there, and nothing breaks. Tests use `Http::fake` or the pretend Stripe, never the real service.
+- **Payment pages in the app** open through `mobile/src/lib/pay.ts`. The result is always read from the server, never from the link that opened the app.
 - **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version. `react-native-worklets`, `react-native-reanimated` and `react-native-gesture-handler` are only in `package.json` to hold them at the versions Expo expects; newer ones break the Android build.
 
 ## Before you finish a task
 
 1. `php artisan test` and `vendor/bin/pint` in `backend/`; `npm run build` in `backend/admin/`; `npx tsc --noEmit` in `mobile/` (for the parts you changed).
-2. Update the check marks in `client.md`, `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now).
+2. Update the check marks in `client.md`, `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now, and the endpoint list). `docs/WEBSITE-FORMS.md` and `docs/GO-LIVE.md` when the forms or the keys change.
 3. Check `git status`: `database.sqlite` and `tennisspelthorne.sql` tracked, `.env` not listed. Commit and push.
