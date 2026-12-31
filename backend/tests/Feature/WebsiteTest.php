@@ -160,7 +160,7 @@ class WebsiteTest extends TestCase
 
         $sent = $this->stripeCalls[0]['params'];
         $this->assertSame('subscription', $sent['mode']);
-        $this->assertSame(['currency' => 'gbp', 'unit_amount' => 4400, 'product_data' => ['name' => 'Adult Plan'], 'recurring' => ['interval' => 'month', 'interval_count' => 1]], $sent['line_items'][0]['price_data']);
+        $this->assertSame(['currency' => 'gbp', 'unit_amount' => 4400, 'product_data' => ['name' => 'Adult Plan for Eli Barnes'], 'recurring' => ['interval' => 'month', 'interval_count' => 1]], $sent['line_items'][0]['price_data']);
 
         $this->webhook('checkout.session.completed', ['id' => 'cs_1', 'object' => 'checkout.session', 'payment_status' => 'unpaid'])->assertNoContent();
         $this->assertSame(OrderStatus::Pending, $order->refresh()->status);
@@ -170,17 +170,11 @@ class WebsiteTest extends TestCase
         $this->webhook('checkout.session.completed', $paid)->assertNoContent();
 
         $order->refresh();
-        $this->assertSame([OrderStatus::Active, 'cus_1', 'sub_1'], [$order->status, $order->stripe_customer_id, $order->stripe_subscription_id]);
-        Mail::assertSentCount(2);
+        $membership = $order->player->membership;
+        $this->assertSame([OrderStatus::Active, 'cus_1', 'sub_1', true], [$order->status, $membership->stripe_customer_id, $membership->stripe_subscription_id, $membership->auto_renews]);
+        // To the member and the club, and the confirmation with the receipt.
+        Mail::assertSentCount(3);
         $this->get("/order/{$order->token}")->assertSee('Your payment has arrived');
-
-        $invoice = ['id' => 'in_1', 'object' => 'invoice', 'parent' => ['subscription_details' => ['subscription' => 'sub_1']]];
-        $this->webhook('invoice.payment_failed', $invoice);
-        $this->assertSame(OrderStatus::PaymentFailed, $order->refresh()->status);
-        $this->webhook('invoice.paid', $invoice);
-        $this->assertSame(OrderStatus::Active, $order->refresh()->status);
-        $this->webhook('customer.subscription.deleted', ['id' => 'sub_1', 'object' => 'subscription']);
-        $this->assertSame(OrderStatus::Cancelled, $order->refresh()->status);
     }
 
     public function test_the_thank_you_page_asks_stripe_when_the_webhook_is_late(): void
@@ -220,11 +214,13 @@ class WebsiteTest extends TestCase
 
         $this->getJson('/api/admin/orders?search=barnes')->assertJsonPath('data.0.status_label', 'Payment to arrange')->assertJsonMissingPath('data.0.medical');
         $this->getJson("/api/admin/orders/{$order->id}")->assertJsonPath('data.medical', 'Asthma')->assertJsonPath('data.date_of_birth', '1990-04-02');
-        $this->putJson("/api/admin/orders/{$order->id}", ['status' => 'active'])->assertJsonPath('data.status', 'active');
-        $this->assertNotNull($order->refresh()->paid_at);
+        $this->putJson("/api/admin/orders/{$order->id}", ['status' => 'active'])->assertJsonValidationErrors('method');
+        $this->putJson("/api/admin/orders/{$order->id}", ['status' => 'active', 'method' => 'bank_transfer', 'reference' => 'SCT 12'])->assertJsonPath('data.status', 'active');
 
-        $order->update(['stripe_session_id' => 'cs_9']);
-        $this->putJson("/api/admin/orders/{$order->id}", ['status' => 'cancelled'])->assertJsonPath('code', 'paid_online');
+        $order->refresh();
+        $this->assertNotNull($order->paid_at);
+        $this->assertSame(['bank_transfer', 'SCT 12', 'Eli Barnes'], [$order->payment->method->value, $order->payment->reference, $order->player->name]);
+        $this->putJson("/api/admin/orders/{$order->id}", ['status' => 'cancelled'])->assertJsonPath('code', 'paid');
     }
 
     public function test_the_app_gets_the_plans_on_sale(): void

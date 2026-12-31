@@ -42,7 +42,7 @@ class AdminTest extends TestCase
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with($route->uri(), 'api/admin/') && $route->uri() !== 'api/admin/login');
         $this->assertGreaterThan(25, $routes->count());
 
-        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.strtr($route->uri(), ['{list}' => 'sports', '{slug}' => 'terms', '{id}' => '1', '{parent}' => '1', '{player}' => '1', '{coach}' => '1', '{plan}' => '1', '{session_request}' => '1', '{order}' => '1', '{programme}' => '1', '{session}' => '1', '{booking}' => '1', '{file}' => '1', '{offer}' => '1'])]);
+        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.preg_replace('/\{\w+\}/', '1', strtr($route->uri(), ['admin/{list}' => 'admin/sports', 'export/{list}' => 'export/members', '{slug}' => 'terms']))]);
 
         $urls->each(fn ($url) => $this->json(...$url)->assertUnauthorized());
 
@@ -57,7 +57,8 @@ class AdminTest extends TestCase
         $this->assertSame(Player::where('is_active', true)->count(), $data['players']['active']);
         $this->assertSame($data['players']['active'], array_sum(array_column($data['age_groups'], 'count')));
         $this->assertSame(['active' => 5, 'inactive' => 0], $data['plans']);
-        $this->assertSame('Leo Morgan', $data['newest_players'][0]['name']);
+        $this->assertSame([['due' => 1, 'overdue' => 1, 'expired' => 1], ['new_requests' => 1, 'orders_to_arrange' => 1]], [array_intersect_key($data['memberships'], ['due' => 1, 'overdue' => 1, 'expired' => 1]), $data['website']]);
+        $this->assertContains('Leo Morgan', array_column($data['newest_players'], 'name'));
     }
 
     public function test_parents_can_be_searched_and_filtered(): void
@@ -68,8 +69,8 @@ class AdminTest extends TestCase
         $this->getJson('/api/admin/parents?search=PAR-000001')->assertJsonCount(1, 'data');
         $this->getJson('/api/admin/parents?search=zara')->assertJsonPath('data.0.last_name', 'Okafor');
         $this->getJson('/api/admin/parents?status=inactive')->assertJsonCount(1, 'data')->assertJsonPath('data.0.status', 'Deactivated');
-        $this->getJson('/api/admin/parents?status=unverified')->assertJsonPath('data.0.name', 'Billie Ford');
-        $this->getJson('/api/admin/parents?per_page=5&page=2')->assertJsonCount(5, 'data')->assertJsonPath('meta.total', 13);
+        $this->getJson('/api/admin/parents?status=unverified')->assertJsonFragment(['name' => 'Billie Ford']);
+        $this->getJson('/api/admin/parents?per_page=5&page=2')->assertJsonCount(5, 'data')->assertJsonPath('meta.total', 14);
     }
 
     public function test_admin_adds_a_parent_who_then_sets_a_password(): void

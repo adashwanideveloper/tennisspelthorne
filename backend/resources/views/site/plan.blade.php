@@ -1,16 +1,18 @@
-@php use App\Enums\BillingType; use App\Support\Money; @endphp
-@extends('site.layout')
+@php use App\Enums\BillingType; use App\Support\Money; use App\Support\SiteLink; @endphp
+@extends(App\Support\SiteLink::layout())
 @section('title', $plan->name)
 @section('main')
+@php($today = App\Models\Membership::today()->toDateString())
+@php($latest = App\Models\Membership::today()->addMonths(2)->toDateString())
 <div class="wide space beside">
     <article class="text">
-        <p><a href="{{ route('site.membership') }}">All plans</a></p>
+        <p><a href="{{ SiteLink::to('site.membership') }}">All plans</a></p>
         <h1>{{ $plan->name }}</h1>
         <p class="price big"><strong>{{ Money::show($plan->price_pence) }}</strong> {{ Money::period($plan->billing_type) }}</p>
         <ul class="ticks">@foreach ($plan->featureList() as $point)<li>{{ $point }}</li>@endforeach</ul>
         @if ($plan->description)<p>{{ $plan->description }}</p>@endif
         @if ($plan->billing_type !== BillingType::OneTime)
-            <p>This is a rolling membership. You pay in advance and can cancel with one full calendar month's notice. See <a href="{{ route('site.page', 'refund-policy') }}">refunds and cancellation</a>.</p>
+            <p>This is a rolling membership. You pay in advance and can cancel with one full calendar month's notice. See <a href="{{ route('site.page', 'refund-policy') }}" target="_blank">refunds and cancellation</a>.</p>
         @endif
     </article>
 
@@ -18,7 +20,7 @@
         <h2>Sign up</h2>
         @if (request()->boolean('cancelled'))<p class="notice">You left the payment page. Nothing has been charged.</p>@endif
         @include('site.problems')
-        <form method="post" action="{{ route('site.buy', $plan) }}">
+        <form method="post" action="{{ SiteLink::to('site.buy', ['plan' => $plan->slug]) }}">
             @csrf
             <div class="pair">
                 @include('site.field', ['name' => 'first_name', 'label' => "Player's first name", 'example' => 'Anna'])
@@ -39,6 +41,7 @@
                 @include('site.field', ['name' => 'emergency_name', 'label' => 'Emergency contact name', 'example' => 'Full name'])
                 @include('site.field', ['name' => 'emergency_phone', 'label' => 'Emergency contact phone', 'type' => 'tel', 'example' => '07700 900456'])
             </div>
+            @include('site.field', ['name' => 'starts_on', 'label' => 'Start date', 'type' => 'date', 'from' => $today, 'until' => $latest, 'value' => $today, 'hint' => 'From today up to two months ahead.'])
             @include('site.field', ['name' => 'medical', 'label' => 'Any medical conditions', 'type' => 'textarea', 'example' => 'For example: asthma, carries an inhaler', 'hint' => 'If there are no conditions, please enter none.'])
 
             <label class="tick"><input type="checkbox" name="photo_consent" value="1" @checked(old('photo_consent'))> <span>Photos of the player may be used in publicity or advertising for Tennis Focus Academy. (optional)</span></label>
@@ -49,7 +52,7 @@
 
             @if ($paysOnline)
                 <button class="button">Continue to payment</button>
-                <p class="hint">You pay {{ Money::show($plan->price_pence) }} {{ Money::period($plan->billing_type) }} by card on the secure page of Stripe. We never see your card number.</p>
+                <p class="hint">You pay {{ Money::show($plan->price_pence) }} {{ Money::period($plan->billing_type) }} by card on the secure page of Stripe. We never see your card number.@if ($isDemo) This is a demo: no money moves.@endif</p>
             @else
                 <button class="button">Sign up</button>
                 <p class="hint">Nothing is charged now. We will contact you to arrange the payment.</p>

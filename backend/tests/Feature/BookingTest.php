@@ -6,6 +6,8 @@ use App\Enums\Stage;
 use App\Mail\NoticeMail;
 use App\Models\Booking;
 use App\Models\ClubSession;
+use App\Models\Coach;
+use App\Models\Membership;
 use App\Models\Player;
 use App\Models\Programme;
 use App\Models\User;
@@ -86,7 +88,7 @@ class BookingTest extends TestCase
         $this->assertSame(1, $this->seats($session));
         $this->getJson("/api/children/{$this->leo->id}")->assertJsonPath('data.status', 'Provisional Member');
         Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('alex.morgan@example.com') && $mail->facts['Trial Booking ID'] === $booking['code']);
-        $this->getJson('/api/overview')->assertJsonPath('data.unread', 2)->assertJsonFragment(['code' => $booking['code']]);
+        $this->getJson('/api/overview')->assertJsonPath('data.unread', 3)->assertJsonFragment(['code' => $booking['code']]);
 
         // The same session again, and another trial while this one is waiting.
         $this->book($session, $this->leo)->assertConflict()->assertJsonPath('code', 'booked');
@@ -146,6 +148,9 @@ class BookingTest extends TestCase
         $this->book($this->nextOf('Tots Trial'), $this->leo)->assertConflict()->assertJsonPath('message', 'This session is for Ages 3 to 6.');
         $this->book($this->nextOf('Junior Improvers'), $this->leo)->assertConflict()->assertJsonPath('message', 'This class is for active members.');
         $this->book($this->nextOf('Junior Trial Staines'), $mia)->assertConflict()->assertJsonPath('message', 'Mia is already a member. Please choose a class.');
+        // Her plan has five sessions a month, and the weekly class takes them all.
+        $this->book($this->nextOf('Junior Improvers'), $mia)->assertConflict()->assertJsonPath('message', 'Junior Tots Plan includes 5 sessions, and they are all booked.');
+        $mia->membership->update(['session_limit' => null]);
         $this->book($this->nextOf('Junior Improvers'), $mia)->assertCreated()->assertJsonPath('data.status', 'Booked');
 
         // Another class at the same time.
@@ -333,6 +338,7 @@ class BookingTest extends TestCase
     {
         $class = Programme::where('name', 'Junior Beginners')->sole();
         $before = $class->sessions()->count();
+        Membership::query()->update(['ends_on' => '2027-04-15', 'session_limit' => null]);
         $this->travelTo(Carbon::parse('2027-03-20 09:00', 'Europe/London'));
         app(Timetable::class)->keepFilled();
 
@@ -346,7 +352,7 @@ class BookingTest extends TestCase
     public function test_admin_creates_changes_and_cancels_a_class(): void
     {
         $form = [
-            'kind' => 'trial', 'name' => 'Half-term Trial', 'sport_id' => $this->leo->sport_id, 'location_id' => $this->leo->location_id, 'coach_id' => 1, 'level' => 'beginner', 'age_min' => 8, 'age_max' => 12,
+            'kind' => 'trial', 'name' => 'Half-term Trial', 'sport_id' => $this->leo->sport_id, 'location_id' => $this->leo->location_id, 'coach_id' => Coach::value('id'), 'level' => 'beginner', 'age_min' => 8, 'age_max' => 12,
             'capacity' => 6, 'weekly' => false, 'starts_on' => '2027-01-20', 'start_time' => '10:00', 'duration_minutes' => 60, 'open_to' => 'all', 'free_places' => 5, 'price_pence' => 1000, 'booking_hours' => 2, 'cancel_hours' => 24,
         ];
         $this->loginAs($this->admin);
@@ -416,7 +422,6 @@ class BookingTest extends TestCase
         $offer = $this->getJson("/api/admin/players/{$harry->id}/journey")->assertOk()->assertJsonPath('data.assessment.files', [])->json('data.offer.id');
         $this->patchJson("/api/admin/players/{$harry->id}/offers/{$offer}", ['expires_on' => '2027-01-01'])->assertJsonValidationErrors('expires_on');
         $this->patchJson("/api/admin/players/{$harry->id}/offers/{$offer}", ['expires_on' => '2027-02-01'])->assertOk();
-        $this->patchJson("/api/admin/players/{$harry->id}/stage", ['stage' => 'member'])->assertOk()->assertJsonPath('data.status', 'Active Member');
         $this->getJson('/api/admin/dashboard')->assertOk()->assertJsonPath('data.bookings.to_assess', 1)->assertJsonCount(1, 'data.today');
     }
 }

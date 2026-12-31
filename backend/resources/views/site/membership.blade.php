@@ -1,4 +1,4 @@
-@extends('site.layout')
+@extends(App\Support\SiteLink::layout())
 @section('title', 'Membership')
 @section('main')
 <div class="wide space">
@@ -9,6 +9,6 @@
     @else
         @include('site.plans', ['full' => true])
     @endif
-    <p>Not sure yet? <a href="{{ route('site.coaching') }}#free-session">Book a free session</a> first.</p>
+    <p>Not sure yet? <a href="{{ App\Support\SiteLink::to('site.book') }}">Book a trial</a> first.</p>
 </div>
 @endsection

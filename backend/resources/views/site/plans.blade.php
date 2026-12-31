@@ -3,7 +3,7 @@
 <ul class="plans">
     @foreach ($plans as $plan)
         <li>
-            <h3><a href="{{ route('site.plan', $plan) }}">{{ $plan->name }}</a></h3>
+            <h3><a href="{{ App\Support\SiteLink::to('site.plan', ['plan' => $plan->slug]) }}">{{ $plan->name }}</a></h3>
             <p class="price"><strong>{{ Money::show($plan->price_pence) }}</strong> {{ Money::period($plan->billing_type) }}</p>
             @if ($full ?? false)
                 <ul class="ticks">@foreach ($plan->featureList() as $point)<li>{{ $point }}</li>@endforeach</ul>
