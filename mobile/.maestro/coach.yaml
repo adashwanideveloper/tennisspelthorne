@@ -10,9 +10,10 @@ appId: com.spelthornecommunitytennis.app
     clearKeychain: true
 - extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
 - runFlow: connect.yaml
-# GitHub's computers can lose typed letters. Then once more from the start.
-- runFlow:
-    when: { visible: 'Server address' }
+# GitHub's computers can lose typed letters or answer too late. Then again from the start.
+- repeat:
+    times: 3
+    while: { visible: 'Server address' }
     commands:
       - launchApp
       - extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
