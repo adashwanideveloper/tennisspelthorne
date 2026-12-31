@@ -106,6 +106,7 @@ export type SessionRequest = {
   heard_from: string | null;
   status: 'new' | 'contacted' | 'booked' | 'closed';
   notes: string | null;
+  source: string | null;
   created_at: string;
 };
 
@@ -122,6 +123,9 @@ export type Order = {
   status: 'pending' | 'requested' | 'active' | 'payment_failed' | 'cancelled';
   status_label: string;
   paid_online: boolean;
+  player_id: number | null;
+  source: string | null;
+  starts_on: string | null;
   created_at: string;
 };
 
@@ -141,7 +145,7 @@ export type OrderDetail = Order & {
 };
 
 export type Kind = 'trial' | 'class';
-export type Stage = 'registered' | 'provisional' | 'offered' | 'closed' | 'member';
+export type Stage = 'registered' | 'provisional' | 'offered' | 'closed' | 'member' | 'lapsed';
 export type Attendance = 'present' | 'absent' | 'cancelled';
 
 /** A class or trial, once or every week. */
@@ -246,4 +250,68 @@ export type Journey = {
   trial: Booking | null;
   assessment: Assessment | null;
   offer: { id: number; code: string; level: string; expires_on: string; has_expired: boolean } | null;
+};
+
+export type MembershipState = 'upcoming' | 'active' | 'due' | 'overdue' | 'expired' | 'cancelled';
+export type ClassFacts = { id: number; name: string; level: string; days: string; times: string; location: string; coach: string | null };
+
+/** The permanent membership of a player. */
+export type Membership = {
+  id: number;
+  code: string;
+  player: { id: number; code: string; name: string; first_name: string };
+  plan_id: number;
+  plan: string;
+  price: string;
+  period: string;
+  state: MembershipState;
+  status: string;
+  is_running: boolean;
+  level: string | null;
+  level_name: string | null;
+  starts_on: string;
+  ends_on: string;
+  auto_renews: boolean;
+  cancelled: boolean;
+  last_day: string | null;
+  next_plan: string | null;
+  session_limit: number | null;
+  sessions_used: number | null;
+  classes: ClassFacts[];
+};
+
+export type Payment = {
+  id: number;
+  code: string;
+  description: string;
+  player: { id: number; code: string; name: string } | null;
+  payer: string;
+  email: string | null;
+  amount_pence: number;
+  amount: string;
+  status: 'pending' | 'paid' | 'failed' | 'refunded' | 'cancelled';
+  status_label: string;
+  is_open: boolean;
+  method: string | null;
+  method_label: string | null;
+  reference: string | null;
+  period_from: string | null;
+  period_to: string | null;
+  paid_at: string | null;
+  refunded_at: string | null;
+  created_at: string;
+  path: string;
+};
+
+/** Plan, payments and bookings of one player. */
+export type PlayerMembership = {
+  membership: Membership | null;
+  last_day_if_cancelled: string | null;
+  offer: { level: string; expires_on: string | null } | null;
+  pays_online: boolean;
+  plans: { id: number; name: string; price: string; period: string }[];
+  classes: ClassFacts[];
+  payments: Payment[];
+  bookings: Booking[];
+  attendance: { present: number; absent: number };
 };

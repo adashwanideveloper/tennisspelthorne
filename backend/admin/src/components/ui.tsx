@@ -21,11 +21,12 @@ export function Avatar({ name, id, photo, size }: { name: string; id: number; ph
   return photo ? <img className={className} src={photo} alt="" /> : <span className={className} aria-hidden="true">{initials(name)}</span>;
 }
 
-const OFF = ['Deactivated', 'Switched off', 'Cancelled', 'Closed', 'Journey Closed', 'Not Approved', 'Missed'];
-const WAITING = ['Not verified', 'New', 'Payment to arrange', 'Not paid', 'Provisional Member', 'Membership Offered', 'Assessment Pending', 'Trial Place Reserved'];
+const OFF = ['Deactivated', 'Switched off', 'Cancelled', 'Closed', 'Journey Closed', 'Not Approved', 'Missed', 'Expired', 'Membership Expired', 'Refunded', 'Ended', 'Stopped', 'Taken back'];
+const WAITING = ['Not verified', 'New', 'Payment to arrange', 'Not paid', 'Provisional Member', 'Membership Offered', 'Assessment Pending', 'Trial Place Reserved', 'Renewal due', 'Waiting for payment', 'Starts soon', 'Planned', 'Not finished'];
+const BAD = ['Payment failed', 'Payment overdue', 'Failed'];
 
 export function Status({ text }: { text: string }) {
-  const tone = OFF.includes(text) ? 'off' : WAITING.includes(text) ? 'wait' : text === 'Payment failed' ? 'bad' : 'on';
+  const tone = OFF.includes(text) ? 'off' : WAITING.includes(text) ? 'wait' : BAD.includes(text) ? 'bad' : 'on';
   return <span className={`status ${tone}`}>{text}</span>;
 }
 

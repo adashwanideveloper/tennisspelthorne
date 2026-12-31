@@ -3,13 +3,15 @@ import { Link, useParams } from 'react-router-dom';
 import { api, ApiError, useApi } from '../api';
 import { Avatar, Confirm, Icon, Loading, Problem, surface, useToast } from '../components/ui';
 import { date, genders, phone } from '../format';
-import type { AdminPlayer } from '../types';
+import type { AdminPlayer, PlayerMembership } from '../types';
 import { JourneyPanel } from './JourneyPanel';
+import { MembershipPanel, PlayerHistory } from './MembershipPanel';
 import { PlayerForm } from './PlayerForm';
 
 export function PlayerDetail() {
   const { id } = useParams();
   const { data, error, reload } = useApi<{ data: AdminPlayer }>(`/players/${id}`);
+  const plan = useApi<{ data: PlayerMembership }>(`/players/${id}/membership`);
   const [open, setOpen] = useState<'edit' | 'status' | null>(null);
   const [uploading, setUploading] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -17,6 +19,10 @@ export function PlayerDetail() {
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
   const player = data.data;
+  const reloadAll = () => {
+    reload();
+    plan.reload();
+  };
 
   const upload = async (photo: File) => {
     const form = new FormData();
@@ -52,7 +58,9 @@ export function PlayerDetail() {
         </div>
       </header>
 
-      <JourneyPanel player={player} onChange={reload} />
+      {plan.error && <Problem message={plan.error} retry={plan.reload} />}
+      {plan.data && <MembershipPanel player={player} data={plan.data.data} onChange={reloadAll} />}
+      <JourneyPanel player={player} onChange={reloadAll} />
 
       <div className="split even">
         <section className="panel">
@@ -82,6 +90,8 @@ export function PlayerDetail() {
         </section>
       </div>
 
+      {plan.data && <PlayerHistory data={plan.data.data} onChange={reloadAll} />}
+
       {open === 'edit' && <PlayerForm player={player} onClose={() => setOpen(null)} onSaved={reload} />}
       {open === 'status' && (
         <Confirm
@@ -93,7 +103,7 @@ export function PlayerDetail() {
           onConfirm={async () => {
             await api('PATCH', `/players/${player.id}/status`, { is_active: !player.is_active });
             toast(player.is_active ? 'Player deactivated' : 'Player activated');
-            reload();
+            reloadAll();
           }}
         />
       )}

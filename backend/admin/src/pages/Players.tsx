@@ -26,7 +26,7 @@ export function Players() {
         <Filter label="Any location" value={params.get('location_id')} onChange={(location_id) => set({ location_id })} options={(locations.data?.data ?? []).map((item) => [String(item.id), item.name])} />
         <Filter label="Any age" value={ages} options={AGES} onChange={(value) => set({ age_min: value?.split('-')[0] ?? null, age_max: value?.split('-')[1] ?? null })} />
         <Filter label="Any status" value={params.get('status')} onChange={(status) => set({ status })} options={[['active', 'Active'], ['inactive', 'Deactivated']]} />
-        <Filter label="Any step" value={params.get('stage')} onChange={(stage) => set({ stage })} options={[['registered', 'Player Registered'], ['provisional', 'Provisional Member'], ['offered', 'Membership Offered'], ['closed', 'Journey Closed'], ['member', 'Active Member']]} />
+        <Filter label="Any step" value={params.get('stage')} onChange={(stage) => set({ stage })} options={[['registered', 'Player Registered'], ['provisional', 'Provisional Member'], ['offered', 'Membership Offered'], ['closed', 'Journey Closed'], ['member', 'Active Member'], ['lapsed', 'Membership Expired']]} />
       </div>
 
       {error ? <Problem message={error} retry={reload} /> : !data ? <Loading /> : data.data.length === 0 ? (

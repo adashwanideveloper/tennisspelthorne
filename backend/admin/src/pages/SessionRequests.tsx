@@ -58,6 +58,7 @@ export function SessionRequests() {
             <div><dt>Experience</dt><dd>{open.experience}</dd></div>
             <div><dt>Convenient days</dt><dd>{open.days}</dd></div>
             <div><dt>Message</dt><dd className="text">{open.message ?? 'None'}</dd></div>
+            {open.source && <div><dt>From</dt><dd>{open.source}</dd></div>}
             <div><dt>Heard about us</dt><dd>{open.heard_from ?? 'Not given'}</dd></div>
           </dl>
           <Select label="Status" name="status" defaultValue={open.status} options={STATUSES} />

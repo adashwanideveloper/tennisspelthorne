@@ -5,6 +5,7 @@ import { PageHead } from '../components/list';
 import { Avatar, Choice, Confirm, FormDrawer, Icon, Input, Loading, Problem, Select, Status, TextArea, useToast } from '../components/ui';
 import { day, monday, phone } from '../format';
 import type { Assessment, Attendance, Kind, RosterBooking, Session } from '../types';
+import { BookingPaid } from './Payments';
 import { PlayerPicker, useChoices } from './PlayerPicker';
 import { LEVELS, withCurrent } from './ProgrammeForm';
 
@@ -16,6 +17,7 @@ export function SessionPage() {
   const { data, error, reload } = useApi<{ data: { session: Session; bookings: RosterBooking[] } }>(`/calendar/${id}`);
   const [open, setOpen] = useState<'edit' | 'cancel' | 'player' | null>(null);
   const [assessing, setAssessing] = useState<RosterBooking | null>(null);
+  const [paying, setPaying] = useState<RosterBooking | null>(null);
   const [cancelling, setCancelling] = useState<RosterBooking | null>(null);
   const { coaches } = useChoices();
   const toast = useToast();
@@ -67,7 +69,7 @@ export function SessionPage() {
                   <td className="row-actions">
                     {booking.is_live && (
                       <>
-                        {booking.owes_payment && <button className="button small" onClick={() => act(api('PUT', `/bookings/${booking.id}/paid`, { paid: true }), 'Marked as paid')}>Paid</button>}
+                        {booking.owes_payment && <button className="button small" onClick={() => setPaying(booking)}>Paid</button>}
                         {session.can_mark && !booking.assessment && (
                           <span className="segment" role="group" aria-label={`Attendance of ${booking.player.name}`}>
                             {(['present', 'absent'] as const).map((value) => (
@@ -115,6 +117,7 @@ export function SessionPage() {
           reload();
         }} />
       )}
+      {paying && <BookingPaid booking={paying} onClose={() => setPaying(null)} onSaved={reload} />}
       {cancelling && (
         <Confirm title={`Cancel the booking of ${cancelling.player.name}?`} text="The place is free again and the family gets a message." action="Cancel booking" danger onClose={() => setCancelling(null)} onConfirm={async () => {
           await api('POST', `/bookings/${cancelling.id}/cancel`);

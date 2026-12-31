@@ -10,17 +10,23 @@ import { Calendar } from './pages/Calendar';
 import { Coaches } from './pages/Coaches';
 import { Content } from './pages/Content';
 import { Dashboard } from './pages/Dashboard';
+import { ImportMembers } from './pages/ImportMembers';
 import { Lists } from './pages/Lists';
 import { Login } from './pages/Login';
+import { Members } from './pages/Members';
+import { News } from './pages/News';
 import { Orders } from './pages/Orders';
 import { ParentDetail } from './pages/ParentDetail';
 import { Parents } from './pages/Parents';
+import { Payments } from './pages/Payments';
 import { Plans } from './pages/Plans';
 import { PlayerDetail } from './pages/PlayerDetail';
 import { Players } from './pages/Players';
 import { ProgrammeDetail, Programmes } from './pages/Programmes';
+import { Reports } from './pages/Reports';
 import { SessionPage } from './pages/SessionPage';
 import { SessionRequests } from './pages/SessionRequests';
+import { WebsiteForms } from './pages/WebsiteForms';
 import './styles.css';
 
 function App() {
@@ -56,6 +62,12 @@ function App() {
           <Route path="players" element={<Players />} />
           <Route path="players/:id" element={<PlayerDetail />} />
           <Route path="coaches" element={<Coaches />} />
+          <Route path="import" element={<ImportMembers />} />
+          <Route path="members" element={<Members />} />
+          <Route path="payments" element={<Payments />} />
+          <Route path="news" element={<News />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="forms" element={<WebsiteForms />} />
           <Route path="plans" element={<Plans />} />
           <Route path="orders" element={<Orders />} />
           <Route path="free-sessions" element={<SessionRequests />} />

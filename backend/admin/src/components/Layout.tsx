@@ -5,9 +5,10 @@ import { Icon, Logo } from './ui';
 
 const MENU: [string, [string, string][]][] = [
   ['', [['/', 'Dashboard'], ['/calendar', 'Calendar'], ['/classes', 'Classes and trials'], ['/bookings', 'Bookings'], ['/results', 'Trial results']]],
-  ['People', [['/parents', 'Parents'], ['/players', 'Players'], ['/coaches', 'Coaches']]],
-  ['Memberships', [['/plans', 'Plans'], ['/orders', 'Sold on the website'], ['/free-sessions', 'Free session requests']]],
-  ['Settings', [['/lists', 'Sports and locations'], ['/content', 'Website and app texts']]],
+  ['People', [['/parents', 'Parents'], ['/players', 'Players'], ['/coaches', 'Coaches'], ['/import', 'Import members']]],
+  ['Memberships', [['/members', 'Members'], ['/payments', 'Payments'], ['/plans', 'Plans'], ['/orders', 'Sold on the website']]],
+  ['Club', [['/free-sessions', 'Free session requests'], ['/news', 'Banners and messages'], ['/reports', 'Reports']]],
+  ['Settings', [['/lists', 'Sports and locations'], ['/content', 'Website and app texts'], ['/forms', 'Website forms and keys']]],
 ];
 
 export function Layout() {

@@ -63,6 +63,18 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   throw new ApiError(message, response.status, fields);
 }
 
+/** Saves a file from the server, such as a list for Excel. */
+export async function download(path: string) {
+  const response = await fetch(`/api/admin${path}`, { headers: { Authorization: `Bearer ${session.token}` } }).catch(() => null);
+  if (!response?.ok) throw new ApiError('The file could not be made. Please try again.', response?.status ?? 0);
+
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = /filename="?([^";]+)/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? 'list.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+}
+
 /** Loads data for a page and keeps the previous result on screen while a new one loads. */
 export function useApi<T>(path: string) {
   const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: true });

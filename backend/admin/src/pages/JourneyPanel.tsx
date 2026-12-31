@@ -7,12 +7,12 @@ import type { AdminPlayer, Journey } from '../types';
 import { Files } from './SessionPage';
 
 const STEPS = ['Registered', 'Trial', 'Result', 'Member'];
-const STEP = { registered: 0, provisional: 1, offered: 2, closed: 2, member: 3 };
+const STEP = { registered: 0, provisional: 1, offered: 2, closed: 2, member: 3, lapsed: 3 };
 
 /** From registration to membership: the trial, its result, the offer, and what the club can do now. */
 export function JourneyPanel({ player, onChange }: { player: AdminPlayer; onChange: () => void }) {
   const { data, reload } = useApi<{ data: Journey }>(`/players/${player.id}/journey`);
-  const [open, setOpen] = useState<'member' | 'registered' | 'trial' | 'offer' | null>(null);
+  const [open, setOpen] = useState<'trial' | 'offer' | null>(null);
   const toast = useToast();
   const journey = data?.data;
   const done = (message: string) => {
@@ -27,13 +27,10 @@ export function JourneyPanel({ player, onChange }: { player: AdminPlayer; onChan
         <h2>Journey</h2>
         <div className="actions">
           {(player.stage === 'closed' || player.stage === 'offered') && <button className="button small" onClick={() => setOpen('trial')}>Allow another trial</button>}
-          {player.stage === 'member'
-            ? <button className="button small" onClick={() => setOpen('registered')}>End membership</button>
-            : <button className="button small primary" onClick={() => setOpen('member')}>Make active member</button>}
         </div>
       </div>
       <ol className="steps">
-        {STEPS.map((step, index) => <li key={step} className={index < STEP[player.stage] ? 'done' : index === STEP[player.stage] ? 'now' : ''} aria-current={index === STEP[player.stage] ? 'step' : undefined}>{index === 2 && player.stage === 'closed' ? 'Closed' : step}</li>)}
+        {STEPS.map((step, index) => <li key={step} className={index < STEP[player.stage] ? 'done' : index === STEP[player.stage] ? 'now' : ''} aria-current={index === STEP[player.stage] ? 'step' : undefined}>{index === 2 && player.stage === 'closed' ? 'Closed' : index === 3 && player.stage === 'lapsed' ? 'Expired' : step}</li>)}
       </ol>
       {journey && (journey.trial || journey.assessment) && (
         <dl className="facts">
@@ -45,14 +42,8 @@ export function JourneyPanel({ player, onChange }: { player: AdminPlayer; onChan
           {journey.offer && <div><dt>Offer</dt><dd>{journey.offer.level} level, {journey.offer.code}<small>{journey.offer.has_expired ? 'Ended' : 'Valid until'} {date(journey.offer.expires_on)} <button className="link" onClick={() => setOpen('offer')}>Change date</button></small></dd></div>}
         </dl>
       )}
-      {journey && !journey.trial && !journey.assessment && <p className="note">No trial yet. The parent can book one in the app, or you can add the player in the calendar.</p>}
+      {journey && !journey.trial && !journey.assessment && <p className="note">{player.stage === 'member' || player.stage === 'lapsed' ? 'Became a member without a trial in this system.' : 'No trial yet. The parent can book one in the app, or you can add the player in the calendar.'}</p>}
 
-      {(open === 'member' || open === 'registered') && (
-        <Confirm title={open === 'member' ? `Make ${player.name} an active member?` : `End the membership of ${player.name}?`} text={open === 'member' ? 'The player can book classes for members.' : 'The player can no longer book classes for members. Places that are booked stay booked.'} action={open === 'member' ? 'Make active member' : 'End membership'} danger={open === 'registered'} onClose={() => setOpen(null)} onConfirm={async () => {
-          await api('PATCH', `/players/${player.id}/stage`, { stage: open });
-          done(open === 'member' ? 'Now an active member' : 'Membership ended');
-        }} />
-      )}
       {open === 'trial' && (
         <Confirm title={`Allow another trial for ${player.name}?`} text="The family gets a message and can book a new trial. An open offer ends." action="Allow another trial" onClose={() => setOpen(null)} onConfirm={async () => {
           await api('POST', `/players/${player.id}/another-trial`);

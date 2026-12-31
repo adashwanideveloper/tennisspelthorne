@@ -14,6 +14,7 @@ const HOURS: [string, string][] = [['0', 'Until the start'], ['2', '2 hours befo
 export function ProgrammeForm({ programme, onClose, onSaved }: { programme?: Programme; onClose: () => void; onSaved: (programme: Programme) => void }) {
   const toast = useToast();
   const choices = useChoices();
+  const [openTo, setOpenTo] = useState(programme?.open_to ?? 'members');
   const [kind, setKind] = useState<Kind>(programme?.kind ?? 'trial');
   const [weekly, setWeekly] = useState(programme?.weekly ?? true);
   const hours = (value: number | undefined) => (value === undefined || HOURS.some(([key]) => key === String(value)) ? HOURS : [...HOURS, [String(value), `${value} hours before`] as [string, string]]);
@@ -33,7 +34,7 @@ export function ProgrammeForm({ programme, onClose, onSaved }: { programme?: Pro
         onSaved(data);
       }}
     >
-      <Choice label="What is it?" name="kind" value={kind} onChange={(value) => setKind(value as Kind)} options={[['trial', 'Beginner trial'], ['class', 'Class for members']]} />
+      <Choice label="What is it?" name="kind" value={kind} onChange={(value) => setKind(value as Kind)} options={[['trial', 'Beginner trial'], ['class', 'Class']]} />
       <Input label="Name" name="name" placeholder={kind === 'trial' ? 'Junior Trial' : 'Junior Beginners'} defaultValue={programme?.name} maxLength={120} />
       <TextArea label="Description" name="description" placeholder="What happens, and what to bring" defaultValue={programme?.description ?? ''} hint="Parents read this in the app." maxLength={1000} optional />
       <div className="pair">
@@ -61,13 +62,16 @@ export function ProgrammeForm({ programme, onClose, onSaved }: { programme?: Pro
       </div>
       <div className="pair">
         <Input label="Places" name="capacity" type="number" min={1} max={200} placeholder="10" defaultValue={programme?.capacity} />
-        {kind === 'class' && <Select label="Who can book" name="open_to" defaultValue={programme?.open_to ?? 'members'} options={[['members', 'Active members'], ['all', 'Everyone']]} />}
+        {kind === 'class' && <Select label="Who can book" name="open_to" value={openTo} onChange={(event) => setOpenTo(event.target.value as Programme['open_to'])} options={[['members', 'Active members'], ['all', 'Everyone']]} />}
       </div>
       {kind === 'trial' && (
         <div className="pair">
           <Input label="Free places" name="free_places" type="number" min={0} max={200} placeholder="5" defaultValue={programme ? (programme.free_places ?? '') : 5} hint="On each date. Empty: all are free." optional />
-          <Input label="Price after that" name="price" inputMode="decimal" placeholder="10.00" defaultValue={programme?.price_pence ? (programme.price_pence / 100).toFixed(2) : ''} hint="In pounds, paid at the club." optional />
+          <Input label="Price after that" name="price" inputMode="decimal" placeholder="10.00" defaultValue={programme?.price_pence ? (programme.price_pence / 100).toFixed(2) : ''} hint="In pounds. Paid online or at the club." optional />
         </div>
+      )}
+      {kind === 'class' && openTo === 'all' && (
+        <Input label="Price for guests" name="price" inputMode="decimal" placeholder="8.00" defaultValue={programme?.price_pence ? (programme.price_pence / 100).toFixed(2) : ''} hint="In pounds for each session. Members pay nothing. Empty: free for everyone." optional />
       )}
       <h3>Booking rules for parents</h3>
       <div className="pair">

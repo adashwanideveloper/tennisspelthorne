@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Paged } from '../types';
-import { Icon } from './ui';
+import { download } from '../api';
+import { Icon, useToast } from './ui';
 
 /** Search text, filters and page number live in the address bar, so Back returns to the same list. */
 export function useListQuery() {
@@ -70,4 +71,22 @@ export function PageHead({ title, sub, children }: { title: string; sub?: ReactN
 
 export function Empty({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return <div className="empty"><h2>{title}</h2><p>{text}</p>{children}</div>;
+}
+
+/** The list on the screen, with its filters, as a file. */
+export function Export({ list, query }: { list: 'members' | 'bookings' | 'payments'; query: string }) {
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  const save = async (format: 'xlsx' | 'csv') => {
+    setBusy(true);
+    await download(`/export/${list}?${query ? `${query.slice(1)}&` : ''}format=${format}`).catch((e: Error) => toast(e.message));
+    setBusy(false);
+  };
+
+  return (
+    <>
+      <button className="button" onClick={() => save('xlsx')} disabled={busy}>Save for Excel</button>
+      <button className="button" onClick={() => save('csv')} disabled={busy}>Save as CSV</button>
+    </>
+  );
 }
