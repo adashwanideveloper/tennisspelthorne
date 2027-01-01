@@ -1,5 +1,5 @@
 @php use App\Enums\PaymentStatus; use App\Services\Payments; use App\Support\Money; @endphp
-@extends('site.layout')
+@extends('site.layout', ['plain' => true])
 @section('title', 'Payment '.$payment->code)
 @section('private', '1')
 @section('main')

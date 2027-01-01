@@ -1,0 +1,33 @@
+# Logs in on the welcome screen. Used by the other files here. WHO is the email address, THERE is a text of the first screen after it.
+appId: com.spelthornecommunitytennis.app
+---
+- tapOn: 'Log in'
+- extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
+- tapOn: 'Email or Player ID'
+- inputText: ${WHO}
+- tapOn: 'Password'
+- inputText: 'password'
+- waitForAnimationToEnd
+- takeScreenshot: 05-login
+- pressKey: Enter
+- extendedWaitUntil: { visible: '${THERE}|Not Now|Please fill in your password.|We cannot reach.*|These details do not match.*', timeout: 60000 }
+# GitHub's computers can lose typed letters, or be so slow that the login takes too long. Then again.
+- repeat:
+    times: 3
+    while: { visible: 'Please fill in your password.|We cannot reach.*|These details do not match.*' }
+    commands:
+      - tapOn: 'Password'
+      - eraseText: 20
+      - inputText: 'password'
+      - extendedWaitUntil: { visible: 'never shown', timeout: 5000, optional: true }
+      - pressKey: Enter
+      - extendedWaitUntil: { visible: '${THERE}|Not Now', timeout: 40000, optional: true }
+# iPhones offer to save the password, a moment after the next screen appears. On a slow computer even later.
+- extendedWaitUntil: { visible: '${THERE}|Not Now', timeout: 40000 }
+- tapOn: { text: 'Not Now', optional: true }
+- extendedWaitUntil: { visible: '${THERE}', timeout: 20000 }
+- runFlow:
+    when: { platform: iOS }
+    commands:
+      - extendedWaitUntil: { visible: 'Not Now', timeout: 20000, optional: true }
+      - tapOn: { text: 'Not Now', optional: true }

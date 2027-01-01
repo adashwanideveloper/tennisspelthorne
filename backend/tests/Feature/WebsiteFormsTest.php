@@ -129,7 +129,9 @@ class WebsiteFormsTest extends TestCase
         $demo = $this->get("/payment/{$payment->token}/open")->assertRedirect()->headers->get('Location');
         $this->post($demo, ['result' => 'paid']);
         $this->get($page)->assertSee('£10, paid')->assertDontSee('Pay £10 now');
-        $this->get("/payment/{$payment->token}")->assertSee('This page is your receipt')->assertSee('DEMO-');
+        $this->get("/payment/{$payment->token}")->assertSee('This page is your receipt')->assertSee('DEMO-')
+            // The app opens this page too: nothing on it is for new players.
+            ->assertDontSee('free session');
     }
 
     public function test_the_membership_form_creates_or_links_the_account_after_the_payment(): void

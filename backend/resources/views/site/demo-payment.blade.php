@@ -1,5 +1,5 @@
 @php use App\Support\Money; @endphp
-@extends('site.layout')
+@extends('site.layout', ['plain' => true])
 @section('title', 'Demo payment')
 @section('private', '1')
 @section('main')

@@ -1,4 +1,6 @@
+{{-- `plain`: the pages for a payment, which the app also opens. Only the logo, the phone number and the legal pages around them. --}}
 @php
+    $plain ??= false;
     $club = config('club.name');
     $contact = App\Models\Setting::contact();
     $menu = [['site.home', 'Home', []], ['site.coaching', 'Group coaching', []], ['site.classes', 'Timetable', []], ['site.membership', 'Membership', []], ['site.page', 'About us', ['about']], ['site.page', 'Contact', ['contact']]];
@@ -26,6 +28,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
+@unless ($plain)
 <div class="bar">
     <div class="wide">
         <a href="{{ route('site.page', 'contact') }}">@include('site.icon', ['name' => 'pin'])Ashford and Staines-upon-Thames</a>
@@ -33,9 +36,13 @@
         <a class="end" href="{{ route('site.home') }}#app">@include('site.icon', ['name' => 'mobile'])Already a player? Log in to our app</a>
     </div>
 </div>
+@endunless
 <header class="top">
     <div class="wide">
         <a class="home" href="{{ route('site.home') }}"><img class="logo" src="{{ asset('brand/logo.png') }}" alt="{{ $club }}" height="64"></a>
+        @if ($plain)
+        @if ($contact['phone'])<a class="call" href="tel:{{ $contact['phone'] }}">@include('site.icon', ['name' => 'phone']){{ App\Support\Phone::show($contact['phone']) }}</a>@endif
+        @else
         <nav class="menu" id="menu" aria-label="Main">
             @foreach ($menu as [$name, $label, $values])
                 <a href="{{ route($name, $values) }}" @class(['phones' => $name === 'site.home']) @if (route($name, $values) === $here) aria-current="page" @endif>{{ $label }}</a>
@@ -45,6 +52,7 @@
         </nav>
         <a class="button" href="{{ route('site.book') }}" aria-label="Book a free session"><span class="long">Book a free session</span><span class="short">Free session</span></a>
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">@include('site.icon', ['name' => 'menu', 'class' => 'shut'])@include('site.icon', ['name' => 'close', 'class' => 'opened'])</button>
+        @endif
     </div>
 </header>
 
@@ -52,6 +60,7 @@
 
 <footer class="bottom">
     <div class="wide">
+        @unless ($plain)
         <div class="columns">
             <div class="about">
                 <p class="name">{{ $club }}</p>
@@ -86,6 +95,7 @@
                 </p>
             </div>
         </div>
+        @endunless
         <div class="legal">
             <p>&copy; {{ now()->year }} {{ config('site.company') }}</p>
             <ul>

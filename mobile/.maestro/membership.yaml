@@ -32,29 +32,11 @@ appId: com.spelthornecommunitytennis.app
 - launchApp:
     stopApp: true
 - extendedWaitUntil: { visible: 'Log in', timeout: 60000 }
-- tapOn: 'Log in'
-- extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
-- tapOn: 'Email or Player ID'
-- inputText: 'taylor.evans@example.com'
-- tapOn: 'Password'
-- inputText: 'password'
-- waitForAnimationToEnd
-- pressKey: Enter
 - runFlow:
-    when: { platform: iOS }
-    commands:
-      - extendedWaitUntil: { visible: 'Your players|Not Now|Please fill in your password.|We cannot reach.*|These details do not match.*', timeout: 60000 }
-      - runFlow:
-          when: { visible: 'Please fill in your password.|We cannot reach.*|These details do not match.*' }
-          commands:
-            - tapOn: 'Password'
-            - eraseText: 20
-            - inputText: 'password'
-            - extendedWaitUntil: { visible: 'never shown', timeout: 5000, optional: true }
-            - pressKey: Enter
-- extendedWaitUntil: { visible: 'Your players|Not Now', timeout: 40000 }
-- tapOn: { text: 'Not Now', optional: true }
-- extendedWaitUntil: { visible: 'Your players', timeout: 20000 }
+    file: login.yaml
+    env:
+      WHO: taylor.evans@example.com
+      THERE: 'Your players'
 - waitForAnimationToEnd
 - takeScreenshot: 42-offer
 - tapOn: { text: 'Membership', retryTapIfNoChange: true }

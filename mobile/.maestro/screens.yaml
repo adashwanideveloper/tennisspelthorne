@@ -31,8 +31,8 @@ appId: com.spelthornecommunitytennis.app
 - tapOn: 'First name'
 - inputText: 'Nina'
 - takeScreenshot: 03-register-typing
-- hideKeyboard:
-    optional: true
+# Closes the keyboard, which covers the button on an iPhone.
+- tapOn: 'Create your account'
 - scrollUntilVisible: { element: 'Continue', direction: DOWN }
 - tapOn: 'Continue'
 - extendedWaitUntil: { visible: 'Please check the highlighted fields.', timeout: 20000 }
@@ -40,38 +40,11 @@ appId: com.spelthornecommunitytennis.app
 - launchApp:
     stopApp: true
 - extendedWaitUntil: { visible: 'Log in', timeout: 60000 }
-- tapOn: 'Log in'
-- extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
-- tapOn: 'Email or Player ID'
-- inputText: 'alex.morgan@example.com'
-- tapOn: 'Password'
-- inputText: 'password'
-- waitForAnimationToEnd
-- takeScreenshot: 05-login
-- pressKey: Enter
-# GitHub's simulated iPhone can be so slow that the app has not seen the password yet, or that the login takes too long.
 - runFlow:
-    when: { platform: iOS }
-    commands:
-      - extendedWaitUntil: { visible: 'Your players|Not Now|Please fill in your password.|We cannot reach.*|These details do not match.*', timeout: 60000 }
-      - runFlow:
-          when: { visible: 'Please fill in your password.|We cannot reach.*|These details do not match.*' }
-          commands:
-            - tapOn: 'Password'
-            - eraseText: 20
-            - inputText: 'password'
-            - extendedWaitUntil: { visible: 'never shown', timeout: 5000, optional: true }
-            - pressKey: Enter
-# iPhones offer to save the password, a moment after the home screen appears.
-- extendedWaitUntil: { visible: 'Your players|Not Now', timeout: 40000 }
-- tapOn: { text: 'Not Now', optional: true }
-- extendedWaitUntil: { visible: 'Your players', timeout: 20000 }
-# On a slow computer the question about the password comes even later.
-- runFlow:
-    when: { platform: iOS }
-    commands:
-      - extendedWaitUntil: { visible: 'Not Now', timeout: 20000, optional: true }
-      - tapOn: { text: 'Not Now', optional: true }
+    file: login.yaml
+    env:
+      WHO: alex.morgan@example.com
+      THERE: 'Your players'
 - waitForAnimationToEnd
 - takeScreenshot: 06-home
 - tapOn: { text: 'Book', retryTapIfNoChange: true }

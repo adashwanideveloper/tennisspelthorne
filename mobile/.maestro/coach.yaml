@@ -19,17 +19,11 @@ appId: com.spelthornecommunitytennis.app
       - extendedWaitUntil: { visible: 'Create account', timeout: 60000 }
       - runFlow: connect.yaml
 - extendedWaitUntil: { visible: 'Create account', timeout: 30000 }
-- tapOn: 'Log in'
-- extendedWaitUntil: { visible: 'Welcome back', timeout: 10000 }
-- tapOn: 'Email or Player ID'
-- inputText: 'rachel.stone@example.com'
-- tapOn: 'Password'
-- inputText: 'password'
-- waitForAnimationToEnd
-- pressKey: Enter
-- extendedWaitUntil: { visible: 'To finish.*|Not Now', timeout: 60000 }
-- tapOn: { text: 'Not Now', optional: true }
-- extendedWaitUntil: { visible: 'To finish.*', timeout: 20000 }
+- runFlow:
+    file: login.yaml
+    env:
+      WHO: rachel.stone@example.com
+      THERE: 'To finish.*'
 - takeScreenshot: 31-coach
 - tapOn: 'To finish.*'
 - extendedWaitUntil: { visible: 'Junior Trial.*', timeout: 10000 }
