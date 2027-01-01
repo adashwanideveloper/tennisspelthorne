@@ -1,0 +1,85 @@
+import { createInterface } from 'node:readline/promises';
+import { Writable } from 'node:stream';
+import nextEnv from '@next/env';
+import mongoose from 'mongoose';
+import { seedClub } from '@/../seed/club';
+import { seedDemo } from '@/../seed/demo';
+import { connect, databaseProblem, disconnect, prepareDatabase } from '@/server/db';
+import { env } from '@/server/env';
+
+/** What the commands in this folder share. */
+
+/** Reads .env exactly as Next.js does. */
+export const readSettings = () => nextEnv.loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error }, true);
+
+export class Stop extends Error {}
+
+/** Runs a command: reads .env, opens the database, and says in plain words what went wrong. */
+export async function run(work: () => Promise<void>) {
+  try {
+    readSettings();
+    await connect();
+    console.log(`Connected to MongoDB at ${placeOf(env.database.uri)}, database "${env.database.name}".`);
+    await work();
+  } catch (error) {
+    const problem = databaseProblem(error) ?? (error instanceof Stop ? error.message : null);
+    console.error(problem ? `\nThis did not work.\n${problem}\n` : error);
+    process.exitCode = 1;
+  } finally {
+    await disconnect();
+  }
+}
+
+/** The address without user name and password. */
+const placeOf = (uri: string) => uri.replace(/^mongodb(\+srv)?:\/\/([^/?]*@)?/, '').split(/[/?]/)[0];
+
+export const isLocal = () => placeOf(env.database.uri).split(',').every((host) => /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host));
+
+/** Makes the collections and indexes and fills in what is missing. Shows what is in the database afterwards. */
+export async function fill() {
+  const before = await countAll();
+  await prepareDatabase();
+  await seedClub();
+  if (env.production) console.log('\nAPP_ENV is production, so no demo people are added.');
+  else await seedDemo();
+
+  const after = await countAll();
+  console.log('\nIn the database now:');
+  for (const [name, count] of Object.entries(after).sort(([a], [b]) => a.localeCompare(b))) {
+    const added = count - (before[name] ?? 0);
+    console.log(`  ${name.padEnd(18)}${String(count).padStart(5)}${added > 0 ? `   ${added} added` : ''}`);
+  }
+}
+
+async function countAll() {
+  const { db } = mongoose.connection;
+  const collections = (await db?.listCollections({}, { nameOnly: true }).toArray()) ?? [];
+  const counts = await Promise.all(collections.map(async ({ name }) => [name, await db!.collection(name).countDocuments()] as const));
+  return Object.fromEntries(counts) as Record<string, number>;
+}
+
+export function showLogins() {
+  if (env.production) return console.log('\nMake the first login of the Admin Panel with: npm run admin:create\n');
+  const { DEMO_PASSWORD = 'password', DEMO_ADMIN_EMAIL = 'dev.ashwanitiwari@gmail.com', DEMO_ADMIN_PASSWORD = '123456789' } = process.env;
+  console.log(`
+Demo logins:
+  Admin Panel       ${DEMO_ADMIN_EMAIL}   ${DEMO_ADMIN_PASSWORD}
+  App, parent       alex.morgan@example.com   ${DEMO_PASSWORD}
+  App, coach        rachel.stone@example.com   ${DEMO_PASSWORD}
+  App, child        PLY-000020   ${DEMO_PASSWORD}
+
+Start the server with:  npm run dev
+  Website           http://localhost:8000
+  Admin Panel       http://localhost:8000/admin
+`);
+}
+
+/** Asks a question in the terminal. With `hidden`, the answer is not shown while typing. */
+export async function ask(question: string, hidden = false) {
+  const output = new Writable({ write: (text, _, done) => (hidden && text.toString() !== question ? done() : void process.stdout.write(text, done)) });
+  const terminal = createInterface({ input: process.stdin, output, terminal: process.stdin.isTTY });
+  const answer = await terminal.question(question);
+  terminal.close();
+  if (hidden) console.log();
+  return answer.trim();
+}
