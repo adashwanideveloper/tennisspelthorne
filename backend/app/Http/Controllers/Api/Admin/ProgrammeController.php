@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\Level;
 use App\Enums\ProgrammeKind;
+use App\Enums\Section;
 use App\Http\Resources\ProgrammeResource;
 use App\Models\Player;
 use App\Models\Programme;
@@ -32,11 +33,14 @@ class ProgrammeController
             ->orderByDesc('is_active')->orderBy('kind')->orderBy('name')->orderBy('id')->paginate($request->integer('per_page', 20)));
     }
 
-    public function show(Programme $programme): JsonResponse
+    /** The weekly players are only in it for roles that can see bookings. */
+    public function show(Request $request, Programme $programme): JsonResponse
     {
+        $players = $request->user()->may(Section::Bookings) ? $programme->players()->orderBy('first_name')->get() : null;
+
         return response()->json(['data' => [
             ...$this->resource($programme)->resolve(),
-            'players' => $programme->players()->orderBy('first_name')->get()->map(fn (Player $player) => [...$player->only('id', 'code', 'name', 'age'), 'status' => $player->status()]),
+            'players' => $players?->map(fn (Player $player) => [...$player->only('id', 'code', 'name', 'age'), 'status' => $player->status()]),
             'sessions' => $programme->coming()->orderBy('starts_at')->get()->map(fn ($session) => ['id' => $session->id, 'date' => $session->held_on->format('Y-m-d'), 'times' => $session->times(), 'seats_taken' => $session->seats_taken, 'capacity' => $session->capacity]),
         ]]);
     }

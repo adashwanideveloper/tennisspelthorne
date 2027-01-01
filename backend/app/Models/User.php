@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Enums\Section;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -16,7 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
 /**
  * One row per login, whatever the role. Role-specific details live in guardians, players and coaches.
  */
-#[Fillable(['role', 'first_name', 'last_name', 'email', 'pending_email', 'mobile', 'email_verified_at', 'password', 'is_active', 'terms_accepted_at', 'terms_version', 'last_login_at', 'google_id', 'apple_id', 'invited_at', 'import_id'])]
+#[Fillable(['role', 'first_name', 'last_name', 'email', 'pending_email', 'mobile', 'email_verified_at', 'password', 'is_active', 'terms_accepted_at', 'terms_version', 'last_login_at', 'google_id', 'apple_id', 'invited_at', 'import_id', 'staff_role_id'])]
 #[Hidden(['password'])]
 class User extends Authenticatable
 {
@@ -56,6 +58,18 @@ class User extends Authenticatable
     public function coach(): HasOne
     {
         return $this->hasOne(Coach::class);
+    }
+
+    /** Only for users of the Admin Panel. */
+    public function staffRole(): BelongsTo
+    {
+        return $this->belongsTo(StaffRole::class);
+    }
+
+    /** Whether this user of the Admin Panel can see, or also change, a part of it. */
+    public function may(Section $section, bool $change = false): bool
+    {
+        return $this->role === Role::Admin && $this->staffRole?->allows($section, $change);
     }
 
     /** Phones that get push notifications. */

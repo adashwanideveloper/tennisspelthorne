@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Enums\Level;
 use App\Enums\MembershipState;
 use App\Enums\PaymentMethod;
+use App\Enums\Section;
 use App\Http\Resources\BookingResource;
 use App\Http\Resources\MembershipResource;
 use App\Http\Resources\PaymentResource;
@@ -150,12 +151,14 @@ class MembershipController
         $player = Player::with('guardian.user')->findOrFail($player->id);
         $bookings = $player->bookings()->join('club_sessions', 'club_sessions.id', '=', 'bookings.club_session_id')->select('bookings.*');
         $attended = fn (string $attendance) => $player->bookings()->live()->where('attendance', $attendance)->count();
+        $seesBookings = request()->user()->may(Section::Bookings);
 
+        // null = the role of this user does not include it.
         return response()->json(['data' => [
             ...$this->shop->page($player),
-            'payments' => PaymentResource::collection(Payment::where('player_id', $player->id)->with('player')->latest('id')->limit(50)->get()),
-            'bookings' => BookingResource::collection($bookings->with(BookingResource::WITH)->orderByDesc('club_sessions.starts_at')->limit(50)->get()),
-            'attendance' => ['present' => $attended('present'), 'absent' => $attended('absent')],
+            'payments' => request()->user()->may(Section::Payments) ? PaymentResource::collection(Payment::where('player_id', $player->id)->with('player')->latest('id')->limit(50)->get()) : null,
+            'bookings' => $seesBookings ? BookingResource::collection($bookings->with(BookingResource::WITH)->orderByDesc('club_sessions.starts_at')->limit(50)->get()) : null,
+            'attendance' => $seesBookings ? ['present' => $attended('present'), 'absent' => $attended('absent')] : null,
         ]]);
     }
 }

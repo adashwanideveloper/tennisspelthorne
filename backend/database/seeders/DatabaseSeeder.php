@@ -15,6 +15,7 @@ use App\Models\Page;
 use App\Models\Player;
 use App\Models\SessionRequest;
 use App\Models\Sport;
+use App\Models\StaffRole;
 use App\Models\User;
 use App\Services\Accounts;
 use App\Services\Payments;
@@ -50,6 +51,12 @@ class DatabaseSeeder extends Seeder
         ['Dana', 'Hughes', 55, 'Stanwell', 'TW19 0AB', [['Dana', 446, 'female', 2, 'Returning after ten years'], ['Theo', 90, 'male', 2, null]]],
     ];
 
+    /** Two roles for the Admin Panel, each with one user: what the role can see or change. */
+    private const TEAM = [
+        ['Front desk', ['schedule' => 'see', 'bookings' => 'change', 'people' => 'change', 'members' => 'change', 'payments' => 'see', 'requests' => 'change'], 'Nina', 'Hart'],
+        ['Website editor', ['requests' => 'see', 'news' => 'change', 'content' => 'change'], 'Tom', 'Blake'],
+    ];
+
     private const COACHES = [
         ['Rachel', 'Stone', 'Level 4 senior club coach', 'Leads the junior programme and the beginner sessions.'],
         ['Marcus', 'Bell', 'Level 3 coach', 'Works with players aged 10 and over.'],
@@ -74,7 +81,14 @@ class DatabaseSeeder extends Seeder
 
         $password = Hash::make(config('club.demo_password'));
 
-        User::create(['role' => Role::Admin, 'first_name' => 'Demo', 'last_name' => 'Admin', 'email' => config('club.demo_admin.email'), 'password' => config('club.demo_admin.password'), 'email_verified_at' => now()]);
+        User::create(['role' => Role::Admin, 'staff_role_id' => StaffRole::full()->id, 'first_name' => 'Demo', 'last_name' => 'Admin', 'email' => config('club.demo_admin.email'), 'password' => config('club.demo_admin.password'), 'email_verified_at' => now()]);
+
+        foreach (self::TEAM as [$name, $permissions, $first, $last]) {
+            User::create([
+                'role' => Role::Admin, 'staff_role_id' => StaffRole::create(['name' => $name, 'permissions' => $permissions])->id, 'first_name' => $first, 'last_name' => $last,
+                'email' => mb_strtolower("{$first}.{$last}@example.com"), 'password' => $password, 'email_verified_at' => now(),
+            ]);
+        }
 
         $sports = Sport::orderBy('id')->get();
         $locations = Location::orderBy('id')->get();

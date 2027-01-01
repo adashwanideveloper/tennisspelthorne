@@ -41,7 +41,7 @@ class CheckServer extends Command
 
         $this->section('Data');
         $this->must('Database is up to date', $this->migrated(), 'Run: php artisan migrate --force');
-        $this->must('There is an Admin', User::where('role', Role::Admin)->where('is_active', true)->exists(), 'Run: php artisan admin:create');
+        $this->must('There is an Admin with full access', User::where('role', Role::Admin)->where('is_active', true)->whereRelation('staffRole', 'is_full', true)->exists(), 'Run: php artisan admin:create');
         $this->must('Admin passwords are safe', ! User::where('role', Role::Admin)->get()->contains(fn (User $admin) => Hash::check('123456789', $admin->password) || Hash::check('password', $admin->password)), 'An Admin still uses the demo password. Run: php artisan admin:create');
         $this->must('No demo accounts', User::where('email', 'like', '%@example.com')->doesntExist(), 'Start with an empty database: delete the uploaded database.sqlite, or run php artisan migrate:fresh --seed --force before there is real data');
         $this->must('Plans are on sale', MembershipPlan::onSale()->exists(), 'Run: php artisan db:seed --force');

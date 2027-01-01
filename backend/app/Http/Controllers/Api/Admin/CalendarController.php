@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Enums\Section;
 use App\Http\Controllers\Api\CoachAreaController;
 use App\Http\Resources\SessionResource;
 use App\Models\ClubSession;
@@ -31,9 +32,12 @@ class CalendarController
             ->with(SessionResource::WITH)->withFreeCount()->orderBy('starts_at')->orderBy('id')->get());
     }
 
-    public function show(ClubSession $session): JsonResponse
+    /** The players are only in it for roles that can see bookings. */
+    public function show(Request $request, ClubSession $session): JsonResponse
     {
-        return response()->json(['data' => CoachAreaController::roster($session)]);
+        return response()->json(['data' => $request->user()->may(Section::Bookings)
+            ? CoachAreaController::roster($session)
+            : ['session' => new SessionResource($session->load(SessionResource::WITH)), 'bookings' => null]]);
     }
 
     public function update(Request $request, ClubSession $session, Timetable $timetable): JsonResponse
@@ -43,13 +47,13 @@ class CalendarController
             [], ['coach_id' => 'coach', 'capacity' => 'number of places'],
         ));
 
-        return $this->show($session);
+        return $this->show($request, $session);
     }
 
     public function cancel(Request $request, ClubSession $session, Timetable $timetable): JsonResponse
     {
         $timetable->cancelSession($session, $request->validate(['reason' => ['nullable', 'string', 'max:200']])['reason'] ?? null);
 
-        return $this->show($session);
+        return $this->show($request, $session);
     }
 }

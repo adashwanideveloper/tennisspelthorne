@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\Role;
+use App\Models\StaffRole;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -10,7 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
 #[Signature('admin:create')]
-#[Description('Create an Admin login, or set a new password for one that exists')]
+#[Description('Create an Admin login with full access, or set a new password for one that exists')]
 class CreateAdmin extends Command
 {
     public function handle(): int
@@ -41,11 +42,13 @@ class CreateAdmin extends Command
         }
 
         if ($admin) {
-            $admin->update(['password' => $data['password'], 'is_active' => true]);
+            // The way back in when nobody with full access is left.
+            $full = $admin->staffRole?->is_full || $this->confirm("{$admin->name} has the role \"".($admin->staffRole->name ?? 'No role').'". Give full access?');
+            $admin->update(['password' => $data['password'], 'is_active' => true, ...($full ? ['staff_role_id' => StaffRole::full()->id] : [])]);
             $admin->tokens()->delete();
             $this->info("{$email} has a new password.");
         } else {
-            User::create([...$data, 'role' => Role::Admin, 'email_verified_at' => now()]);
+            User::create([...$data, 'role' => Role::Admin, 'staff_role_id' => StaffRole::full()->id, 'email_verified_at' => now()]);
             $this->info("Admin {$email} created.");
         }
 

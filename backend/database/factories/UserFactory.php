@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\Role;
+use App\Models\StaffRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -46,7 +47,7 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(['role' => Role::Admin]);
+        return $this->state(fn () => ['role' => Role::Admin, 'staff_role_id' => StaffRole::full()->id]);
     }
 
     public function coach(): static

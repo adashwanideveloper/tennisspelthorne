@@ -42,7 +42,7 @@ class AdminTest extends TestCase
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with($route->uri(), 'api/admin/') && $route->uri() !== 'api/admin/login');
         $this->assertGreaterThan(25, $routes->count());
 
-        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.preg_replace('/\{\w+\}/', '1', strtr($route->uri(), ['admin/{list}' => 'admin/sports', 'export/{list}' => 'export/members', '{slug}' => 'terms']))]);
+        $urls = $routes->map(fn ($route) => [$route->methods()[0], '/'.preg_replace('/\{\w+\}/', '1', strtr($route->uri(), ['admin/{list}' => 'admin/sports', '{slug}' => 'terms']))]);
 
         $urls->each(fn ($url) => $this->json(...$url)->assertUnauthorized());
 
@@ -54,11 +54,11 @@ class AdminTest extends TestCase
     {
         $data = $this->loginAs($this->admin)->getJson('/api/admin/dashboard')->assertOk()->json('data');
 
-        $this->assertSame(Player::where('is_active', true)->count(), $data['players']['active']);
-        $this->assertSame($data['players']['active'], array_sum(array_column($data['age_groups'], 'count')));
+        $this->assertSame(Player::where('is_active', true)->count(), $data['people']['players']['active']);
+        $this->assertSame($data['people']['players']['active'], array_sum(array_column($data['people']['age_groups'], 'count')));
         $this->assertSame(['active' => 5, 'inactive' => 0], $data['plans']);
-        $this->assertSame([['due' => 1, 'overdue' => 1, 'expired' => 1], ['new_requests' => 1, 'orders_to_arrange' => 1]], [array_intersect_key($data['memberships'], ['due' => 1, 'overdue' => 1, 'expired' => 1]), $data['website']]);
-        $this->assertContains('Leo Morgan', array_column($data['newest_players'], 'name'));
+        $this->assertSame([['due' => 1, 'overdue' => 1, 'expired' => 1], 1, 1], [array_intersect_key($data['memberships'], ['due' => 1, 'overdue' => 1, 'expired' => 1]), $data['new_requests'], $data['orders_to_arrange']]);
+        $this->assertContains('Leo Morgan', array_column($data['people']['newest'], 'name'));
     }
 
     public function test_parents_can_be_searched_and_filtered(): void

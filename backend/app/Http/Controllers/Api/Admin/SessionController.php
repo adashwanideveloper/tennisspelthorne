@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
-/** Login for the Admin Panel. Parents, players and coaches cannot use it. */
+/** Login for the Admin Panel, for the club's team only. Families and coaches use the app. */
 class SessionController
 {
     public function store(Request $request): JsonResponse
@@ -19,7 +19,7 @@ class SessionController
         $user = User::where('email', mb_strtolower(trim($data['email'])))->where('role', Role::Admin)->first();
 
         if (! $user?->is_active || ! Hash::check($data['password'], $user->password)) {
-            throw ValidationException::withMessages(['email' => 'These details do not match an Admin account.']);
+            throw ValidationException::withMessages(['email' => 'The email or the password is not right. Families and coaches log in to the app.']);
         }
 
         $user->update(['last_login_at' => now()]);
@@ -42,6 +42,12 @@ class SessionController
 
     private function user(User $user): array
     {
-        return ['name' => $user->name, 'email' => $user->email];
+        return [
+            ...$user->only('id', 'name', 'email'),
+            'role' => $user->staffRole?->name ?? 'No role',
+            'is_full' => (bool) $user->staffRole?->is_full,
+            // Section => "see" or "change". The menu and the buttons follow it, and every route checks it again.
+            'access' => (object) ($user->staffRole?->access() ?? []),
+        ];
     }
 }

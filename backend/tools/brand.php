@@ -51,6 +51,7 @@ $logoHeight = 320;
 $logoWidth = (int) round($logoHeight * imagesx($logo) / imagesy($logo));
 
 $save($place($logo, $logoWidth, $logoHeight, 1, false), "{$root}/public/brand/logo.png");
+$save($place($icon, 248, (int) round(248 * imagesy($icon) / imagesx($icon)), 1, false), "{$root}/public/brand/mark.png");
 $save($place($icon, 96, 96, 1, false), "{$root}/public/brand/favicon.png");
 $save($place($icon, 180, 180, 0.88, true), "{$root}/public/brand/touch-icon.png");
 
