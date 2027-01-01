@@ -82,8 +82,16 @@ class WebsiteFormsTest extends TestCase
     public function test_the_timetable_shows_classes_but_does_not_book_them(): void
     {
         $class = $this->nextOf('Junior Improvers');
-        $this->get('/classes?day=2027-01-13')->assertOk()->assertSee('Junior Improvers')->assertSee('Members')->assertDontSee('Junior Trial Staines')->assertDontSee("/book/{$class->id}");
-        $this->get('/classes?day=soon')->assertOk();
+        $this->get('/classes')->assertOk()->assertSee('Junior Improvers')->assertSee('Members')->assertDontSee('Junior Trial Staines')->assertDontSee("/book/{$class->id}");
+        foreach ([0, 1, 2] as $week) {
+            $shown = $this->get("/classes?week={$week}")->assertOk()->viewData('sessions');
+            $this->assertSame($shown->pluck('programme_id')->unique()->count(), $shown->count(), 'Every weekly class once.');
+            $this->assertTrue($shown->every(fn (ClubSession $session) => $session->held_on->between(today()->addDays($week * 7), today()->addDays($week * 7 + 6))));
+            $all = ($all ?? collect())->merge($shown->modelKeys());
+        }
+        $this->assertSame(ClubSession::goingAhead()->upcoming()->where('starts_at', '<', today()->addDays(21))->whereRelation('programme', 'kind', 'class')->count(), $all->count(), 'No class is missing.');
+        $this->get('/classes?week=soon')->assertOk()->assertSee('Next 7 days');
+        $this->get('/classes?week=9')->assertOk()->assertSee('Next 7 days');
         $this->get("/book/{$class->id}")->assertNotFound();
         $this->post("/book/{$class->id}", self::NEW)->assertNotFound();
         $this->assertSame(0, User::where('email', 'karen.lane@example.com')->count());

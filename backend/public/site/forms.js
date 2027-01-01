@@ -12,10 +12,6 @@
     const contents = document.querySelector('.contents details');
     if (contents && matchMedia('(max-width: 999px)').matches) contents.open = false;
 
-    // The chosen day is always in sight.
-    const day = document.querySelector('.days [aria-current]');
-    if (day) day.parentElement.scrollLeft = day.offsetLeft - day.parentElement.offsetLeft - 80;
-
     // Checks each answer when someone leaves it and again on submit, and says under the field what is missing.
     const problem = (field) => {
         const { validity: v, dataset } = field;

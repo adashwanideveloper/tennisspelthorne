@@ -67,13 +67,19 @@ class BookController
         return view('site.booked', ['booking' => $booking, 'payment' => $payment]);
     }
 
-    /** The timetable of the classes. Players book them in the app. */
+    /** The timetable of the classes, seven days at a time. Players book them in the app. */
     public function classes(Request $request): View
     {
-        $days = $this->forms->classes()->groupBy(fn (ClubSession $session) => $session->held_on->format('Y-m-d'));
-        $day = is_string($request->query('day')) && $days->has($request->query('day')) ? $request->query('day') : $days->keys()->first();
+        $today = now(config('club.timezone'))->startOfDay();
+        $weeks = $this->forms->classes()->groupBy(fn (ClubSession $session) => intdiv((int) round($today->diffInDays($session->localStart()->startOfDay())), 7));
+        $week = $request->integer('week');
+        $week = $weeks->has($week) ? $week : $weeks->keys()->first();
 
-        return view('site.classes', ['days' => $days, 'day' => $day]);
+        return view('site.classes', [
+            'weeks' => $weeks->map(fn ($sessions, int $number) => $number === 0 ? 'Next 7 days' : 'From '.$today->copy()->addDays($number * 7)->format('j F')),
+            'week' => $week,
+            'sessions' => $weeks[$week] ?? [],
+        ]);
     }
 
     /** "This week", "Next week" or "From Monday 11 January" */
