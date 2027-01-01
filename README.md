@@ -425,7 +425,7 @@ Cancel and change plans in the Admin Panel, not in Stripe: then the family's mem
 
 ### Go live
 
-Only the `backend` folder goes to the server. The easiest way is an empty server (VPS) with **Ubuntu 24.04**: one script sets up everything. GitHub tries this script on an empty Ubuntu server after every change (**Actions > Test the server set-up**).
+Only the `backend` folder goes to the server. The easiest way is an empty server (VPS) with **Ubuntu 24.04**: one script sets up everything. GitHub tries this script on an empty Ubuntu server whenever it changes. You can also start the test by hand under **Actions > Test the server set-up**.
 
 1. Point your domain or subdomain to the IP address of the server.
 2. Upload `backend` to `/var/www/spelthorne`, without `vendor`, `admin/node_modules`, `.env` and `database/database.sqlite`.

@@ -29,7 +29,7 @@
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 @unless ($plain)
-<div class="bar">
+<div class="bar" role="region" aria-label="Contact">
     <div class="wide">
         <a href="{{ route('site.page', 'contact') }}">@include('site.icon', ['name' => 'pin'])Ashford and Staines-upon-Thames</a>
         @if ($contact['phone'])<a href="tel:{{ $contact['phone'] }}">@include('site.icon', ['name' => 'phone']){{ App\Support\Phone::show($contact['phone']) }}</a>@endif
