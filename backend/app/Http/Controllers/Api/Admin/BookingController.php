@@ -14,6 +14,7 @@ use App\Models\Player;
 use App\Services\Assessments;
 use App\Services\Bookings;
 use App\Services\Payments;
+use App\Support\ApiError;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -53,10 +54,13 @@ class BookingController
             ->orderBy('club_sessions.starts_at', $coming ? 'asc' : 'desc')->orderByDesc('bookings.id');
     }
 
+    /** Only classes. Nobody at the club registers a player for a free session. */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate(['session_id' => ['required', 'integer', 'exists:club_sessions,id'], 'player_id' => ['required', 'integer', 'exists:players,id']], ['player_id.*' => 'Please choose a player.']);
-        $booking = $this->bookings->book(ClubSession::with('programme')->findOrFail($data['session_id']), Player::findOrFail($data['player_id']), Bookings::CLUB);
+        $session = ClubSession::with('programme')->findOrFail($data['session_id']);
+        throw_if($session->programme->isTrial(), new ApiError('trial', 'Families book free sessions themselves: new players on the website, registered families in the app.'));
+        $booking = $this->bookings->book($session, Player::findOrFail($data['player_id']), Bookings::CLUB);
 
         return CoachAreaController::booking($booking)->response()->setStatusCode(201);
     }

@@ -6,14 +6,10 @@ use App\Enums\CodePurpose;
 use App\Enums\Role;
 use App\Models\User;
 use App\Support\Phone;
-use Illuminate\Support\Facades\Crypt;
 
-/** Proving who you are with a code instead of a password: in the app, and on the booking form. */
+/** Logging in to the app with a code instead of a password. */
 class MemberCodes
 {
-    /** How long a family has to finish the booking form after the code. */
-    private const MINUTES = 30;
-
     public function __construct(private VerificationCodes $codes, private Sms $sms) {}
 
     /**
@@ -47,19 +43,6 @@ class MemberCodes
         }
 
         return $user;
-    }
-
-    /** Lets the family go on with the form. Works without cookies, which browsers block inside other websites. */
-    public function pass(User $user): string
-    {
-        return Crypt::encryptString(json_encode(['booking' => $user->id, 'until' => now()->addMinutes(self::MINUTES)->getTimestamp()]));
-    }
-
-    public function holder(?string $pass): ?User
-    {
-        $data = $pass ? json_decode((string) rescue(fn () => Crypt::decryptString($pass), report: false), true) : null;
-
-        return ($data['until'] ?? 0) > now()->getTimestamp() ? User::where('role', Role::Parent)->where('is_active', true)->find($data['booking'] ?? 0) : null;
     }
 
     /** @return array{0: ?User, 1: ?string} the account, and where its code goes */

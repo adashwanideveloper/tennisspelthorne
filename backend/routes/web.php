@@ -24,13 +24,14 @@ Route::controller(SiteController::class)->name('site.')->group(function () {
     Route::get('/{page}', 'page')->whereIn('page', array_keys(SiteController::PAGES))->name('page');
 });
 
-// Booking a trial or class, and the page of each payment
+// Booking a free session, the timetable of the classes, and the page of each payment
 Route::name('site.')->group(function () {
     Route::controller(BookController::class)->group(function () {
         Route::get('/book', 'index')->name('book');
         Route::get('/book/{session}', 'show')->whereNumber('session')->name('book.session');
         Route::post('/book/{session}', 'store')->whereNumber('session')->middleware('throttle:forms')->name('book.store');
         Route::get('/booked/{booking}', 'done')->middleware('signed')->name('booked');
+        Route::get('/classes', 'classes')->name('classes');
     });
     Route::controller(PaymentController::class)->group(function () {
         Route::get('/payment/{payment:token}', 'show')->name('payment');

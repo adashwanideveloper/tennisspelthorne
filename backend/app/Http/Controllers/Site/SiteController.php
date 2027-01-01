@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Site;
 
 use App\Enums\OrderStatus;
+use App\Models\ClubSession;
+use App\Models\Location;
 use App\Models\MembershipPlan;
 use App\Models\Order;
 use App\Models\Page;
@@ -19,9 +21,13 @@ class SiteController
     /** Address on the website => page the Admin edits under "Website and app content". */
     public const PAGES = ['about' => 'about', 'contact' => 'contact', 'terms' => 'terms', 'privacy-policy' => 'privacy', 'refund-policy' => 'refunds'];
 
-    public function home(): View
+    public function home(WebsiteForms $forms): View
     {
-        return view('site.home', ['plans' => MembershipPlan::onSale()->get()]);
+        return view('site.home', [
+            'plans' => MembershipPlan::onSale()->get(),
+            'sessions' => $forms->openTrials()->filter(fn (ClubSession $session) => $session->nextPrice() === 0)->take(3),
+            'places' => Location::where('is_active', true)->orderBy('id')->get(),
+        ]);
     }
 
     public function coaching(): View
@@ -31,7 +37,10 @@ class SiteController
 
     public function page(string $page): View
     {
-        return view('site.page', ['page' => Page::where('slug', self::PAGES[$page])->firstOrFail()]);
+        $slug = self::PAGES[$page];
+        $view = in_array($slug, ['about', 'contact'], true) ? "site.{$slug}" : 'site.legal';
+
+        return view($view, ['page' => Page::where('slug', $slug)->firstOrFail(), 'places' => $slug === 'contact' ? Location::where('is_active', true)->orderBy('id')->get() : []]);
     }
 
     public function requestSession(Request $request, WebsiteForms $forms): RedirectResponse

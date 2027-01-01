@@ -103,7 +103,7 @@ Last updated: 31 December 2026. Update this file whenever a line is finished.
 | ✅ | Optional limit of sessions for each plan, price for players without a plan | |
 | | **4. Website forms** | |
 | ✅ | Membership form, creates or links the parent's account | `/membership` |
-| ✅ | Class / slot booking form | `/book`. Families with an account use a code |
+| ✅ | Booking form | `/book`: free sessions for new players. Changed on request: registered families book in the app, classes are shown at `/classes` |
 | ✅ | Enquiry / free trial form | `/group-coaching` |
 | ✅ | Link and embed code for the client's website | Admin Panel > Website forms and keys |
 | | **5. API key integration** | |

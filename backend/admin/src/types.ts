@@ -85,6 +85,8 @@ export type ListItem = { id: number; name: string; address?: string | null; is_a
 
 export type Page = { slug: string; title: string; body: string; updated_at: string };
 export type Contact = { email: string | null; phone: string | null; address: string | null };
+/** The links to the app in the two stores. */
+export type AppLinks = { ios: string | null; android: string | null };
 
 export type Paged<T> = { data: T[]; meta: { current_page: number; last_page: number; total: number; from: number | null; to: number | null } };
 

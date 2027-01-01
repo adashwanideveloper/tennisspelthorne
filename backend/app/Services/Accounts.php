@@ -13,6 +13,7 @@ use App\Models\Player;
 use App\Models\Sport;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -27,13 +28,17 @@ class Accounts
      */
     public function clearAbandonedSignUps(string $email, string $mobile): void
     {
-        User::where('role', Role::Parent)
+        $this->abandonedSignUps($email, $mobile)->get()->each->delete();
+    }
+
+    private function abandonedSignUps(string $email, string $mobile): Builder
+    {
+        return User::where('role', Role::Parent)
             ->whereNull('email_verified_at')
             ->whereNotNull('password')
             ->whereNull('last_login_at')
             ->whereDoesntHave('guardian.players')
-            ->where(fn ($query) => $query->where('email', $email)->orWhere('mobile', $mobile))
-            ->get()->each->delete();
+            ->where(fn ($query) => $query->where('email', $email)->orWhere('mobile', $mobile));
     }
 
     /** A parent signing up in the app. The account cannot be used until the email is verified. */
@@ -114,6 +119,15 @@ class Accounts
     {
         return User::where('role', Role::Parent)->where('email', mb_strtolower($email))->first()
             ?? ($mobile ? User::where('role', Role::Parent)->where('mobile', $mobile)->first() : null);
+    }
+
+    /** The registered family with this email or mobile. They use the app, the forms for a free session are for new players. */
+    public function registered(string $email, string $mobile): ?User
+    {
+        $email = mb_strtolower($email);
+        $user = $this->parentWith($email, $mobile);
+
+        return $user && ! $this->abandonedSignUps($email, $mobile)->whereKey($user->id)->exists() ? $user : null;
     }
 
     /** Coaches and the club use another kind of account, so a family cannot be made for their address. */

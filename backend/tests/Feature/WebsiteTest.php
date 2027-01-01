@@ -66,7 +66,7 @@ class WebsiteTest extends TestCase
 
     public function test_every_page_opens(): void
     {
-        foreach (['/' => 'Tennis for everyone', '/group-coaching' => 'Book your free session', '/membership' => '£23', '/membership/pickleball-plan' => 'Pickleball Plan', '/about' => 'About us', '/contact' => '07956 493529', '/terms' => 'Governing law', '/privacy-policy' => 'Stripe', '/refund-policy' => 'How to cancel'] as $url => $text) {
+        foreach (['/' => 'Tennis for everyone', '/group-coaching' => 'Ask for a free session', '/book' => 'Book a free session', '/classes' => 'Timetable', '/membership' => '£23', '/membership/pickleball-plan' => 'Pickleball Plan', '/about' => 'About us', '/contact' => '07956 493529', '/terms' => 'Governing law', '/privacy-policy' => 'Stripe', '/refund-policy' => 'How to cancel'] as $url => $text) {
             $this->get($url)->assertOk()->assertSee($text);
         }
 

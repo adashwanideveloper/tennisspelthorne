@@ -384,6 +384,9 @@ dialog::backdrop { background: rgb(14 27 46 / 45%); }
 .drawer footer { justify-content: flex-end; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .drawer footer .form-error { margin: 0 auto 0 0; }
 .drawer-body { container: panel / inline-size; flex: 1; overflow-y: auto; padding: 20px 24px; overscroll-behavior: contain; }
+.drawer-body > p { color: var(--slate); margin-bottom: 18px; }
+.drawer-body > .copy { margin-bottom: 18px; }
+.drawer-body > p:has(+ .copy) { margin-bottom: 0; }
 .drawer-body h3 { font-size: 16px; font-weight: 680; margin: 10px 0 14px; padding-top: 18px; border-top: 1px solid var(--line); }
 
 /* ---------- Single pages ---------- */
@@ -589,7 +592,7 @@ dialog::backdrop { background: rgb(14 27 46 / 45%); }
   .login-photo { height: 24vh; }
   .login-form { padding: 24px 20px 40px; }
 }
-@media (max-width: 480px) { .pair.long { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .pair.long, .embed .pair { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 350px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 
 /* Fingers need more room than a mouse, and iPhones zoom in on fields with small text. */

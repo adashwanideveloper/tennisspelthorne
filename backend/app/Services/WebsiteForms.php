@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Gender;
 use App\Enums\OrderStatus;
+use App\Enums\ProgrammeKind;
 use App\Mail\SessionRequestMail;
 use App\Models\Booking;
 use App\Models\ClubSession;
@@ -11,9 +12,9 @@ use App\Models\Membership;
 use App\Models\MembershipPlan;
 use App\Models\Order;
 use App\Models\Player;
+use App\Models\Programme;
 use App\Models\SessionRequest;
 use App\Models\Setting;
-use App\Models\User;
 use App\Rules\EmailAddress;
 use App\Rules\PersonName;
 use App\Rules\PhoneNumber;
@@ -29,11 +30,15 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The three forms: free session, membership and booking. They work the same on our own website,
- * inside other websites and through the API with a key. $source is the name of that other website.
+ * The three forms: booking a free session, asking for one, and membership. They work the same on our own
+ * website, inside other websites and through the API with a key. $source is the name of that other website.
+ * Free sessions on the website are only for new players. Registered families are sent to the app.
  */
 class WebsiteForms
 {
+    /** The groups on the home page, and the filter of the free sessions. */
+    public const GROUPS = ['tots' => 'Tots tennis', 'juniors' => 'Junior tennis', 'adults' => 'Adult tennis', 'pickleball' => 'Pickleball'];
+
     public function __construct(private Accounts $accounts, private Bookings $bookings, private Payments $payments, private Timetable $timetable) {}
 
     public function enquiry(array $input, ?string $source = null): SessionRequest
@@ -50,8 +55,10 @@ class WebsiteForms
             'message' => ['nullable', 'string', 'max:1000'],
             'heard_from' => ['nullable', 'string', 'max:255'],
         ]);
+        $mobile = Phone::normalise($data['phone']);
+        $this->refuseRegistered($data['email'], $mobile);
 
-        $entry = SessionRequest::create([...$data, 'phone' => Phone::normalise($data['phone']), 'days' => implode(', ', array_unique($data['days'])), 'source' => $source]);
+        $entry = SessionRequest::create([...$data, 'phone' => $mobile, 'days' => implode(', ', array_unique($data['days'])), 'source' => $source]);
 
         // The request is saved, so a mail problem must not show the visitor an error.
         defer(function () use ($entry) {
@@ -118,16 +125,39 @@ class WebsiteForms
         });
     }
 
-    /** Dates with a free place in the next three weeks. */
-    public function openSessions(?string $kind = null): Collection
+    /** Free sessions that still have a place, in the next three weeks. */
+    public function openTrials(): Collection
+    {
+        return $this->nextWeeks(ProgrammeKind::Trial)
+            ->filter(fn (ClubSession $session) => $session->seatsLeft() > 0 && now()->lte($session->starts_at->copy()->subHours($session->programme->booking_hours)))
+            ->values();
+    }
+
+    /** The timetable of the classes. The website only shows it, players book in the app. */
+    public function classes(): Collection
+    {
+        return $this->nextWeeks(ProgrammeKind::Group);
+    }
+
+    /** One of GROUPS. */
+    public static function groupOf(Programme $programme): string
+    {
+        return match (true) {
+            str_contains(mb_strtolower($programme->sport->name), 'pickleball') => 'pickleball',
+            $programme->age_min >= 16 => 'adults',
+            $programme->age_max <= 6 => 'tots',
+            default => 'juniors',
+        };
+    }
+
+    private function nextWeeks(ProgrammeKind $kind): Collection
     {
         $this->timetable->keepFilled();
 
-        return ClubSession::goingAhead()->upcoming()->whereColumn('seats_taken', '<', 'capacity')
+        return ClubSession::goingAhead()->upcoming()
             ->where('starts_at', '<', now(config('club.timezone'))->startOfDay()->addDays(config('club.booking.days_ahead'))->utc())
-            ->whereHas('programme', fn ($programme) => $programme->where('is_active', true)->when($kind, fn ($query) => $query->where('kind', $kind)))
-            ->with('programme.sport', 'location', 'coach.user')->withFreeCount()->orderBy('starts_at')->orderBy('id')->get()
-            ->filter(fn (ClubSession $session) => now()->lte($session->starts_at->copy()->subHours($session->programme->booking_hours)))->values();
+            ->whereHas('programme', fn ($programme) => $programme->where('is_active', true)->where('kind', $kind))
+            ->with('programme.sport', 'location', 'coach.user')->withFreeCount()->orderBy('starts_at')->orderBy('id')->get();
     }
 
     /** Someone who has no account yet. The account, the player and the booking are made together, or nothing is. */
@@ -149,46 +179,44 @@ class WebsiteForms
             'experience' => ['nullable', 'string', 'max:500'],
             'terms' => ['accepted'],
         ]);
+        if (! $session->programme->isTrial()) {
+            throw ValidationException::withMessages(['session' => 'Classes are booked in our app. Here you can book a free session.']);
+        }
         if (! $forChild && $this->isUnder18($data['date_of_birth'])) {
             throw ValidationException::withMessages(['date_of_birth' => 'You need to be 18 to book for yourself. Please ask a parent to book.']);
         }
         $this->refuseStaff($data['email'], 'email');
         $mobile = Phone::normalise($data['phone']);
-        $this->accounts->clearAbandonedSignUps(mb_strtolower($data['email']), $mobile);
+        $this->refuseRegistered($data['email'], $mobile);
 
-        if ($known = $this->accounts->parentWith($data['email'], $mobile)) {
-            throw ValidationException::withMessages([strcasecmp((string) $known->email, $data['email']) === 0 ? 'email' : 'phone' => 'There is an account with this already. Please choose "I have an account".']);
-        }
-
-        return $this->refusedAs('session', fn () => DB::transaction(function () use ($data, $forChild, $mobile, $session, $source) {
-            $guardian = $this->accounts->familyOf(['first_name' => $data['first_name'], 'last_name' => $data['last_name'], 'email' => $data['email'], 'mobile' => $mobile], acceptedAt: now());
-            $player = $this->accounts->playerOf($guardian, [
-                'first_name' => $forChild ? $data['child_first_name'] : $data['first_name'], 'last_name' => $forChild ? $data['child_last_name'] : $data['last_name'],
-                'date_of_birth' => $data['date_of_birth'], 'gender' => $data['gender'], 'experience' => $data['experience'] ?? null,
-                'emergency_name' => $data['emergency_name'], 'emergency_phone' => Phone::normalise($data['emergency_phone']),
-                'sport_id' => $session->programme->sport_id, 'location_id' => $session->location_id,
-            ]);
-
-            return $this->bookings->book($session, $player, source: $source ?? 'Website');
-        }));
-    }
-
-    /** Someone who has shown a code. */
-    public function bookAsMember(ClubSession $session, User $parent, mixed $playerId, ?string $source = null): Booking
-    {
-        $player = Player::of($parent)->with('guardian.user', 'membership.plan')->find((int) $playerId)
-            ?? throw ValidationException::withMessages(['player_id' => 'Please choose who will play.']);
-
-        return $this->refusedAs('player_id', fn () => $this->bookings->book($session, $player, source: $source ?? 'Website'));
-    }
-
-    /** A form shows the reason under a field, the app reads it from the answer. */
-    private function refusedAs(string $field, callable $book): Booking
-    {
         try {
-            return $book();
+            return DB::transaction(function () use ($data, $forChild, $mobile, $session, $source) {
+                $guardian = $this->accounts->familyOf(['first_name' => $data['first_name'], 'last_name' => $data['last_name'], 'email' => $data['email'], 'mobile' => $mobile], acceptedAt: now());
+                $player = $this->accounts->playerOf($guardian, [
+                    'first_name' => $forChild ? $data['child_first_name'] : $data['first_name'], 'last_name' => $forChild ? $data['child_last_name'] : $data['last_name'],
+                    'date_of_birth' => $data['date_of_birth'], 'gender' => $data['gender'], 'experience' => $data['experience'] ?? null,
+                    'emergency_name' => $data['emergency_name'], 'emergency_phone' => Phone::normalise($data['emergency_phone']),
+                    'sport_id' => $session->programme->sport_id, 'location_id' => $session->location_id,
+                ]);
+
+                return $this->bookings->book($session, $player, source: $source ?? 'Website');
+            });
         } catch (ApiError $e) {
-            throw ValidationException::withMessages([$field => $e->text]);
+            // The app reads the reason from the answer, a form shows it on top.
+            throw ValidationException::withMessages(['session' => $e->text]);
+        }
+    }
+
+    /** `registered` is shown on top of the form, together with the links to the app. */
+    private function refuseRegistered(string $email, string $mobile): void
+    {
+        if ($known = $this->accounts->registered($email, $mobile)) {
+            $byEmail = strcasecmp((string) $known->email, $email) === 0;
+
+            throw ValidationException::withMessages([
+                'registered' => 'You are already registered, so please book in our app. Choose "Log in with a code" and enter your '.($byEmail ? 'email' : 'mobile').'. You need no password.',
+                $byEmail ? 'email' : 'phone' => 'This '.($byEmail ? 'email' : 'mobile').' is already registered.',
+            ]);
         }
     }
 

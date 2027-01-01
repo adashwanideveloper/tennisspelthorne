@@ -13,5 +13,5 @@
 @if ($button)
 <p style="margin:0 0 20px"><a href="{{ $button[1] }}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#0069A8;color:#FFFFFF;font-weight:700;text-decoration:none">{{ $button[0] }}</a></p>
 @endif
-<p style="margin:0;color:#52606D;font-size:14px">Open the {{ config('club.name') }} app to see more.</p>
+<p style="margin:0;color:#52606D;font-size:14px">Open the <a href="{{ route('site.home') }}#app" style="color:#0069A8">{{ config('club.name') }} app</a> to see more.</p>
 @endsection

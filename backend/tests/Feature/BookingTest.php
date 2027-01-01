@@ -368,7 +368,11 @@ class BookingTest extends TestCase
         $session = ClubSession::where('programme_id', $id)->sole();
         $this->assertSame('2027-01-21', $session->held_on->toDateString());
 
-        $this->postJson('/api/admin/bookings', ['session_id' => $session->id, 'player_id' => $this->leo->id])->assertCreated();
+        // Families book trials themselves, the club does not.
+        $this->postJson('/api/admin/bookings', ['session_id' => $session->id, 'player_id' => $this->leo->id])->assertUnprocessable()->assertJsonPath('code', 'trial');
+        $this->loginAs($this->parent);
+        $this->book($session, $this->leo)->assertCreated();
+        $this->loginAs($this->admin);
         $this->putJson("/api/admin/programmes/{$id}", [...$form, 'starts_on' => '2027-01-22'])->assertJsonValidationErrors('starts_on');
         $this->putJson("/api/admin/programmes/{$id}", [...$form, 'starts_on' => '2027-01-21', 'start_time' => '11:30'])->assertOk()->assertJsonPath('data.times', '11:30 to 12:30');
         $this->assertSame('11:30 to 12:30', $session->fresh()->times());

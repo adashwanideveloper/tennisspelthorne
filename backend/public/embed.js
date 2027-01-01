@@ -3,7 +3,7 @@
 // <script src="https://YOUR-DOMAIN/embed.js" async></script>
 (() => {
   const server = new URL(document.currentScript.src).origin;
-  const titles = { enquiry: 'Free session', booking: 'Book a session', membership: 'Membership' };
+  const titles = { enquiry: 'Ask for a free session', booking: 'Book a free session', membership: 'Membership' };
 
   document.querySelectorAll('[data-spelthorne-form]').forEach((place) => {
     const { spelthorneForm: form, key = '', plan } = place.dataset;

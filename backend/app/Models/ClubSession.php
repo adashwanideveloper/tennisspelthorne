@@ -35,6 +35,14 @@ class ClubSession extends Model
         return max(0, $this->capacity - $this->seats_taken);
     }
 
+    /** "8 places left" */
+    public function placesLeft(): string
+    {
+        $left = $this->seatsLeft();
+
+        return $left === 0 ? 'Full' : $left.($left === 1 ? ' place' : ' places').' left';
+    }
+
     /** What the next seat costs someone who is not a member: the first places of a trial are free. */
     public function nextPrice(): int
     {

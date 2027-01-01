@@ -1,41 +1,57 @@
-@php use App\Support\Money; use App\Support\SiteLink; use Illuminate\Support\Carbon; @endphp
+@php use App\Support\Money; use App\Support\SiteLink; @endphp
 @extends(App\Support\SiteLink::layout())
-@section('title', 'Book a session')
-@section('description', 'See the free places of the next three weeks and book a trial or a class online.')
+@section('title', 'Book a free session')
+@section('description', 'New to tennis or pickleball? Choose a date in the next three weeks and book your first session online.')
 @section('main')
-<div class="wide space booking">
-    <h1>Book a session</h1>
-    <p class="lead">Beginners start with a trial. Members and guests choose a class.</p>
+@include('site.head', ['title' => 'Book a free session', 'lead' => 'For new players. Choose a date, tell us who will play, and come along.'])
+<div class="wide space with-side">
+    <div>
+        @if (count($groups) > 1)
+            <nav class="filter" aria-label="Group">
+                <a href="{{ SiteLink::to('site.book') }}" @if (! $group) aria-current="true" @endif>Everyone</a>
+                @foreach ($groups as $key => $label)
+                    <a href="{{ SiteLink::to('site.book', ['group' => $key]) }}" @if ($group === $key) aria-current="true" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+        @endif
 
-    <nav class="tabs" aria-label="Type of session">
-        @foreach (['trial' => 'Trials for beginners', 'class' => 'Classes'] as $key => $label)
-            <a href="{{ SiteLink::to('site.book', ['kind' => $key]) }}" @if ($kind === $key) aria-current="true" @endif>{{ $label }}</a>
-        @endforeach
-    </nav>
+        @forelse ($weeks as $week => $sessions)
+            <section class="day">
+                <h2>{{ $week }}</h2>
+                <ul class="sessions">
+                    @foreach ($sessions as $session)
+                        @php($trial = $session->programme)
+                        <li>
+                            @include('site.date', ['when' => $session->localStart()])
+                            <div>
+                                <h3><a href="{{ SiteLink::to('site.book.session', ['session' => $session->id]) }}">{{ $trial->name }}</a></h3>
+                                <p>{{ $session->times() }}</p>
+                                <p>{{ $trial->ages() }}, {{ $session->location->name }}</p>
+                            </div>
+                            <p class="cost"><strong>{{ $session->nextPrice() > 0 ? Money::show($session->nextPrice()) : 'Free' }}</strong> {{ $session->placesLeft() }}</p>
+                            @include('site.icon', ['name' => 'chevron'])
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @empty
+            <div class="notice">
+                <p>{{ $group ? 'There is no free session for '.$groups[$group] : 'There are no free sessions' }} in the next three weeks. Tell us what suits you and we will find one.</p>
+                <p class="buttons"><a class="button" href="{{ route('site.coaching') }}#free-session" target="_top">Send us a request</a>@if ($group && count($groups) > 1)<a class="button line" href="{{ SiteLink::to('site.book') }}">See the other groups</a>@endif</p>
+            </div>
+        @endforelse
+    </div>
 
-    @if ($days->isEmpty())
-        <p class="notice">There are no free places in the next three weeks. Please look again soon or <a href="{{ route('site.page', 'contact') }}" target="_top">contact us</a>.</p>
-    @else
-        <nav class="days" aria-label="Day">
-            @foreach ($days->keys() as $date)
-                @php($when = Carbon::parse($date))
-                <a href="{{ SiteLink::to('site.book', ['kind' => $kind, 'day' => $date]) }}" @if ($date === $day) aria-current="date" @endif aria-label="{{ $when->format('l j F') }}"><span>{{ $when->format('D') }}</span><strong>{{ $when->format('j') }}</strong><span>{{ $when->format('M') }}</span></a>
-            @endforeach
-        </nav>
-        <h2>{{ Carbon::parse($day)->format('l j F') }}</h2>
-        <ul class="sessions">
-            @foreach ($days[$day] as $session)
-                @php($class = $session->programme)
-                <li>
-                    <p class="time"><strong>{{ $session->localStart()->format('H:i') }}</strong> {{ $class->duration_minutes }} min</p>
-                    <div>
-                        <h3><a href="{{ SiteLink::to('site.book.session', ['session' => $session->id]) }}">{{ $class->name }}</a></h3>
-                        <p class="quiet">{{ $class->ages() }}, {{ $session->location->name }}{{ $session->coach ? ', with '.$session->coach->user->name : '' }}</p>
-                    </div>
-                    <p class="cost"><strong>{{ $class->open_to === 'members' ? 'Members' : ($session->nextPrice() > 0 ? Money::show($session->nextPrice()) : 'Free') }}</strong> {{ $session->seatsLeft() }} {{ $session->seatsLeft() === 1 ? 'place' : 'places' }} left</p>
-                </li>
-            @endforeach
-        </ul>
-    @endif
+    <aside>
+        @include('site.players')
+        @if ($weeks->isNotEmpty())
+            <section class="side">
+                @include('site.icon', ['name' => 'calendar'])
+                <h2>No day that suits you?</h2>
+                <p>Tell us which days are best, and we will find a session for you.</p>
+                <p><a class="button line" href="{{ route('site.coaching') }}#free-session" target="_top">Send us a request</a></p>
+            </section>
+        @endif
+    </aside>
 </div>
 @endsection

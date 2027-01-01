@@ -10,6 +10,9 @@ class Setting extends Model
 {
     public const CONTACT_KEYS = ['contact_email', 'contact_phone', 'contact_address'];
 
+    /** Where the app can be downloaded. Empty until it is in the stores. */
+    public const APP_KEYS = ['app_ios', 'app_android'];
+
     protected $primaryKey = 'key';
 
     protected $keyType = 'string';
@@ -18,13 +21,22 @@ class Setting extends Model
 
     public $timestamps = false;
 
-    /** @return array<string, ?string> */
+    /** @return array{email: ?string, phone: ?string, address: ?string} */
     public static function contact(): array
     {
-        $values = static::whereIn('key', self::CONTACT_KEYS)->pluck('value', 'key');
+        return static::group(self::CONTACT_KEYS, 'contact_');
+    }
 
-        return collect(self::CONTACT_KEYS)
-            ->mapWithKeys(fn (string $key) => [substr($key, strlen('contact_')) => $values[$key] ?? null])
-            ->all();
+    /** @return array{ios: ?string, android: ?string} */
+    public static function app(): array
+    {
+        return static::group(self::APP_KEYS, 'app_');
+    }
+
+    private static function group(array $keys, string $prefix): array
+    {
+        $values = static::whereIn('key', $keys)->pluck('value', 'key');
+
+        return collect($keys)->mapWithKeys(fn (string $key) => [substr($key, strlen($prefix)) => $values[$key] ?? null])->all();
     }
 }

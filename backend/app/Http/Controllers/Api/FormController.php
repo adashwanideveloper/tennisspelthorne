@@ -2,17 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Enums\CodePurpose;
 use App\Enums\Gender;
-use App\Enums\Role;
 use App\Http\Middleware\EnsureFormKey;
 use App\Http\Resources\SessionResource;
 use App\Models\Booking;
 use App\Models\ClubSession;
 use App\Models\MembershipPlan;
-use App\Models\Player;
-use App\Services\Bookings;
-use App\Services\MemberCodes;
 use App\Services\Payments;
 use App\Services\Shop;
 use App\Services\WebsiteForms;
@@ -23,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 /** The three forms for other websites that build their own design. Every request needs a key, see docs/WEBSITE-FORMS.md. */
 class FormController
 {
-    public function __construct(private WebsiteForms $forms, private Payments $payments, private MemberCodes $codes) {}
+    public function __construct(private WebsiteForms $forms, private Payments $payments) {}
 
     /** The choices in the forms. */
     public function options(): JsonResponse
@@ -35,12 +30,11 @@ class FormController
         ]]);
     }
 
-    public function sessions(Request $request): JsonResponse
+    /** Free sessions with a place, in the next three weeks. */
+    public function sessions(): JsonResponse
     {
-        $kind = $request->validate(['kind' => ['nullable', 'in:trial,class']])['kind'] ?? null;
-
-        return response()->json(['data' => $this->forms->openSessions($kind)->map(fn (ClubSession $session) => [
-            ...(new SessionResource($session))->resolve(), 'open_to' => $session->programme->open_to,
+        return response()->json(['data' => $this->forms->openTrials()->map(fn (ClubSession $session) => [
+            ...(new SessionResource($session))->resolve(), 'group' => WebsiteForms::GROUPS[WebsiteForms::groupOf($session->programme)],
         ])]);
     }
 
@@ -62,45 +56,11 @@ class FormController
         ]], 201);
     }
 
-    /** Step 1 for people who have an account. */
-    public function code(Request $request): JsonResponse
-    {
-        $data = $request->validate(['login' => ['required', 'string', 'max:255']]);
-
-        return response()->json(['data' => $this->codes->send($data['login'], CodePurpose::Booking, [Role::Parent])]);
-    }
-
-    /** Step 2: the pass and the players it can book for. */
-    public function verify(Request $request): JsonResponse
-    {
-        $data = $request->validate(['login' => ['required', 'string', 'max:255'], 'code' => ['required', 'digits:6'], 'session_id' => ['nullable', 'integer', 'exists:club_sessions,id']]);
-        $parent = $this->codes->redeem($data['login'], $data['code'], CodePurpose::Booking, [Role::Parent])
-            ?? throw ValidationException::withMessages(['code' => 'That code is not right or has expired.']);
-        $session = isset($data['session_id']) ? ClubSession::with('programme')->find($data['session_id']) : null;
-        $bookings = app(Bookings::class);
-
-        return response()->json(['data' => [
-            'member_pass' => $this->codes->pass($parent),
-            'players' => Player::of($parent)->where('is_active', true)->with('guardian.user', 'membership.plan')->orderBy('id')->get()->map(fn (Player $player) => [
-                'id' => $player->id, 'name' => $player->name,
-                ...($session ? ['problem' => $bookings->problem($session, $player, $bookings->held($player))['message'] ?? null, 'price_pence' => $bookings->priceFor($session, $player)] : []),
-            ]),
-        ]]);
-    }
-
-    /** With `member_pass` and `player_id` for families with an account, or with everybody's details for new ones. */
+    /** For new players. A registered family gets the error `registered` and books in the app. */
     public function booking(Request $request): JsonResponse
     {
-        $data = $request->validate(['session_id' => ['required', 'integer', 'exists:club_sessions,id'], 'member_pass' => ['nullable', 'string', 'max:2000']], ['session_id.*' => 'Please choose a session.']);
-        $session = ClubSession::with('programme')->findOrFail($data['session_id']);
-        $source = EnsureFormKey::source($request);
-
-        if ($pass = $data['member_pass'] ?? null) {
-            $parent = $this->codes->holder($pass) ?? throw ValidationException::withMessages(['member_pass' => 'This took too long. Please ask for a new code.']);
-            $booking = $this->forms->bookAsMember($session, $parent, $request->input('player_id'), $source);
-        } else {
-            $booking = $this->forms->bookAsNew($session, $request->all(), $source);
-        }
+        $data = $request->validate(['session_id' => ['required', 'integer', 'exists:club_sessions,id']], ['session_id.*' => 'Please choose a session.']);
+        $booking = $this->forms->bookAsNew(ClubSession::with('programme')->findOrFail($data['session_id']), $request->all(), EnsureFormKey::source($request));
 
         return response()->json(['data' => $this->confirmation($booking)], 201);
     }

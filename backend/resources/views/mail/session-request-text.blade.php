@@ -3,7 +3,7 @@
 @else
 Hello {!! $entry->first_name !!},
 
-Thank you for asking about a free session. We will contact you to agree a day and time.
+Thank you for asking about a free session. We will contact you to agree a day and time. You can also choose a date yourself: {{ route('site.book') }}
 @endif
 
 Reference: {{ $entry->code }}

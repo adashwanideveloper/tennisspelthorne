@@ -3,26 +3,32 @@
 @section('title', 'Payment '.$payment->code)
 @section('private', '1')
 @section('main')
-<div class="wide space text receipt">
+<div class="result-page">
+<section class="result receipt">
     @if (session('problem'))<p class="notice bad" role="alert">{{ session('problem') }}</p>@endif
     @switch($payment->status)
         @case(PaymentStatus::Paid)
+            @include('site.icon', ['name' => 'done', 'class' => 'mark'])
             <h1>Paid. Thank you!</h1>
             <p>This page is your receipt.</p>
             @break
         @case(PaymentStatus::Refunded)
+            @include('site.icon', ['name' => 'receipt', 'class' => 'mark'])
             <h1>This payment was refunded</h1>
             <p>{{ Money::show($payment->amount_pence) }} went back to you on {{ $payment->refunded_at->format('j F Y') }}.</p>
             @break
         @case(PaymentStatus::Cancelled)
+            @include('site.icon', ['name' => 'alert', 'class' => 'mark off'])
             <h1>This payment is no longer needed</h1>
             <p>Nothing was charged.</p>
             @break
         @case(PaymentStatus::Failed)
+            @include('site.icon', ['name' => 'alert', 'class' => 'mark bad'])
             <h1>The payment did not work</h1>
             <p>Nothing was charged. Please try again with this or another card.</p>
             @break
         @default
+            @include('site.icon', ['name' => 'card', 'class' => 'mark'])
             <h1>{{ Money::show($payment->amount_pence) }} to pay</h1>
             @if ($payment->stripe_session_id)<p>If you have just paid, this can take a minute. <a href="{{ url()->full() }}">Check again</a></p>@endif
     @endswitch
@@ -44,5 +50,6 @@
         <div><dt>{{ $payment->paid_at ? 'Paid to' : 'Pay to' }}</dt><dd>{{ config('site.company') }}</dd></div>
     </dl>
     @if ($payment->paid_at)<p class="no-print"><button class="button line" onclick="print()">Print or save as PDF</button></p>@endif
+</section>
 </div>
 @endsection

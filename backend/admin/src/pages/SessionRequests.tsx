@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAccess } from '../access';
 import { api, useApi } from '../api';
 import { Facts, Filter, Filters, PagedTable, PageHead, useListQuery } from '../components/list';
-import { Email, FormDrawer, Select, Status, TextArea, useToast } from '../components/ui';
+import { CopyText, Email, FormDrawer, Select, Status, TextArea, useToast } from '../components/ui';
 import { date, phone } from '../format';
 import type { Paged, SessionRequest } from '../types';
 
@@ -19,7 +19,7 @@ export function SessionRequests() {
 
   return (
     <>
-      <PageHead title="Free session requests" sub="New players who filled in the form on the website" />
+      <PageHead title="Free session requests" sub="New players who did not find a date on the website" />
       <Filters list={list} search="Name, email or phone">
         <Filter label="Any status" value={params.get('status')} onChange={(status) => set({ status })} options={STATUSES} />
       </Filters>
@@ -53,6 +53,8 @@ export function SessionRequests() {
             open.source && ['From', open.source],
             ['Heard about us', open.heard_from ?? 'Not given'],
           ]} />
+          <p>New players book their free session themselves. Send them this link:</p>
+          <CopyText text={`${location.origin}/book`} label="link" />
           <Select label="Status" name="status" defaultValue={open.status} options={STATUSES} />
           <TextArea label="Notes" name="notes" placeholder="For example: called on Monday, comes on Saturday" defaultValue={open.notes ?? ''} hint="Only seen in the Admin Panel." optional />
         </FormDrawer>

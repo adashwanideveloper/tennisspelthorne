@@ -1,6 +1,8 @@
 # Put the club's forms on another website
 
-There are three forms: **free session enquiry**, **membership** and **class or trial booking**. All three save directly in the Admin Panel.
+There are three forms: **book a free session**, **ask for a free session** and **membership**. All three save directly in the Admin Panel.
+
+Free sessions are for **new players**. Someone whose email or mobile the club knows already is asked to book in the app. Classes are only booked in the app; the website shows their timetable at `https://YOUR-DOMAIN/classes`.
 
 First make a key: **Admin Panel > Website forms and keys > Add a key**. Give it the name of the website and, if you like, the addresses it may be used on. The key is shown once. You can renew or stop it at any time; an old key stops working at once.
 
@@ -12,8 +14,8 @@ Nothing to install. Put one of these behind a button:
 
 | Form | Link |
 | --- | --- |
-| Free session | `https://YOUR-DOMAIN/embed/enquiry?key=sct_...` |
-| Booking | `https://YOUR-DOMAIN/embed/booking?key=sct_...` |
+| Book a free session | `https://YOUR-DOMAIN/embed/booking?key=sct_...` |
+| Ask for a free session | `https://YOUR-DOMAIN/embed/enquiry?key=sct_...` |
 | Membership, all plans | `https://YOUR-DOMAIN/embed/membership?key=sct_...` |
 | Membership, one plan | `https://YOUR-DOMAIN/embed/membership/junior-tots-plan?key=sct_...` |
 
@@ -26,7 +28,7 @@ Paste this where the form should appear. In WordPress, use a "Custom HTML" block
 <script src="https://YOUR-DOMAIN/embed.js" async></script>
 ```
 
-`data-spelthorne-form` is `enquiry`, `booking` or `membership`. For one plan, add `data-plan="junior-tots-plan"`. The Admin Panel writes this code for you.
+`data-spelthorne-form` is `booking`, `enquiry` or `membership`. For one plan, add `data-plan="junior-tots-plan"`. The Admin Panel writes this code for you.
 
 ## Way 3: your own form, with the API
 
@@ -40,11 +42,10 @@ For a developer who wants their own design.
 | Request | What it does |
 | --- | --- |
 | `GET /options` | Choices for the fields, and the plans with their `id` |
-| `GET /sessions?kind=trial` | Dates that can be booked. `kind` is `trial`, `class`, or left out for both |
-| `POST /enquiry` | Free session enquiry |
+| `GET /sessions` | The free sessions of the next three weeks that have a place, each with its `id`, `group` and price |
+| `POST /booking` | Book a free session for a new player. The answer has a `payment_url` when the free places of that date are gone |
+| `POST /enquiry` | Ask for a free session |
 | `POST /membership` | Membership. The answer has a `payment_url` |
-| `POST /booking` | Booking. The answer has a `payment_url` when there is something to pay |
-| `POST /booking/code`, `POST /booking/verify` | For families with an account, see below |
 
 Dates are written `2018-05-14`. Yes/no fields are `true` or `false`. Phone numbers have to be UK numbers.
 
@@ -58,13 +59,9 @@ curl https://YOUR-DOMAIN/api/forms/enquiry \
 
 **Membership**: `plan_id`, `first_name`, `last_name`, `gender`, `date_of_birth`, `email`, `phone`, `emergency_name`, `emergency_phone`, `medical` ("none" if there is nothing), `terms` (has to be `true`). For a child also `guardian_name`. If you like: `school_year`, `home_phone`, `starts_on`, `photo_consent`, `marketing_consent`, `lta_registration`.
 
-**Booking for a new family**: `session_id`, `for` (`child` or `me`), `first_name`, `last_name`, `email`, `phone`, `date_of_birth`, `gender`, `emergency_name`, `emergency_phone`, `terms` (has to be `true`). For a child also `child_first_name` and `child_last_name`. If you like: `experience`.
+**Booking**: `session_id`, `for` (`child` or `me`), `first_name`, `last_name`, `email`, `phone`, `date_of_birth`, `gender`, `emergency_name`, `emergency_phone`, `terms` (has to be `true`). For a child also `child_first_name` and `child_last_name`. If you like: `experience`.
 
-**Booking for a family with an account**:
-
-1. `POST /booking/code` with `login` (email or mobile). The family gets a 6-digit code.
-2. `POST /booking/verify` with `login`, `code` and `session_id`. The answer has a `member_pass` and the `players`, each with its price, or a `problem` that says why it cannot be booked.
-3. `POST /booking` with `session_id`, `member_pass` and `player_id`.
+**Registered families**: booking and enquiry answer with `422` and the error `registered`. Show its text and the links to the app.
 
 **Payment**: send the visitor to `payment_url`. The booking or membership counts as paid when the money has arrived, not when the form was sent.
 
@@ -74,6 +71,5 @@ curl https://YOUR-DOMAIN/api/forms/enquiry \
 | --- | --- |
 | `401` | The key is missing, wrong or stopped |
 | `403` | The key is not allowed on this website |
-| `409` | Not possible any more, for example the session is full. Show `message` |
-| `422` | Something is missing or wrong. `errors` has a text for each field |
+| `422` | Something is missing or wrong. `errors` has a text for each field. `session` means that the date cannot be booked, for example because it is full |
 | `429` | Too many requests. Wait a minute |

@@ -64,6 +64,8 @@ class CheckServer extends Command
         }
         $this->should('Login with Google', filled(config('services.google.client_id')), 'Optional, see docs/GO-LIVE.md');
         $this->should('Sign in with Apple', filled(config('services.apple.client_id')), 'Optional. Apple asks for it when Google is on');
+        $app = Setting::app();
+        $this->should('The app can be downloaded', filled($app['ios']) && filled($app['android']), 'Paste the links of the App Store and Google Play in the Admin Panel under Website and app texts. Registered families log in only there');
         $this->should('Codes by text message', config('services.sms.driver') === 'twilio', 'Optional, codes by email always work');
 
         $this->newLine();

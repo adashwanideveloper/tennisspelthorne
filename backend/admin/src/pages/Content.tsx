@@ -3,20 +3,21 @@ import { useState } from 'react';
 import { useAccess } from '../access';
 import { api, useApi } from '../api';
 import { Facts, PageHead } from '../components/list';
-import { FormDrawer, Input, Loading, Problem, TextArea, useToast } from '../components/ui';
+import { Email, FormDrawer, Input, Loading, Problem, TextArea, useToast } from '../components/ui';
 import { date, phone } from '../format';
-import type { Contact, Page } from '../types';
+import type { AppLinks, Contact, Page } from '../types';
 
 export function Content() {
-  const { data, error, reload } = useApi<{ data: { pages: Page[]; contact: Contact } }>('/content');
+  const { data, error, reload } = useApi<{ data: { pages: Page[]; contact: Contact; app: AppLinks } }>('/content');
   const [page, setPage] = useState<Page | null>(null);
-  const [editingContact, setEditingContact] = useState(false);
+  const [editing, setEditing] = useState<'contact' | 'app' | null>(null);
   const { may } = useAccess();
   const toast = useToast();
   const canEdit = may('content', true);
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
-  const { pages, contact } = data.data;
+  const { pages, contact, app } = data.data;
+  const store = (url: string | null) => (url ? <a href={url} target="_blank" rel="noreferrer">Open the page</a> : 'Not added yet');
 
   return (
     <>
@@ -33,14 +34,21 @@ export function Content() {
             ))}
           </ul>
         </section>
-        <section className="panel">
-          <div className="panel-head"><h2>Contact details</h2>{canEdit && <button className="button small" onClick={() => setEditingContact(true)}>Edit</button>}</div>
-          <Facts items={[
-            ['Email', contact.email ?? 'Not given'],
-            ['Phone', phone(contact.phone) || 'Not given'],
-            ['Address', <span className="text">{contact.address ?? 'Not given'}</span>],
-          ]} />
-        </section>
+        <div>
+          <section className="panel">
+            <div className="panel-head"><h2>Contact details</h2>{canEdit && <button className="button small" onClick={() => setEditing('contact')}>Edit</button>}</div>
+            <Facts items={[
+              ['Email', contact.email ? <Email address={contact.email} /> : 'Not given'],
+              ['Phone', phone(contact.phone) || 'Not given'],
+              ['Address', <span className="text">{contact.address ?? 'Not given'}</span>],
+            ]} />
+          </section>
+          <section className="panel">
+            <div className="panel-head"><h2>App in the stores</h2>{canEdit && <button className="button small" onClick={() => setEditing('app')}>Edit</button>}</div>
+            <Facts items={[['App Store', store(app.ios)], ['Google Play', store(app.android)]]} />
+            {!app.ios && !app.android && <p className="note">The website says that the app is coming soon.</p>}
+          </section>
+        </div>
       </div>
 
       {page && (
@@ -53,8 +61,8 @@ export function Content() {
           <TextArea label="Text" name="body" rows={18} defaultValue={page.body} hint="Leave an empty line between paragraphs. A short line on top of a paragraph becomes its heading. Start a line with - to make a list." />
         </FormDrawer>
       )}
-      {editingContact && (
-        <FormDrawer title="Edit contact details" save="Save changes" onClose={() => setEditingContact(false)} submit={async (values) => {
+      {editing === 'contact' && (
+        <FormDrawer title="Edit contact details" save="Save changes" onClose={() => setEditing(null)} submit={async (values) => {
           await api('PUT', '/content/contact', values);
           toast('Contact details saved');
           reload();
@@ -62,6 +70,17 @@ export function Content() {
           <Input label="Email" name="email" placeholder="name@example.com" type="email" defaultValue={contact.email ?? ''} optional />
           <Input label="Phone" name="phone" placeholder="07700 900123" type="tel" defaultValue={phone(contact.phone)} optional />
           <TextArea label="Address" name="address" placeholder="Street, town and postcode" defaultValue={contact.address ?? ''} optional />
+        </FormDrawer>
+      )}
+      {editing === 'app' && (
+        <FormDrawer title="App in the stores" save="Save changes" onClose={() => setEditing(null)} submit={async (values) => {
+          await api('PUT', '/content/app', values);
+          toast('Links saved');
+          reload();
+        }}>
+          <p>Registered families book in the app. With these links the website shows them where to get it.</p>
+          <Input label="App Store" name="ios" type="url" placeholder="https://apps.apple.com/app/..." defaultValue={app.ios ?? ''} optional />
+          <Input label="Google Play" name="android" type="url" placeholder="https://play.google.com/store/apps/..." defaultValue={app.android ?? ''} optional />
         </FormDrawer>
       )}
     </>

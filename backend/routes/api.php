@@ -37,8 +37,6 @@ Route::middleware('form-key')->prefix('forms')->controller(FormController::class
         Route::post('/membership', 'membership');
         Route::post('/booking', 'booking');
     });
-    Route::post('/booking/code', 'code')->middleware('throttle:codes');
-    Route::post('/booking/verify', 'verify')->middleware('throttle:login');
 });
 
 // Mobile app: sign-up and login
@@ -250,6 +248,7 @@ Route::middleware(['auth:sanctum', 'account:admin'])->prefix('admin')->group(fun
     Route::controller(Admin\ContentController::class)->middleware('may:content')->prefix('content')->group(function () {
         Route::get('/', 'index');
         Route::put('/contact', 'updateContact');
+        Route::put('/app', 'updateApp');
         Route::put('/pages/{slug}', 'updatePage')->whereIn('slug', Page::SLUGS);
     });
     Route::controller(Admin\ApiKeyController::class)->middleware('may:forms')->prefix('api-keys')->group(function () {

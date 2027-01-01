@@ -28,7 +28,6 @@ class CodeMail extends Mailable
                 CodePurpose::ResetPassword => 'Enter this code in the app to choose a new password.',
                 CodePurpose::ChangeEmail => 'Enter this code in the app to confirm your new email address.',
                 CodePurpose::Login => 'Enter this code in the app to log in.',
-                CodePurpose::Booking => 'Enter this code on our website to book for your family.',
             },
             'minutes' => config('club.codes.expires_minutes'),
         ]);

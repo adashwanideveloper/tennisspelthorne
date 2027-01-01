@@ -8,7 +8,6 @@ use App\Models\ApiKey;
 use App\Models\Booking;
 use App\Models\ClubSession;
 use App\Models\Order;
-use App\Models\Player;
 use App\Models\SessionRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,19 +62,31 @@ class WebsiteFormsTest extends TestCase
         return Mail::sent(CodeMail::class, fn ($mail) => $mail->hasTo($email))->last()->code;
     }
 
-    public function test_the_booking_page_shows_only_free_places(): void
+    public function test_the_booking_page_shows_free_sessions_with_a_place(): void
     {
         $session = $this->nextOf('Junior Trial Staines');
-        $this->get('/book')->assertOk()->assertSee('Adult Trial')->assertDontSee('Junior Improvers');
-        $this->get('/book?day=2027-01-13')->assertSee('Junior Trial Staines')->assertSee('10 places left');
-        $this->get('/book?kind=class&day=2027-01-13')->assertSee('Junior Improvers')->assertSee('Members');
+        $this->get('/book')->assertOk()->assertSee('This week')->assertSee('Adult Trial')->assertSee('10 places left')->assertDontSee('Junior Improvers');
+        $this->get('/book?group=adults')->assertSee('Adult Trial')->assertDontSee('Junior Trial Staines');
+        $this->get('/book?group=golf')->assertOk()->assertSee('Junior Trial Staines');
 
+        $this->nextOf('Junior Trial Staines', 1)->forceFill(['seats_taken' => 10])->save();
+        $this->nextOf('Junior Trial Staines', 2)->forceFill(['seats_taken' => 10])->save();
         $session->forceFill(['seats_taken' => $session->capacity])->save();
-        $this->get('/book?day=2027-01-13')->assertDontSee('Junior Trial Staines');
+        $this->get('/book')->assertDontSee('Junior Trial Staines');
         $this->get("/book/{$session->id}")->assertOk();
         $this->post("/book/{$session->id}", self::NEW)->assertOk()->assertSee('This session is full.');
         $this->assertSame(0, User::where('email', 'karen.lane@example.com')->count(), 'Nobody gets an account without a booking.');
         $this->get('/book/99999')->assertNotFound();
+    }
+
+    public function test_the_timetable_shows_classes_but_does_not_book_them(): void
+    {
+        $class = $this->nextOf('Junior Improvers');
+        $this->get('/classes?day=2027-01-13')->assertOk()->assertSee('Junior Improvers')->assertSee('Members')->assertDontSee('Junior Trial Staines')->assertDontSee("/book/{$class->id}");
+        $this->get('/classes?day=soon')->assertOk();
+        $this->get("/book/{$class->id}")->assertNotFound();
+        $this->post("/book/{$class->id}", self::NEW)->assertNotFound();
+        $this->assertSame(0, User::where('email', 'karen.lane@example.com')->count());
     }
 
     public function test_a_new_family_books_a_trial_and_gets_an_account(): void
@@ -93,52 +104,32 @@ class WebsiteFormsTest extends TestCase
         $this->assertSame([Stage::Provisional, 'karen.lane@example.com', '+447700900711', null, 'Website'], [$booking->player->stage, $user->email, $user->mobile, $user->password, $booking->source]);
         $this->assertNotNull($user->terms_accepted_at);
 
-        // The same person again is asked to use the account.
-        $this->post("/book/{$session->id}", [...self::NEW, 'child_first_name' => 'Ben'])->assertSee('There is an account with this already.');
+        // The same person again is sent to the app, by email or by mobile.
+        $this->post("/book/{$session->id}", [...self::NEW, 'child_first_name' => 'Ben'])->assertSee('You are already registered')->assertSee('This email is already registered.');
+        $this->post("/book/{$session->id}", [...self::NEW, 'email' => 'other@example.com'])->assertSee('This mobile is already registered.');
+        $this->post('/group-coaching', [...self::ENQUIRY, 'email' => 'karen.lane@example.com'])->assertSessionHasErrors(['registered', 'email']);
         $this->post("/book/{$session->id}", [...self::NEW, 'email' => config('club.demo_admin.email')])->assertSee('belongs to an account of the club');
+        $this->assertSame([1, 0], [$user->guardian->players()->count(), SessionRequest::where('email', 'karen.lane@example.com')->count()]);
 
         // Without a password, a code opens the app.
         $this->postJson('/api/auth/login-code', ['login' => 'karen.lane@example.com'])->assertOk();
         $this->postJson('/api/auth/login-with-code', ['login' => 'karen.lane@example.com', 'code' => $this->codeFor('karen.lane@example.com')])->assertOk()->assertJsonPath('data.user.has_password', false);
     }
 
-    public function test_an_adult_books_a_paid_class_alone(): void
+    public function test_an_adult_books_alone_and_pays_when_the_free_places_are_gone(): void
     {
-        $session = $this->nextOf('Pickleball Social');
+        $session = $this->nextOf('Adult Trial');
+        $session->programme->update(['free_places' => 0]);
         $me = [...self::NEW, 'for' => 'me', 'child_first_name' => '', 'child_last_name' => ''];
         $this->post("/book/{$session->id}", $me)->assertSee('You need to be 18');
         $page = $this->post("/book/{$session->id}", [...$me, 'date_of_birth' => '1988-02-02'])->assertRedirect()->headers->get('Location');
-        $this->get($page)->assertSee('Karen is booked')->assertSee('Pay £8 now');
+        $this->get($page)->assertSee('Karen is booked')->assertSee('Pay £10 now');
 
         $payment = Booking::latest('id')->first()->payments()->sole();
         $demo = $this->get("/payment/{$payment->token}/open")->assertRedirect()->headers->get('Location');
         $this->post($demo, ['result' => 'paid']);
-        $this->get($page)->assertSee('£8, paid')->assertDontSee('Pay £8 now');
+        $this->get($page)->assertSee('£10, paid')->assertDontSee('Pay £10 now');
         $this->get("/payment/{$payment->token}")->assertSee('This page is your receipt')->assertSee('DEMO-');
-    }
-
-    public function test_a_member_books_with_a_code(): void
-    {
-        $session = $this->nextOf('Junior Improvers');
-        $url = "/book/{$session->id}";
-        $this->get($url)->assertSee('This class is for members.')->assertDontSee('I am new here');
-        $this->post($url, ['step' => 'code', 'login' => 'nobody@example.com'])->assertSee('If there is an account, we have sent a code');
-        Mail::assertNotSent(CodeMail::class);
-
-        $this->post($url, ['step' => 'code', 'login' => '07700 900107']);
-        $this->post($url, ['step' => 'verify', 'login' => '07700 900107', 'code' => '000000'])->assertSee('That code is not right');
-        $page = $this->post($url, ['step' => 'verify', 'login' => '07700 900107', 'code' => $this->codeFor('morgan.price@example.com')])->assertOk()->assertSee('Who will play?')->assertSee('Ella')->assertSee('Included in the membership');
-        preg_match('/name="pass" value="([^"]+)"/', $page->getContent(), $pass);
-        $ella = Player::where('first_name', 'Ella')->sole();
-        $leo = Player::where('first_name', 'Leo')->sole();
-
-        $this->post($url, ['step' => 'book', 'pass' => 'wrong', 'player_id' => $ella->id])->assertSee('please ask for a new code');
-        $this->post($url, ['step' => 'book', 'pass' => $pass[1], 'player_id' => $leo->id])->assertSee('Please choose who will play.');
-        $this->post($url, ['step' => 'book', 'pass' => $pass[1], 'player_id' => $ella->id])->assertRedirect();
-        $this->assertTrue($ella->bookings()->live()->where('club_session_id', $session->id)->exists());
-
-        $this->travel(31)->minutes();
-        $this->post($url, ['step' => 'book', 'pass' => $pass[1], 'player_id' => $ella->id])->assertSee('please ask for a new code');
     }
 
     public function test_the_membership_form_creates_or_links_the_account_after_the_payment(): void
@@ -195,17 +186,13 @@ class WebsiteFormsTest extends TestCase
         $order = $ask('POST', 'membership', [...self::MEMBER, 'plan_id' => $plan])->assertCreated()->assertJsonPath('data.status', 'pending')->json('data');
         $this->get($order['payment_url'])->assertRedirectContains('/demo');
 
-        $session = collect($ask('GET', 'sessions?kind=trial')->assertOk()->json('data'))->firstWhere('name', 'Junior Trial Staines');
+        $sessions = collect($ask('GET', 'sessions')->assertOk()->json('data'));
+        $session = $sessions->firstWhere('name', 'Junior Trial Staines');
+        $this->assertSame([['trial'], 'Junior tennis'], [$sessions->pluck('kind')->unique()->all(), $session['group']]);
+        $ask('POST', 'booking', ['session_id' => 99999])->assertJsonValidationErrors('session_id');
+        $ask('POST', 'booking', [...self::NEW, 'session_id' => $this->nextOf('Junior Improvers')->id])->assertJsonValidationErrors('session');
+        $ask('POST', 'booking', [...self::NEW, 'session_id' => $session['id'], 'email' => 'morgan.price@example.com'])->assertJsonValidationErrors(['registered', 'email']);
         $ask('POST', 'booking', [...self::NEW, 'session_id' => $session['id']])->assertCreated()->assertJsonPath('data.player', 'Anna Lane')->assertJsonPath('data.payment_url', null);
-
-        $class = $this->nextOf('Junior Improvers')->id;
-        $login = 'morgan.price@example.com';
-        $ask('POST', 'booking/code', ['login' => $login])->assertOk();
-        $verified = $ask('POST', 'booking/verify', ['login' => $login, 'code' => $this->codeFor($login), 'session_id' => $class])->assertOk()->json('data');
-        $ella = collect($verified['players'])->firstWhere('name', 'Ella Price');
-        $this->assertSame([null, 0], [$ella['problem'], $ella['price_pence']]);
-        $ask('POST', 'booking', ['session_id' => $class, 'member_pass' => $verified['member_pass'], 'player_id' => $ella['id']])->assertCreated();
-        $ask('POST', 'booking', ['session_id' => $class, 'member_pass' => 'x', 'player_id' => $ella['id']])->assertJsonValidationErrors('member_pass');
         $this->assertSame('Main website', Booking::latest('id')->first()->source);
     }
 
@@ -223,7 +210,7 @@ class WebsiteFormsTest extends TestCase
         $this->get($order)->assertSee('Go to the payment')->assertSee('target="_top"', false);
 
         $session = $this->nextOf('Junior Trial Staines');
-        $this->get("/embed/booking?key={$key}&day=2027-01-13")->assertSee("/embed/booking/{$session->id}");
+        $this->get("/embed/booking?key={$key}")->assertSee("/embed/booking/{$session->id}");
         $page = $this->post("/embed/booking/{$session->id}?key={$key}", self::NEW)->assertRedirectContains('/embed/booked/')->headers->get('Location');
         $this->get($page)->assertOk()->assertSee('Anna is booked');
         $this->assertFileExists(public_path('embed.js'));

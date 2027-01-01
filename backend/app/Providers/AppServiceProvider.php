@@ -40,10 +40,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         // The forms on the website. These answers are pages, not JSON.
-        RateLimiter::for('forms', fn (Request $request) => [
-            // Booking takes a few steps: ask for a code, enter it, choose the player.
-            Limit::perMinute($request->routeIs('site.book.store') ? 20 : 6)->by('forms:'.$request->route()?->getName().$request->ip())->response(fn () => back()->withInput()->with('problem', 'Too many tries. Please wait a minute and try again.')),
-        ]);
+        RateLimiter::for('forms', fn (Request $request) => Limit::perMinute(6)->by('forms:'.$request->route()?->getName().$request->ip())
+            ->response(fn () => back()->withInput()->with('problem', 'Too many tries. Please wait a minute and try again.')));
 
         // The same forms inside other websites and through the API. Many visitors can share the address of a server.
         RateLimiter::for('embed', fn (Request $request) => $request->isMethod('post') ? Limit::perMinute(20)->by('embed:'.$request->ip()) : Limit::none());

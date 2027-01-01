@@ -12,4 +12,4 @@ Hello {!! $firstName !!},
 {!! $button[0] !!}: {!! $button[1] !!}
 
 @endif
-Open the {!! config('club.name') !!} app to see more.
+Open the {!! config('club.name') !!} app to see more: {{ route('site.home') }}#app

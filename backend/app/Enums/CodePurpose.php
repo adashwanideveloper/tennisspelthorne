@@ -9,6 +9,4 @@ enum CodePurpose: string
     case ChangeEmail = 'change_email';
     /** Instead of a password. */
     case Login = 'login';
-    /** Existing members on the booking form of the website. */
-    case Booking = 'booking';
 }

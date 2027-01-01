@@ -164,5 +164,11 @@ class AdminTest extends TestCase
         $this->getJson('/api/pages/about')->assertJsonPath('data.body', 'Hello');
         $this->putJson('/api/admin/content/contact', ['email' => 'club@example.com', 'phone' => '07700 900111', 'address' => null])->assertOk();
         $this->getJson('/api/pages/contact')->assertJsonPath('data.contact.phone', '+447700900111');
+
+        $this->get('/')->assertSee('Coming soon to the App Store')->assertDontSee('App for iPhone');
+        $this->putJson('/api/admin/content/app', ['ios' => 'https://example.com/app', 'android' => null])->assertJsonValidationErrors('ios');
+        $this->putJson('/api/admin/content/app', ['ios' => 'https://apps.apple.com/gb/app/id1', 'android' => null])->assertOk()->assertJsonPath('data.ios', 'https://apps.apple.com/gb/app/id1');
+        $this->getJson('/api/admin/content')->assertJsonPath('data.app.android', null);
+        $this->get('/')->assertSee('https://apps.apple.com/gb/app/id1')->assertDontSee('App for Android')->assertDontSee('Coming soon');
     }
 }

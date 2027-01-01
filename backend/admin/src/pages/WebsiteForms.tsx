@@ -9,7 +9,7 @@ import { date } from '../format';
 type Key = { id: number; name: string; websites: string | null; ends_with: string; uses: number; last_used_at: string | null; revoked_at: string | null; created_at: string };
 type Data = { keys: Key[]; links: { name: string; form: string; url: string }[]; plans: { name: string; slug: string }[]; server: string };
 
-const BUTTON: Record<string, string> = { enquiry: 'Ask for a free session', booking: 'Book a session', membership: 'Become a member' };
+const BUTTON: Record<string, string> = { enquiry: 'Ask for a free session', booking: 'Book a free session', membership: 'Become a member' };
 
 /** The three forms as a link, a button or inside another website, and the keys other websites need. */
 export function WebsiteForms() {
@@ -26,7 +26,7 @@ export function WebsiteForms() {
 
   return (
     <>
-      <PageHead title="Website forms and keys" sub="Free session, booking and membership">
+      <PageHead title="Website forms and keys" sub="For new players. Registered families book in the app.">
         {canChange && <button className="button primary" onClick={() => setOpen('new')}><Plus size={18} aria-hidden="true" />Add key</button>}
       </PageHead>
 

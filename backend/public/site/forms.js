@@ -1,5 +1,21 @@
-// The forms of the website. They also work without JavaScript: the server checks everything too.
+// The menu on phones and the forms. The forms also work without JavaScript: the server checks everything too.
 (() => {
+    const top = document.querySelector('.top'), button = document.querySelector('.menu-button');
+    if (button) {
+        const turn = (open) => { top.classList.toggle('open', open); button.setAttribute('aria-expanded', open); };
+        button.addEventListener('click', () => turn(!top.classList.contains('open')));
+        document.addEventListener('click', (event) => { if (!top.contains(event.target) || event.target.closest('.menu a')) turn(false); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && top.classList.contains('open')) { turn(false); button.focus(); } });
+    }
+
+    // The list of contents starts closed on phones.
+    const contents = document.querySelector('.contents details');
+    if (contents && matchMedia('(max-width: 999px)').matches) contents.open = false;
+
+    // The chosen day is always in sight.
+    const day = document.querySelector('.days [aria-current]');
+    if (day) day.parentElement.scrollLeft = day.offsetLeft - day.parentElement.offsetLeft - 80;
+
     // Checks each answer when someone leaves it and again on submit, and says under the field what is missing.
     const problem = (field) => {
         const { validity: v, dataset } = field;

@@ -17,8 +17,8 @@ class ApiKeyController
             'keys' => ApiKey::orderByRaw('revoked_at is not null')->orderBy('id')->get(),
             // The pages to link to, and the addresses for the code.
             'links' => [
-                ['name' => 'Free session', 'form' => 'enquiry', 'url' => route('site.coaching').'#free-session'],
-                ['name' => 'Booking', 'form' => 'booking', 'url' => route('site.book')],
+                ['name' => 'Book a free session', 'form' => 'booking', 'url' => route('site.book')],
+                ['name' => 'Ask for a free session', 'form' => 'enquiry', 'url' => route('site.coaching').'#free-session'],
                 ['name' => 'Membership', 'form' => 'membership', 'url' => route('site.membership')],
             ],
             'plans' => MembershipPlan::onSale()->get(['name', 'slug']),
