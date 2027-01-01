@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAccess } from '../access';
 import { api, useApi } from '../api';
-import { count, Export, Facts, Filter, Filters, PagedTable, PageHead, Table, useListQuery, type Column } from '../components/list';
+import { count, Export, Facts, Filter, Filters, PagedTable, PageHead, useListQuery, type Column } from '../components/list';
 import { Confirm, Email, FormDrawer, Input, Select, Status, useToast } from '../components/ui';
 import { date, day, money, today } from '../format';
 import type { Paged, Payment, RosterBooking } from '../types';
@@ -41,9 +41,6 @@ export function Payments() {
     </>
   );
 }
-
-/** The payments of one player. */
-export const PaymentTable = ({ payments, onOpen }: { payments: Payment[]; onOpen: (payment: Payment) => void }) => <Table rows={payments} columns={COLUMNS} onOpen={onOpen} />;
 
 export function PaymentDrawer({ payment, onClose, onSaved }: { payment: Payment; onClose: () => void; onSaved: () => void }) {
   const [asking, setAsking] = useState<'refund' | 'cancel' | null>(null);

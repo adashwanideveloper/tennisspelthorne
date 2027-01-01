@@ -6,9 +6,9 @@ import { api } from '../api';
 import { LEVELS } from '../choices';
 import { Facts } from '../components/list';
 import { FormDrawer, Input, Menu, Select, Status, useToast } from '../components/ui';
-import { day, today } from '../format';
+import { date, day, today } from '../format';
 import type { AdminPlayer, Payment, PlayerMembership } from '../types';
-import { METHODS, PaymentDrawer, PaymentTable } from './Payments';
+import { METHODS, PaymentDrawer } from './Payments';
 
 /** The plan of a player, and what the club can do with it. */
 export function MembershipPanel({ player, data, onChange }: { player: AdminPlayer; data: PlayerMembership; onChange: () => void }) {
@@ -106,7 +106,18 @@ export function PlayerHistory({ data, onChange }: { data: PlayerMembership; onCh
       {payments && (
         <section className="panel">
           <div className="panel-head"><h2>Payments</h2></div>
-          {payments.length === 0 ? <p className="note">No payments yet.</p> : <PaymentTable payments={payments} onOpen={setOpen} />}
+          {payments.length === 0 ? <p className="note">No payments yet.</p> : (
+            <ul className="rows links">
+              {payments.map((payment) => (
+                <li key={payment.id}>
+                  <button type="button" onClick={() => setOpen(payment)}>
+                    <span>{payment.description}<small>{payment.amount}{payment.method_label && `, ${payment.method_label.toLowerCase()}`}, {date(payment.paid_at ?? payment.created_at)}. {payment.code}</small></span>
+                    <Status text={payment.status_label} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
       {bookings && (

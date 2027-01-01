@@ -2,7 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAccess } from '../access';
 import { useApi } from '../api';
-import { count, join, PageHead, Stats, Table } from '../components/list';
+import { count, join, PageHead, Stats } from '../components/list';
 import { Avatar, Loading, Problem, Status } from '../components/ui';
 import { date, money } from '../format';
 import { MENU } from '../menu';
@@ -81,15 +81,17 @@ export function Dashboard() {
               <section className="panel">
                 <div className="panel-head"><h2>Newest players</h2><Link to="/players">All players</Link></div>
                 {people.newest.length === 0 ? <p className="note">Players appear here once a parent adds a child in the app.</p> : (
-                  <Table
-                    rows={people.newest}
-                    to={(player) => `/players/${player.id}`}
-                    columns={[
-                      { head: 'Player', kind: 'main', cell: (player) => <><Avatar name={player.name} id={player.id} photo={player.photo_url} /><span>{player.name}<small>Age {player.age}</small></span></> },
-                      { head: 'Parent', cell: (player) => player.parent.name },
-                      { head: 'Joined', cell: (player) => date(player.joined_on) },
-                    ]}
-                  />
+                  <ul className="rows links">
+                    {people.newest.map((player) => (
+                      <li key={player.id}>
+                        <Link to={`/players/${player.id}`}>
+                          <Avatar name={player.name} id={player.id} photo={player.photo_url} />
+                          <span>{player.name}<small>Age {player.age}, parent {player.parent.name}</small></span>
+                          <small>{date(player.joined_on)}</small>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </section>
             )}

@@ -176,10 +176,10 @@ a.button:hover { text-decoration: none; }
 .rows li > span { font-weight: 600; }
 .rows .icon-button { margin: -6px -8px -6px 0; color: var(--slate); }
 .rows.links li { padding: 0; }
-.rows.links a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 18px; color: var(--ink); font-weight: 560; }
-.rows.links a > span:not(.avatar, .status) { flex: 1; min-width: 0; }
-.rows.links a:hover { background: #fafcfd; text-decoration: none; }
-.rows.links a:focus-visible { outline-offset: -3px; }
+.rows.links :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 18px; border: 0; background: none; color: var(--ink); font-weight: 560; text-align: left; cursor: pointer; }
+.rows.links :is(a, button) > span:not(.avatar, .status) { flex: 1; min-width: 0; }
+.rows.links :is(a, button):hover { background: #fafcfd; text-decoration: none; }
+.rows.links :is(a, button):focus-visible { outline-offset: -3px; }
 .rows.links a > svg { color: var(--field-line); }
 .rows.links b { font-weight: 680; }
 .number { min-width: 34px; height: 32px; padding: 0 8px; border-radius: 9px; background: var(--lime-tint); display: grid; place-items: center; }
