@@ -246,37 +246,45 @@ button.who { cursor: pointer; }
 a.who:hover { text-decoration: none; }
 .opens:hover .who { color: var(--court); }
 .who > span:not(.avatar) { min-width: 0; }
+.list td.is-main { overflow-wrap: break-word; }
+.list a[href^='tel:'] { white-space: nowrap; }
 .list td.is-actions { width: 1%; }
 .list td.is-actions > div { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
 .list .arrow { width: 1%; padding-left: 0; color: var(--field-line); }
 .faded td:not(.is-actions) { opacity: 0.55; }
 
-@container panel (min-width: 680px) and (max-width: 819px) { .list .some { display: none; } }
+@container panel (min-width: 680px) and (max-width: 819px) {
+  .list .some { display: none; }
+  .list td.is-actions > div:has(.segment) { flex-wrap: wrap; }
+}
 @container panel (min-width: 680px) and (max-width: 1039px) { .list .much { display: none; } }
 @container panel (max-width: 679px) {
   .list, .list tbody { display: block; }
   .list thead { display: none; }
-  .list tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); }
+  /* Name and status, then a line break, then the details side by side, then the buttons. */
+  .list tr { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 18px; padding: 13px 18px 14px; border-top: 1px solid var(--line); }
   .list tr:first-child { border-top: 0; }
   .panel-head + .list tr:first-child { border-top: 1px solid var(--line); }
-  .list td { grid-column: 1 / -1; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 0; border: 0; }
-  .list td::before { content: attr(data-label); color: var(--slate); }
-  .list td.is-main { grid-column: 1; display: block; margin-bottom: 3px; }
-  .list td.is-status { grid-column: 2; grid-row: 1; display: block; text-align: right; }
+  .list tr::after { content: ''; order: 2; flex: 0 0 100%; }
+  .list td { order: 3; display: block; max-width: 100%; padding: 0; border: 0; line-height: 1.4; }
+  .list td::before { content: attr(data-label); display: block; font-size: 13px; color: var(--slate); }
+  .list td.is-main { order: 1; flex: 1 1 128px; min-width: 0; }
+  .list td.is-status { order: 1; align-self: center; text-align: right; }
   .list td.is-main::before, .list td.is-status::before, .list td.is-actions::before { content: none; }
   .list td.is-status .status { font-size: 14px; }
   .list td.is-empty, .list .arrow, .list td.is-actions:not(:has(> div > *)) { display: none; }
-  .list td.is-actions { display: block; width: auto; margin-top: 5px; }
+  .list td.is-actions { order: 4; flex: 0 0 100%; width: auto; margin-top: 6px; }
   .list td.is-actions > div { flex-wrap: wrap; justify-content: flex-start; }
   .list td.is-actions .button { flex: 1; }
   .list td.is-actions .segment { flex: 2 1 200px; }
   .list td.is-actions .segment button { flex: 1; }
   /* A row whose only action is the menu keeps it in the corner. */
   .list tr:has(td.is-actions > div > .icon-button:first-child) { padding-right: 62px; }
-  .list td.is-actions:has(> div > .icon-button:first-child) { position: absolute; grid-area: auto; right: 10px; top: 10px; margin: 0; }
-  /* The rest is on the page behind the row. */
+  .list td.is-actions:has(> div > .icon-button:first-child) { position: absolute; right: 10px; top: 10px; margin: 0; }
+  /* The rest is behind the row. */
   .list .opens .much { display: none; }
 }
+@container panel (max-width: 479px) { .list .opens .some { display: none; } }
 
 /* ---------- Search and filters ---------- */
 
@@ -544,6 +552,9 @@ dialog::backdrop { background: rgb(14 27 46 / 45%); }
 }
 @container page (max-width: 620px) {
   .page-head .actions { flex: 1 1 100%; }
+  /* Only the menu: it stays beside the title. */
+  .page-head:has(> .actions > .icon-button:first-child) { flex-wrap: nowrap; }
+  .page-head .actions:has(> .icon-button:first-child) { flex: none; margin-left: 0; }
   .page-head .actions > .button, .page-head .actions > .segment, .page-head .actions > .stepper { flex: 1 1 auto; }
   .page-head .actions .segment button { flex: 1; padding: 0 6px; }
   .page-head .stepper .button { flex: 1; }

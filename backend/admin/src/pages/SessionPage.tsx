@@ -71,9 +71,9 @@ export function SessionPage() {
               to={may('people') && ((booking) => `/players/${booking.player.id}`)}
               faded={(booking) => !booking.is_live}
               columns={[
-                { head: 'Player', kind: 'main', cell: ({ player, code }) => <><Avatar name={player.name} id={player.id} photo={player.photo_url} /><span>{player.name}<small>Age {player.age}. {code}</small></span></> },
+                { head: 'Player', kind: 'main', cell: ({ player }) => <><Avatar name={player.name} id={player.id} photo={player.photo_url} /><span>{player.name}<small>Age {player.age}</small></span></> },
                 { head: 'Contact', cell: ({ player }) => <>{player.parent.name}<small>{player.parent.mobile ? <a href={`tel:${player.parent.mobile}`}>{phone(player.parent.mobile)}</a> : player.parent.email}</small></> },
-                { head: 'Status', kind: 'status', cell: (booking) => <><Status text={booking.status} />{booking.owes_payment && <small>{booking.price} to pay</small>}</> },
+                { head: 'Status', kind: 'status', cell: (booking) => <><Status text={booking.status} /><small>{booking.code}{booking.owes_payment && `, ${booking.price} to pay`}</small></> },
                 {
                   head: 'Actions',
                   kind: 'actions',
