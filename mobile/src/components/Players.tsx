@@ -15,7 +15,7 @@ export function Avatar({ player, size, localPhoto, onPass }: { player: Face; siz
   const uri = localPhoto ?? (player.photo_url && siteUrl(player.photo_url));
   const pass = passFor(player.id);
   return (
-    <View className="items-center justify-center overflow-hidden" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: onPass ? pass.line : pass.fill }}>
+    <View className="items-center justify-center overflow-hidden" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: onPass ? pass.face : pass.fill }}>
       <Text className="font-bold" style={{ fontSize: size * 0.36, color: pass.text }} allowFontScaling={false} aria-hidden>{initials(player.first_name, player.last_name)}</Text>
       {uri && uri !== failed && <Image source={{ uri }} onError={() => setFailed(uri)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />}
     </View>

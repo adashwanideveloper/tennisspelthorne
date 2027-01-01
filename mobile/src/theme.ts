@@ -15,9 +15,9 @@ export const color = {
 
 /** Each child keeps one colour on their pass and photo, the same one the Admin Panel uses. */
 const PASSES = [
-  { fill: color.brand, text: color.white, soft: 'rgba(255,255,255,0.78)', line: 'rgba(255,255,255,0.22)' },
-  { fill: color.lime, text: color.ink, soft: 'rgba(14,26,36,0.72)', line: 'rgba(14,26,36,0.16)' },
-  { fill: color.navy, text: color.white, soft: 'rgba(255,255,255,0.78)', line: 'rgba(255,255,255,0.18)' },
+  { fill: color.brand, text: color.white, soft: 'rgba(255,255,255,0.88)', line: 'rgba(255,255,255,0.22)', face: 'rgba(10,47,73,0.34)' },
+  { fill: color.lime, text: color.ink, soft: 'rgba(14,26,36,0.72)', line: 'rgba(14,26,36,0.16)', face: 'rgba(14,26,36,0.16)' },
+  { fill: color.navy, text: color.white, soft: 'rgba(255,255,255,0.78)', line: 'rgba(255,255,255,0.18)', face: 'rgba(255,255,255,0.18)' },
 ];
 export const passFor = (id: number) => PASSES[id % 3];
 
