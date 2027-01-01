@@ -62,7 +62,7 @@
     "The app is for phones, as in the quotation: supportsTablet is false, so the App Store asks for no iPad pictures. It still opens on an iPad in phone size.",
     "Memberships are paid by card and not by in-app purchase, because they are coaching in person (Apple guideline 3.1.3(e)).",
     "A backup is one AES-256 zip made by PHP, so it works on every hosting and moves between SQLite and MySQL.",
-    "Who uses what (owner's request, 1 January 2027): new players book a free session on the website (/book), which also makes their account. Email or mobile of an existing account is refused there and sent to the app. Registered families, players and coaches use only the app. The Admin Panel is only for the team of the club and cannot book a free session (POST /admin/bookings answers 422 'trial'); it only adds members to classes.",
+    "Who uses what (owner's request, 1 January 2027): new players book a free session on the website (/book), which also makes their account. Email or mobile of an existing account is refused there and sent to the app. Registered families, players and coaches use only the app. The Admin Panel is only for the team of the club and cannot book a free session (POST /admin/bookings answers 422 'trial'); it only adds members to classes. An account made on the website has no password: the first emails and the thank-you page explain 'Log in with a code'.",
     "The website shows classes as a timetable (/classes) and does not book them. Quotation form 2 had classes and a code for existing members; that part was removed with commit f19039c and can be brought back from there.",
     "Roles of the Admin Panel: staff_roles holds 'see' or 'change' for each App\\Enums\\Section. The role with is_full sees everything, cannot be changed, and is the only one for team, roles and deleting a family. Each Admin route has may:<section>; the page hides what the role does not include, but the server decides. A section that is added later is closed for every other role.",
     "Admin Panel: groups in the menu are closed until they are clicked, and only one is open. The button at the top makes the menu small on desktops and opens it on phones and tablets. The browser remembers a small menu. Lists are tables from 680 px of their own panel and cards below (container queries), so they also fit beside another panel.",
@@ -225,7 +225,7 @@
     },
     {
       "date": "2027-01-01",
-      "task": "Design round for every screen size: Admin Panel rebuilt with drop-down menu groups and a toggle button, website and app redesigned. Roles and users for the Admin Panel. Free sessions only for new players on the website. Checked from 320 px to desktop, tested, and tried on simulated phones."
+      "task": "Design round for every screen size: Admin Panel rebuilt with drop-down menu groups and a toggle button, website and app redesigned. Roles and users for the Admin Panel. Free sessions only for new players on the website. Checked from 320 px to desktop, for contrast and labels (axe, WCAG AA), with all tests, and on a simulated iPhone and Android phone."
     }
   ]
 }
