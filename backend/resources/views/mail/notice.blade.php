@@ -13,5 +13,9 @@
 @if ($button)
 <p style="margin:0 0 20px"><a href="{{ $button[1] }}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#0069A8;color:#FFFFFF;font-weight:700;text-decoration:none">{{ $button[0] }}</a></p>
 @endif
+@if ($inApp === 'new')
+<p style="margin:0;padding:14px 16px;border-radius:10px;background:#F1F6FA">See and change it in <a href="{{ route('site.home') }}#app" style="color:#0069A8">our app</a>. Choose <strong>Log in with a code</strong> and enter this email address. You need no password.</p>
+@elseif ($inApp)
 <p style="margin:0;color:#52606D;font-size:14px">Open the <a href="{{ route('site.home') }}#app" style="color:#0069A8">{{ config('club.name') }} app</a> to see more.</p>
+@endif
 @endsection

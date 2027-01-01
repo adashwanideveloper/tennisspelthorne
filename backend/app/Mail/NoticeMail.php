@@ -12,8 +12,9 @@ class NoticeMail extends Mailable
     /**
      * @param  array<string, string>  $facts
      * @param  array{0: string, 1: string}|null  $button
+     * @param  'known'|'new'|null  $inApp  how the email sends people to the app: 'new' also says how to log in for the first time, null leaves it out
      */
-    public function __construct(public string $firstName, public string $heading, public string $body, public array $facts = [], public ?array $button = null) {}
+    public function __construct(public string $firstName, public string $heading, public string $body, public array $facts = [], public ?array $button = null, public ?string $inApp = 'known') {}
 
     public function envelope(): Envelope
     {

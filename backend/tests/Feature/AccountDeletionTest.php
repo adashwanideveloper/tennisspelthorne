@@ -72,7 +72,7 @@ class AccountDeletionTest extends TestCase
         $this->assertSame([PaymentStatus::Paid, 'Alex Morgan', null, null], [$paid->status, $paid->payer_name, $paid->payer_email, $paid->player_id]);
         $this->assertStringNotContainsString('Mia', $paid->description);
         $this->assertSame(0, Payment::where('payer_name', 'Alex Morgan')->whereIn('status', [PaymentStatus::Pending, PaymentStatus::Failed])->count());
-        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('alex.morgan@example.com') && $mail->heading === 'Your account is deleted');
+        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('alex.morgan@example.com') && $mail->heading === 'Your account is deleted' && ! str_contains($mail->render(), '#app'));
 
         // The address is free again, and the club's lists still open.
         $this->app['auth']->forgetGuards();

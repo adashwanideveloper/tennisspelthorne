@@ -87,7 +87,7 @@ class BookingTest extends TestCase
         $this->assertMatchesRegularExpression('/^TRL-\d{6}$/', $booking['code']);
         $this->assertSame(1, $this->seats($session));
         $this->getJson("/api/children/{$this->leo->id}")->assertJsonPath('data.status', 'Provisional Member');
-        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('alex.morgan@example.com') && $mail->facts['Trial Booking ID'] === $booking['code']);
+        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('alex.morgan@example.com') && $mail->facts['Trial Booking ID'] === $booking['code'] && ! str_contains($mail->render(), 'Log in with a code'));
         $this->getJson('/api/overview')->assertJsonPath('data.unread', 3)->assertJsonFragment(['code' => $booking['code']]);
 
         // The same session again, and another trial while this one is waiting.

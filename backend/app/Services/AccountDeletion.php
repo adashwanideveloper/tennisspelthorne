@@ -66,6 +66,7 @@ class AccountDeletion
             $parent->first_name,
             'Your account is deleted',
             'Your account and everything we saved about your family is deleted. Only the records of your payments stay, because the law asks us to keep them. If you did not ask for this, please contact us.',
+            inApp: null,
         ))));
     }
 

@@ -253,7 +253,6 @@ class Memberships
         $class = $payment->programme;
         $until = $membership->ends_on->format('j F Y');
         $parent = $this->notices->parentOf($player);
-        $canLogIn = $parent->password !== null || $parent->last_login_at !== null;
 
         $this->notices->send(
             $parent, 'membership',
@@ -262,7 +261,6 @@ class Memberships
                 $starts ? "Welcome to the club, {$name}!" : 'Thank you.',
                 $membership->auto_renews && ! $membership->cancelled_at ? "The membership is paid until {$until} and then renews by itself." : "The membership is paid until {$until}.",
                 $class ? "{$name} comes to {$class->name}, {$class->days()} from {$class->times()}." : null,
-                $canLogIn ? null : "Your account in our app is ready: choose \"Log in with a code\" and enter {$parent->email}.",
             ])),
             '/membership',
             [

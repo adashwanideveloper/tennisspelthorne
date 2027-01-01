@@ -34,8 +34,10 @@ class Notices
             defer(fn () => rescue(fn () => $this->push->send([$user->id], $title, $body, $link)), always: true);
 
             if ($user->email) {
+                // Who booked or joined on the website has an account without a password.
+                $inApp = $user->password === null && $user->last_login_at === null ? 'new' : 'known';
                 // After the answer has gone to the app, and a mail server that is down never breaks a booking.
-                defer(fn () => rescue(fn () => Mail::to($user->email)->send(new NoticeMail($user->first_name, $title, $body, $facts, $button))), always: true);
+                defer(fn () => rescue(fn () => Mail::to($user->email)->send(new NoticeMail($user->first_name, $title, $body, $facts, $button, $inApp))), always: true);
             }
         });
     }

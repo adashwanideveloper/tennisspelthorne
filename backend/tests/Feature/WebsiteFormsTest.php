@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Stage;
 use App\Mail\CodeMail;
+use App\Mail\NoticeMail;
 use App\Models\ApiKey;
 use App\Models\Booking;
 use App\Models\ClubSession;
@@ -111,6 +112,7 @@ class WebsiteFormsTest extends TestCase
         $user = $booking->player->guardian->user;
         $this->assertSame([Stage::Provisional, 'karen.lane@example.com', '+447700900711', null, 'Website'], [$booking->player->stage, $user->email, $user->mobile, $user->password, $booking->source]);
         $this->assertNotNull($user->terms_accepted_at);
+        Mail::assertSent(NoticeMail::class, fn (NoticeMail $mail) => $mail->hasTo('karen.lane@example.com') && str_contains($mail->render(), 'Choose <strong>Log in with a code</strong>'));
 
         // The same person again is sent to the app, by email or by mobile.
         $this->post("/book/{$session->id}", [...self::NEW, 'child_first_name' => 'Ben'])->assertSee('You are already registered')->assertSee('This email is already registered.');
