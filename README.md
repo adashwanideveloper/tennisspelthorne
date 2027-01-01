@@ -179,6 +179,30 @@ php artisan serve
 
 Keep port 8000. Port 8081 belongs to Expo, and the app looks for the backend on 8000.
 
+**Update to the newest version.** In `backend/`, get the new files:
+
+```bash
+git pull
+```
+
+Git may stop because using the app changed your `database.sqlite`. Then throw your local SQLite data away and pull again:
+
+```bash
+git restore database/database.sqlite database/tennisspelthorne.sql
+```
+
+Install new packages and add new tables. This works for SQLite and XAMPP, and keeps your data:
+
+```bash
+composer run setup
+```
+
+For fresh demo data instead, with all demo logins (deletes your local data):
+
+```bash
+php artisan migrate:fresh --seed
+```
+
 <details>
 <summary>Do it by hand instead of using the two setup commands</summary>
 
