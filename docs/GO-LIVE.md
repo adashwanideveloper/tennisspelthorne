@@ -55,3 +55,11 @@ The server needs an internet connection to `exp.host`. Expo Go and the test buil
 4. Send the invitations. Families log in with a code, so nobody gets a password by email.
 
 Do a trial run on the test server first, and import the final file on the day of the change.
+
+## Logins for the club's team
+
+`php artisan admin:create` on the server makes the first Admin. This Admin does the rest in the Admin Panel under **Settings > Team and roles**: make the roles, choose what each one sees and changes, and give every person their own login.
+
+## Links to the apps
+
+As soon as the apps are in the stores, paste both addresses in the Admin Panel under **Website and app texts > App in the stores**. The website then shows the two buttons. Until then it says that the app is coming soon.

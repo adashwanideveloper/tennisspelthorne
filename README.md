@@ -43,17 +43,27 @@ The links work without a login only while this repository is public.
 | --- | --- | --- |
 | ![Sessions of a coach](docs/screenshots/app-coach.png) | ![Assessment form](docs/screenshots/app-coach-result.png) | ![Child form](docs/screenshots/app-form.png) |
 
-![Website](docs/screenshots/website.png)
+![Website](docs/screenshots/website.jpg)
 
 ![Admin Panel dashboard](docs/screenshots/admin-dashboard.png)
 
 ![Calendar with classes and trials](docs/screenshots/admin-calendar.png)
+
+![Users of the Admin Panel](docs/screenshots/admin-team.png)
+
+![What a role can see and change](docs/screenshots/admin-role.png)
 
 ![A player's journey from trial to membership](docs/screenshots/admin-journey.png)
 
 ![Reports](docs/screenshots/admin-reports.png)
 
 ![Payments](docs/screenshots/admin-payments.png)
+
+The website and the Admin Panel on a phone:
+
+| Website | Book a free session | Admin Panel | Its menu | Its lists |
+| --- | --- | --- | --- | --- |
+| ![Website on a phone](docs/screenshots/phone-website.jpg) | ![Booking on a phone](docs/screenshots/phone-book.png) | ![Dashboard on a phone](docs/screenshots/phone-dashboard.png) | ![Menu on a phone](docs/screenshots/phone-menu.png) | ![Players on a phone](docs/screenshots/phone-players.png) |
 
 ## 1. Overview and folder structure
 
@@ -73,7 +83,8 @@ The links work without a login only while this repository is public.
 
 **What works**
 
-- Website: home, group coaching with the free session form, memberships with their own sign-up pages, booking of trials and classes, about, contact, terms, privacy policy, refunds.
+- Website: home, a free session for new players, the timetable of the classes, group coaching, memberships with their own sign-up pages, about, contact, terms, privacy policy, refunds, how to delete an account.
+- Who does what where: **new players** book their free session on the website, which also makes their account. **Registered families, players and coaches** log in to the app. **Only the team of the club** logs in to the Admin Panel.
 - Parents: register, verify by emailed code, log in with a password, a code, Google or Apple, reset a password, edit the profile, accept the terms, unique Parent ID, delete the account.
 - Children: one or more per parent, photo, sport, location, experience, emergency contact, unique Player ID, own login.
 - Trials and classes: a three-week calendar with free places, search by location, sport and time, only sessions for the child's age, booking with a Booking ID, cancel, move to another date.
@@ -82,14 +93,17 @@ The links work without a login only while this repository is public.
 - Payments: by card in the app and on the website, or at the club. Payment history and receipts for families, payment requests and refunds for the Admin.
 - Coaches in the app: own sessions, attendance, trial results with points, remarks and files (photo, video, PDF, Word).
 - Messages in the app and by email: booking, reminder, change, cancellation, trial result, payment, renewal. Announcements and banners from the club.
-- Forms for other websites: free session, booking and membership, as a link, as embed code or through the API with a key.
+- Forms for other websites: free session, free session request and membership, as a link, as embed code or through the API with a key.
 - Admin Panel: dashboard, reports with charts and Excel or CSV export, calendar, classes and trials, bookings, trial results, parents, players, coaches, members, payments, plans, sign-ups from the website, enquiries, import of up to 5,000 members, banners and messages, keys for other websites, sports and locations, website and app texts.
+- Team and roles: the Admin makes roles, chooses for each part of the Admin Panel between no access, see, and change, and gives people a login with a role. The menu shows only what the role includes, and the server checks it again.
 
 **Demo logins** (fake people, created by the seeder; the password is `DEMO_PASSWORD` in `backend/.env`, by default `password`. The Admin has their own: `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`)
 
 | Who | Login | Where |
 | --- | --- | --- |
-| Admin | `dev.ashwanitiwari@gmail.com`, password `123456789` | Admin Panel |
+| Admin, sees everything | `dev.ashwanitiwari@gmail.com`, password `123456789` | Admin Panel |
+| Role "Front desk" | `nina.hart@example.com` | Admin Panel |
+| Role "Website editor" | `tom.blake@example.com` | Admin Panel |
 | Parent with two children | `alex.morgan@example.com` | App |
 | Parent with a membership offer | `taylor.evans@example.com` | App |
 | Parent whose membership ends soon | `chris.nguyen@example.com` | App |
@@ -105,6 +119,7 @@ The links work without a login only while this repository is public.
 **How trials and classes work**
 
 - A trial or class has a coach, location, age group, level, number of places, price and booking rules. Weekly ones fill the calendar by themselves, 8 weeks ahead.
+- New players book a trial on the website. A registered parent books trials and classes in the app. The Admin adds members to classes, but does not book trials.
 - Parents see the next 21 days. How long before the start they can cancel or move is set for each class.
 - "First 5 places free, then paid" is set per trial date in the Admin Panel. The demo asks £10 after that, by card or at the club. **Both numbers are examples until the client confirms them.**
 - Active members book classes without paying again. An offer is valid for 14 days; the Admin can change the date.
@@ -381,15 +396,17 @@ Do not use `sqlite3 .dump`: its SQL does not run on MySQL. Player photos are fil
 | Address | Page |
 | --- | --- |
 | `/` | Home |
-| `/group-coaching` | Coaching times and the free session form |
+| `/book`, `/book/{session}` | Free session: choose a date and book it. Only for new players, registered families are sent to the app |
+| `/classes` | Timetable of the classes. Members book them in the app |
+| `/group-coaching` | Coaching times, and a form for new players who find no date that suits them |
 | `/membership`, `/membership/{plan}` | Plans, and the sign-up page of each plan |
 | `/about`, `/contact`, `/terms`, `/privacy-policy`, `/refund-policy` | Texts, edited in the Admin Panel |
-| `/book`, `/book/{session}` | Book a trial or class |
+| `/delete-account` | How a family deletes its account. Google Play asks for this page |
 | `/embed/{enquiry\|booking\|membership}` | The forms for other websites, only with a key |
 | `/order/{token}`, `/payment/{token}` | Thank-you page and receipt |
 | `/product/{plan}` | Old address of a plan, forwards to the new one |
 
-The start texts in `backend/database/content/` come from the club's old website. They are copied into the database once. After that, edit them in the Admin Panel.
+The start texts in `backend/database/content/` come from the club's old website. They are copied into the database once. After that, edit them in the Admin Panel. The links to the App Store and Google Play are there too, under **Website and app texts**. Until they are filled in, the website says that the app is coming soon.
 
 ### Switch on card payments
 
@@ -550,7 +567,8 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `PUT /coach/bookings/{id}/assessment` | Trial result |
 | | `POST /coach/bookings/{id}/files`, `DELETE /coach/files/{id}` | Files of a result |
 | | `PUT /coach/password` | Change password |
-| Admin | `POST /admin/login`, `/admin/logout`, `GET /admin/me`, `PUT /admin/password` | Admin session (12 hours), change password |
+| Admin Panel, see below | `POST /admin/login`, `/admin/logout`, `GET /admin/me`, `PUT /admin/password` | Session (12 hours) with the access of the role, change password |
+| | `GET /admin/choices` | Coaches, locations, sports, plans and classes for the drop-downs |
 | | `GET /admin/dashboard` | Counts, newest players, ages |
 | | `GET POST /admin/parents`, `GET PUT /admin/parents/{id}` | Same for `/admin/players` and `/admin/coaches` |
 | | `DELETE /admin/parents/{id}` | Delete a family for good |
@@ -573,9 +591,13 @@ All addresses start with `/api` and answer in JSON. Send `Authorization: Bearer 
 | | `GET POST /admin/api-keys`, `PUT …/{id}`, `POST …/{id}/{renew\|revoke}` | Keys for other websites |
 | | `GET /admin/session-requests`, `PUT …/{id}` | Free session requests |
 | | `GET POST /admin/{sports\|locations}`, `PUT …/{id}` | Choices in the app |
-| | `GET /admin/content`, `PUT /admin/content/contact`, `PUT /admin/content/pages/{name}` | Website and app texts |
+| | `GET /admin/content`, `PUT /admin/content/{contact\|app}`, `PUT /admin/content/pages/{name}` | Website and app texts, contact details, links to the stores |
+| Only with full access | `GET POST /admin/roles`, `PUT DELETE /admin/roles/{id}` | Roles and what they can see and change |
+| | `GET POST /admin/team`, `PUT DELETE /admin/team/{id}`, `PATCH /admin/team/{id}/status` | Users of the Admin Panel |
 
-Errors have a `message`. Form errors (422) also have `errors` for each field. Some have a `code` the app acts on: `email_not_verified`, `account_inactive`, `terms_required`, `too_many_tries`, and for bookings `full`, `booked`, `closed`, `cancelled`, `price_changed`.
+**Roles.** Every address under `/admin` belongs to a part of the Admin Panel (`App\Enums\Section`, set in `routes/api.php` with `may:`). To read, the role needs "see", for everything else "change". Without it, the answer is 403. Deleting a family, roles and team are only for Admins with full access.
+
+Errors have a `message`. Form errors (422) also have `errors` for each field. Some have a `code` the app acts on: `email_not_verified`, `account_inactive`, `terms_required`, `too_many_tries`, and for bookings `full`, `booked`, `closed`, `cancelled`, `price_changed`, `trial` (the Admin Panel does not book trials).
 
 ## 8. Troubleshooting
 
@@ -593,6 +615,8 @@ Errors have a `message`. Form errors (422) also have `errors` for each field. So
 | App says it cannot reach the club | Open `http://<LAPTOP-IP>:8000/api/health` in the phone's browser. If that fails: same WiFi, `--host=0.0.0.0`, firewall. |
 | Works on WiFi at home but not elsewhere | Guest networks often block devices from each other. Use a phone hotspot or ngrok. |
 | No code in the inbox | See "Where is the 6-digit code?" in section 2. |
+| "You are already registered" on the website | The free session form is only for new players, and this email or mobile has an account. Book in the app. |
+| Somebody does not see a page in the Admin Panel | Their role has no access to it. An Admin changes it under **Settings > Team and roles**. |
 | "Too many tries" | Wait one minute, or `php artisan cache:clear` while developing. |
 | Admin Panel shows an old version | `npm run build` in `backend/admin/`, then reload the page. |
 | The payment page says "Demo payment" | `STRIPE_SECRET` is empty in `backend/.env`. Fill it in and restart. |

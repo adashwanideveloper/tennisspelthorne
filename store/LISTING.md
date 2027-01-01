@@ -18,7 +18,7 @@ Addresses, with your own domain:
 
 | Field | Address |
 | --- | --- |
-| Privacy policy | `https://YOUR-DOMAIN/privacy` |
+| Privacy policy | `https://YOUR-DOMAIN/privacy-policy` |
 | Support | `https://YOUR-DOMAIN/contact` |
 | Marketing | `https://YOUR-DOMAIN/` |
 | Deleting an account, Google | `https://YOUR-DOMAIN/delete-account` |

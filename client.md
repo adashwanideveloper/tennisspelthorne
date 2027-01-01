@@ -12,7 +12,7 @@ Every module of the quotation (revised version, 18 December 2026) and whether it
 | **Milestone 3** | **21 of 27** | ₹30,000 after the client approves the demo |
 | Final stage | 0 of 8 | ₹30,000 |
 
-Last updated: 31 December 2026. Update this file whenever a line is finished.
+Last updated: 1 January 2027. Update this file whenever a line is finished.
 
 ---
 
@@ -27,7 +27,7 @@ Last updated: 31 December 2026. Update this file whenever a line is finished.
 | ❌ | Staging (test) server | Needs hosting. Until then it runs on the laptop |
 | | **2. Admin Panel foundation** | |
 | ✅ | Secure Admin login | |
-| ✅ | Admin Panel structure and menus | Works on desktop, tablet and phone |
+| ✅ | Admin Panel structure and menus | Drop-down groups and a button that makes the menu small. Works on desktop, tablet and phone |
 | | **3. Mobile app foundation** | |
 | ✅ | Android and iOS app with the club's logo and colours | Built on GitHub for both, tried on a simulated iPhone and Android phone |
 | ❌ | Tried on a real Android phone and a real iPhone | Follow [install_app_guide.md](install_app_guide.md) |
@@ -60,7 +60,7 @@ Last updated: 31 December 2026. Update this file whenever a line is finished.
 | | **2. Trial search and booking (UC-03 to UC-06)** | |
 | ✅ | Search by location, sport, time and age group | The app only shows sessions for the child's age |
 | ✅ | Three-week trial calendar with available seats | App > Book |
-| ✅ | Book a free trial, with Trial Booking ID and confirmation | TRL-000001, message in the app and by email |
+| ✅ | Book a free trial, with Trial Booking ID and confirmation | TRL-000001. New players on the website, registered parents in the app |
 | | **3. Provisional membership and seats (UC-07, UC-08)** | |
 | ✅ | Provisional membership after a trial booking | |
 | ✅ | Seat reserved, no double booking or overbooking, seat released on cancellation | Tested with 12 bookings at the same moment for 2 places |
@@ -74,13 +74,13 @@ Last updated: 31 December 2026. Update this file whenever a line is finished.
 | | **6. Class booking** | |
 | ✅ | Class timetable and booking by availability in the app | |
 | ✅ | Cancel or reschedule, My Bookings | The time limit is set for each class |
-| ✅ | Admin bookings, attendance, calendar and recurring batches | |
+| ✅ | Admin bookings, attendance, calendar and recurring batches | Members into classes. On your request, the Admin Panel does not book free sessions |
 | | **7. Notifications** | |
 | ✅ | Booking confirmations | In the app and by email |
 | ✅ | Trial and class reminders | One day before. The server needs its cron job, see the README |
 | ✅ | Assessment results | In the app and by email |
 | | **Built early, on your request** | |
-| ✅ | Free session request on the website, answered in the Admin Panel | A request only. The seat is booked in the app or by the Admin |
+| ✅ | Free session request on the website, answered in the Admin Panel | For new players who find no date that suits them |
 | ❌ | "First 5 slots free, then paid" confirmed by the client | Built as: the first 5 places of each trial date are free, then £10. Both numbers can be changed for each trial. Ask the client if this is what they mean |
 
 **What to show the client:** in the app, book a trial for Leo (`alex.morgan@example.com`). Log in as the coach (`rachel.stone@example.com`), mark who was there and approve Hanna. Log in as `taylor.evans@example.com` to see what an approved family gets. Then open the calendar and Harry's journey in the Admin Panel.
@@ -103,7 +103,7 @@ Last updated: 31 December 2026. Update this file whenever a line is finished.
 | ✅ | Optional limit of sessions for each plan, price for players without a plan | |
 | | **4. Website forms** | |
 | ✅ | Membership form, creates or links the parent's account | `/membership` |
-| ✅ | Booking form | `/book`: free sessions for new players. Changed on request: registered families book in the app, classes are shown at `/classes` |
+| ✅ | Booking form | `/book`: free sessions, only for new players. Changed on your request: registered families book in the app, and `/classes` shows the timetable. The quotation also has classes and existing members in this form, so tell the client |
 | ✅ | Enquiry / free trial form | `/group-coaching` |
 | ✅ | Link and embed code for the client's website | Admin Panel > Website forms and keys |
 | | **5. API key integration** | |
@@ -127,7 +127,7 @@ Last updated: 31 December 2026. Update this file whenever a line is finished.
 | ✅ | Full testing on the computer and on simulated phones | |
 | ❌ | UAT with the client, on real phones | |
 
-**What to show the client:** first run `php artisan migrate:fresh --seed`, so the dates are fresh. In the app, log in as `taylor.evans@example.com`, open Membership, buy a plan for Harry and pay on the demo page. Log in as `chris.nguyen@example.com` to see a membership that ends soon. In the Admin Panel show Members, Payments, Reports with the Excel file, Import members, Banners and messages, and Website forms and keys.
+**What to show the client:** first run `php artisan migrate:fresh --seed`, so the dates are fresh. In the app, log in as `taylor.evans@example.com`, open Membership, buy a plan for Harry and pay on the demo page. Log in as `chris.nguyen@example.com` to see a membership that ends soon. In the Admin Panel show Members, Payments, Reports with the Excel file, Import members, Banners and messages, and Website forms and keys. Then open Settings > Team and roles, and log in as `nina.hart@example.com` (password `password`) in a private window: the front desk sees a shorter menu.
 
 ## Final stage: go-live and handover
 
@@ -163,6 +163,8 @@ The quotation says that the client's website is **not** redeveloped, and that me
 - ✅ Public website: home, group coaching, membership, about, contact
 - ✅ Terms, privacy policy, refunds and cancellation pages, which Stripe asks for
 - ✅ Medical conditions question in the membership form, copied from the old website and stored encrypted
+- ✅ Team and roles in the Admin Panel: make a role, choose what it sees and changes, give people a login with it. The quotation (page 3) says that additional roles are not included
+- ✅ Second design of the Admin Panel, the website and the app, made for every screen from a small phone to a desktop
 
 ## What we need from the client
 

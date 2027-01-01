@@ -8,14 +8,14 @@
       "instructions/docs/01-PRD.docx",
       "instructions/docs/02-Milestone-1-Build-Plan.docx"
     ],
-    "current_milestone": "Milestones 1, 2 and 3 built, plus the public website. Final stage prepared: server scripts, backups, account deletion, store builds and texts, handover papers. Not live: waiting for the client's server, domain, keys, store accounts, member file, tests on real phones and approval. client.md has the full checklist.",
+    "current_milestone": "Milestones 1, 2 and 3 built, plus the public website. Final stage prepared: server scripts, backups, account deletion, store builds and texts, handover papers. On 1 January 2027 the owner asked for a better design on every screen size, roles for the Admin Panel, and free sessions only for new players on the website: done. Not live: waiting for the client's server, domain, keys, store accounts, member file, tests on real phones and approval. client.md has the full checklist.",
     "folders": {
       "backend": "everything that runs on the domain: website, API, Admin Panel",
       "backend/admin": "Admin Panel source",
       "backend/public/admin": "built Admin Panel, committed",
       "backend/resources/brand": "name and logo of the whole project",
       "mobile": "Expo app",
-      ".github/workflows": "builds the test apps",
+      ".github/workflows": "builds the test and store apps, tries the app on simulated phones and the server scripts on an empty Ubuntu",
       "docs": "guides, papers for the handover, context and screenshots",
       "instructions": "quotation, PRD, build plan",
       "backend/deploy": "set-up and update of the live server",
@@ -32,7 +32,7 @@
     "Player photos are private files, stored as 640 px JPEG without location data, and opened through links that expire after 6 hours.",
     "SQLite transactions are IMMEDIATE, because two sign-ups at once failed with 'database is locked' under DEFERRED.",
     "A date of birth is typed in one field (DD / MM / YYYY, the slashes come by themselves) instead of a date wheel.",
-    "Design: blue and lime from the club's logo, flat, no gradients. Third app design, because the owner found the earlier ones bulky, then outdated: HeroUI Native + Uniwind (Tailwind classes), Figtree, Lucide icons, white pages, filled 56 px fields, pill buttons, a coloured pass per child, child form in three steps, floating tab bar. Always light, also in dark mode. Two columns from 760 px.",
+    "Design: blue and lime from the club's logo, flat, no gradients, always light. App: HeroUI Native + Uniwind (Tailwind classes), Figtree, Lucide icons. Since 1 January 2027 slim cards, a calendar leaf on each booking, several sessions at a glance, filled 50 px fields, one main button per screen, child form in three steps, floating tab bar. lib/useLayout knows the screen: small below 360 px, two columns from 700 px.",
     "The SQLite path is set with SQLITE_DATABASE, not DB_DATABASE, so .env can hold the MySQL values all the time.",
     "data:mysql --import refuses any DB_HOST that is not this computer.",
     "The repository is public while the app is being tested, so GitHub builds are free, and becomes private afterwards. The owner does not want the Git history rewritten.",
@@ -44,9 +44,9 @@
     "A programme is a class or trial (once or weekly); each of its dates is a club_session with its own seat counter. Seats are claimed with one UPDATE that checks the capacity, and a unique index stops a child from being booked twice, so overbooking is not possible on SQLite or MySQL.",
     "The price the app showed is sent with the booking. If the last free place went meanwhile, the server answers 409 price_changed and the parent confirms the new price.",
     "'First 5 slots free' is built per trial date (free_places on the programme), then a price to be paid at the club. The £10 of the demo is our assumption; the client has to confirm both.",
-    "Player stages: registered, provisional, offered, closed, member. Attendance and results move them; the Admin makes someone a member until payments do it (Milestone 3).",
+    "Player stages: registered, provisional, offered, closed, member. Attendance, results and payments move them; nobody sets them by hand.",
     "Coaches use the same app and only see their own sessions. Files of an assessment are for the club, families do not see them.",
-    "Messages are stored (notices) and sent by email. Push notifications belong to Milestone 3.",
+    "Messages are stored (notices), sent by email where that matters, and as a notification on phones once Expo, Firebase and Apple are connected.",
     "Weekly classes are filled 8 weeks ahead by club:hourly and whenever a calendar is opened, so it also works without the scheduler. Reminders need the scheduler.",
     "Every app screen loads through lib/useLoad, which ties the data to the person logged in: tabs can stay mounted behind a logout.",
     "HeroUI's dialog animation is off in browsers only, because Reanimated places it wrongly there.",
@@ -61,17 +61,24 @@
     "Imported families get no password. They log in with a code.",
     "The app is for phones, as in the quotation: supportsTablet is false, so the App Store asks for no iPad pictures. It still opens on an iPad in phone size.",
     "Memberships are paid by card and not by in-app purchase, because they are coaching in person (Apple guideline 3.1.3(e)).",
-    "A backup is one AES-256 zip made by PHP, so it works on every hosting and moves between SQLite and MySQL."
+    "A backup is one AES-256 zip made by PHP, so it works on every hosting and moves between SQLite and MySQL.",
+    "Who uses what (owner's request, 1 January 2027): new players book a free session on the website (/book), which also makes their account. Email or mobile of an existing account is refused there and sent to the app. Registered families, players and coaches use only the app. The Admin Panel is only for the team of the club and cannot book a free session (POST /admin/bookings answers 422 'trial'); it only adds members to classes.",
+    "The website shows classes as a timetable (/classes) and does not book them. Quotation form 2 had classes and a code for existing members; that part was removed with commit f19039c and can be brought back from there.",
+    "Roles of the Admin Panel: staff_roles holds 'see' or 'change' for each App\\Enums\\Section. The role with is_full sees everything, cannot be changed, and is the only one for team, roles and deleting a family. Each Admin route has may:<section>; the page hides what the role does not include, but the server decides. A section that is added later is closed for every other role.",
+    "Admin Panel: groups in the menu are closed until they are clicked, and only one is open. The button at the top makes the menu small on desktops and opens it on phones and tablets. The browser remembers a small menu. Lists are tables from 680 px of their own panel and cards below (container queries), so they also fit beside another panel.",
+    "Payment pages of the website have no menu and no advertising for the free session (layout with 'plain'), because people open them from the app.",
+    "The links to the App Store and Google Play are settings in the Admin Panel, not in .env. Without them the website says that the app is coming soon."
   ],
   "modules": {
     "parent_account": "done (M1-01 to M1-06)",
     "children": "done (M1-07 to M1-11)",
     "admin_login_and_dashboard": "done (M1-12, M1-13)",
+    "team_and_roles": "done (owner's request, not in the quotation): roles, access per section, users with a role, login details shown once, switch off, delete",
     "admin_parents_players_coaches": "done (M1-14, M1-15, M1-17)",
     "membership_plans": "done (M1-16)",
     "app_shell_and_content_pages": "done (M1-18 to M1-20)",
-    "website": "done: home, coaching, membership, about, contact, legal pages (owner's request)",
-    "free_session_form": "done (M3 website form 3)",
+    "website": "done: home, free session (/book), timetable (/classes), coaching, membership, about, contact, legal pages, delete account (owner's request). One CSS file, checked from 320 to 1440 px",
+    "free_session_form": "done (M3 website form 3): a request from new players who find no date that suits them",
     "membership_form": "done, creates or links the parent's account; Stripe tested only with a pretend Stripe",
     "app_builds": "GitHub Actions, build-app.yml, files under the release 'test-app'. Android and iPhone builds succeed. app-screens.yml walks through the newest build on a simulated iPhone and Android phone (scripts: mobile/.maestro/screens.yaml, coach.yaml and membership.yaml, pictures: release 'app-screens'). Nobody has installed them on a real phone yet. The simulator build needs its local signature ('-'), or iOS blocks the Keychain",
     "classes_trials_bookings": "done (Milestone 2): calendar, booking, cancel, move, weekly players",
@@ -93,7 +100,8 @@
   "database": {
     "default": "SQLite, backend/database/database.sqlite, tracked in Git with demo data",
     "tables": {
-      "users": "login, role (admin, parent, player, coach), name, email, mobile, active, terms",
+      "users": "login, role (admin, parent, player, coach), name, email, mobile, active, terms; staff_role_id only for users of the Admin Panel",
+      "staff_roles": "roles of the Admin Panel: name, permissions per section, is_full for access to everything",
       "guardians": "parent details; called 'parent' in the API because Parent is a reserved word in PHP",
       "players": "children and adult players, each belongs to a guardian; user_id is set once they have their own login; stage is the step on the way to membership",
       "coaches": "qualification and bio",
@@ -138,7 +146,8 @@
     "All API routes are under /api and answer in JSON. Errors: message, errors per field, sometimes a code.",
     "Money is a whole number of pence.",
     "User-visible text is short and plain: 'Log in', 'Add child', 'Please choose a location.'",
-    "Every API change gets a feature test, including who is refused."
+    "Every API change gets a feature test, including who is refused.",
+    "The parts of the Admin Panel have the same names in App\\Enums\\Section, backend/admin/src/access.tsx and menu.ts."
   ],
   "todo": [
     "Test the app on a real iPhone and Android phone, including the photo picker and the keyboard.",
@@ -213,6 +222,10 @@
     {
       "date": "2026-12-31",
       "task": "Final stage prepared: account deletion, backups with restore test, server scripts tried on GitHub, club:check, signed store builds, store pictures and texts, Admin guide, security and backup plan, go-live checklist."
+    },
+    {
+      "date": "2027-01-01",
+      "task": "Design round for every screen size: Admin Panel rebuilt with drop-down menu groups and a toggle button, website and app redesigned. Roles and users for the Admin Panel. Free sessions only for new players on the website. Checked from 320 px to desktop, tested, and tried on simulated phones."
     }
   ]
 }
