@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
-import { MapPin } from '../icons';
+import { ChevronRight, MapPin } from '../icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { siteUrl } from '../config';
 import { initials } from '../lib/format';
-import { passFor } from '../theme';
+import { color, passFor } from '../theme';
 import type { Player } from '../types';
 
 type Face = Pick<Player, 'id' | 'first_name' | 'last_name' | 'photo_url'>;
@@ -25,8 +25,8 @@ export function Avatar({ player, size, localPhoto, onPass }: { player: Face; siz
 /** The seam of a tennis ball, partly outside the card. */
 export function Ball({ ink }: { ink: string }) {
   return (
-    <View className="absolute" style={{ right: -72, top: -84 }} aria-hidden>
-      <Svg width={210} height={210} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={0.7}>
+    <View className="absolute" style={{ right: -58, top: -70 }} aria-hidden>
+      <Svg width={170} height={170} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={0.7}>
         <Circle cx="12" cy="12" r="11" />
         <Path d="M4 4.500c4 3.700 4 11.300 0 15M20 4.500c-4 3.700-4 11.300 0 15" />
       </Svg>
@@ -38,23 +38,21 @@ export function Ball({ ink }: { ink: string }) {
 export function PlayerPass({ player, width, onPress }: { player: Player; width?: number; onPress?: () => void }) {
   const pass = passFor(player.id);
   const card = (
-    <View className="min-h-[190px] justify-between overflow-hidden rounded-[28px] p-5" style={{ backgroundColor: pass.fill, borderCurve: 'continuous' }}>
+    <View className="overflow-hidden rounded-[22px] p-4" style={{ backgroundColor: pass.fill, borderCurve: 'continuous' }}>
       <Ball ink={pass.line} />
-      <View className="flex-row items-center gap-3.5">
-        <Avatar player={player} size={60} onPass />
-        <View className="flex-1">
-          <Text className="text-[21px] leading-[26px] font-bold tracking-[-0.3px]" style={{ color: pass.text }} numberOfLines={2} maxFontSizeMultiplier={1.3}>{player.name}</Text>
-          <Text className="text-[15px] leading-[21px] font-medium" style={{ color: pass.soft }} maxFontSizeMultiplier={1.3}>{[`Age ${player.age}`, player.sport?.name].filter(Boolean).join(' · ')}</Text>
+      <View className="flex-row items-center gap-3">
+        <Avatar player={player} size={48} onPass />
+        <View className="min-w-0 flex-1">
+          <Text className="text-[19px] leading-[24px] font-bold tracking-[-0.3px]" style={{ color: pass.text }} numberOfLines={2} maxFontSizeMultiplier={1.3}>{player.name}</Text>
+          <Text className="text-[15px] leading-[20px] font-medium" style={{ color: pass.soft }} maxFontSizeMultiplier={1.3}>{[`Age ${player.age}`, player.sport?.name].filter(Boolean).join(', ')}</Text>
         </View>
+        {onPress && <ChevronRight size={20} color={pass.text} strokeWidth={2.2} />}
       </View>
-      <View className="mt-6 flex-row items-end justify-between gap-3">
-        <View>
-          <Text className="text-[12px] leading-[16px] font-medium" style={{ color: pass.soft }} maxFontSizeMultiplier={1.3}>Player ID</Text>
-          <Text className="text-[17px] leading-[23px] font-semibold tracking-[0.4px]" style={{ color: pass.text }} selectable={!onPress} maxFontSizeMultiplier={1.3}>{player.code}</Text>
-        </View>
-        <View className="shrink flex-row items-center gap-1.5 pb-0.5">
+      <View className="mt-3.5 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-0.5 border-t pt-2.5" style={{ borderColor: pass.line }}>
+        <Text className="text-[14px] leading-[20px] font-semibold tracking-[0.2px]" style={{ color: pass.text }} selectable={!onPress} accessibilityLabel={`Player ID ${player.code}`} maxFontSizeMultiplier={1.3}>{player.code}</Text>
+        <View className="shrink flex-row items-center gap-1">
           {player.is_active && player.location && <MapPin size={15} color={pass.text} strokeWidth={2.2} />}
-          <Text className="shrink text-[14px] leading-[20px] font-medium" style={{ color: pass.text }} numberOfLines={2} maxFontSizeMultiplier={1.3}>{player.is_active ? player.location?.name : player.status}</Text>
+          <Text className="shrink text-[14px] leading-[20px] font-medium" style={{ color: pass.text }} maxFontSizeMultiplier={1.3}>{player.is_active ? player.location?.name : player.status}</Text>
         </View>
       </View>
     </View>
@@ -62,4 +60,18 @@ export function PlayerPass({ player, width, onPress }: { player: Player; width?:
   return onPress ? (
     <Pressable onPress={onPress} style={{ width }} className="active:opacity-90" accessibilityRole="button" accessibilityLabel={`${player.name}, age ${player.age}, ${player.code}`}>{card}</Pressable>
   ) : card;
+}
+
+/** A child in a list, for example to choose who something is for. */
+export function PlayerRow({ player, note, onPress }: { player: Player; note: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${player.name}, ${note}`} className="flex-row items-center gap-3 rounded-[20px] bg-mist p-3 active:opacity-70" style={{ borderCurve: 'continuous' }}>
+      <Avatar player={player} size={42} />
+      <View className="min-w-0 flex-1">
+        <Text className="text-[16px] leading-[21px] font-bold text-ink">{player.name}</Text>
+        <Text className="text-[14px] leading-[19px] font-normal text-slate">{note}</Text>
+      </View>
+      <ChevronRight size={18} color={color.faint} strokeWidth={2.2} />
+    </Pressable>
+  );
 }

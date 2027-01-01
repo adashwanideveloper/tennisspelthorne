@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, RefreshControl, Text, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { MemberPass } from '../../components/MemberPass';
 import { PlanList } from '../../components/PlanList';
-import { Avatar } from '../../components/Players';
+import { PlayerRow } from '../../components/Players';
 import { Group, LinkRow } from '../../components/Rows';
-import { Loading, Problem, Screen } from '../../components/Screen';
+import { Columns, Loading, Problem, Screen } from '../../components/Screen';
 import { Body, Section } from '../../components/Type';
-import { ChevronRight, ReceiptText } from '../../icons';
+import { ReceiptText } from '../../icons';
 import { useLoad } from '../../lib/useLoad';
 import { usePlayers } from '../../lib/usePlayers';
 import { color } from '../../theme';
@@ -33,17 +33,24 @@ export default function Membership() {
   const choose = (plan: Plan) => (players.length === 0 ? router.push('/child/new') : players.length === 1 ? open(players[0], plan) : setAsking(plan));
 
   return (
-    <Screen tab title="Membership" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} />}>
-      {memberships.length > 0 && <View className="mb-4 gap-3">{memberships.map((membership) => <MemberPass key={membership.id} membership={membership} onPress={() => open(membership.player)} />)}</View>}
-      {without.length > 0 && <View className="mb-7 gap-2.5">{without.map((player) => <PlayerRow key={player.id} player={player} note={NOTE[player.stage]} onPress={() => open(player)} />)}</View>}
-      <Group><LinkRow icon={ReceiptText} title="Payments and receipts" note={overview.to_pay ? `${overview.to_pay} to pay` : undefined} onPress={() => router.push('/payments')} /></Group>
-
-      {!!plans?.length && (
+    <Screen tab wide title="Membership" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} />}>
+      <Columns>
         <>
-          <Section className="mb-3">Our plans</Section>
-          <PlanList plans={plans} chosen={chosen ?? plans[0].id} onChoose={setChosen} action={(plan) => <Button title="Choose this plan" accessibilityLabel={`Choose ${plan.name}`} onPress={() => choose(plan)} className="mt-5" />} />
+          {memberships.length + without.length > 0 && (
+            <View className="mb-5 gap-2.5">
+              {memberships.map((membership) => <MemberPass key={membership.id} membership={membership} onPress={() => open(membership.player)} />)}
+              {without.map((player) => <PlayerRow key={player.id} player={player} note={NOTE[player.stage]} onPress={() => open(player)} />)}
+            </View>
+          )}
+          <Group><LinkRow icon={ReceiptText} title="Payments and receipts" note={overview.to_pay ? `${overview.to_pay} to pay` : undefined} onPress={() => router.push('/payments')} /></Group>
         </>
-      )}
+        {!!plans?.length && (
+          <>
+            <Section className="mb-2.5">Our plans</Section>
+            <PlanList plans={plans} chosen={chosen ?? plans[0].id} onChoose={setChosen} action={(plan) => <Button title="Choose this plan" accessibilityLabel={`Choose ${plan.name}`} onPress={() => choose(plan)} className="mt-4" />} />
+          </>
+        )}
+      </Columns>
 
       <Dialog open={!!asking} onClose={() => setAsking(null)} title="Who is it for?">
         <Body muted className="mb-4">{asking?.name}, {asking?.price} {asking?.period}</Body>
@@ -59,16 +66,3 @@ const NOTE: Record<Player['stage'], string> = {
   registered: 'No membership yet. A free trial comes first.', provisional: 'No membership yet. It starts after the trial.', offered: 'Passed the trial. Choose a plan.',
   closed: 'No membership', member: 'No plan yet', lapsed: 'The membership has ended',
 };
-
-function PlayerRow({ player, note, onPress }: { player: Player; note: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${player.name}, ${note}`} className="flex-row items-center gap-3.5 rounded-[24px] bg-mist p-4 active:opacity-70" style={{ borderCurve: 'continuous' }}>
-      <Avatar player={player} size={46} />
-      <View className="flex-1">
-        <Text className="text-[17px] leading-[23px] font-bold text-ink">{player.name}</Text>
-        <Text className="text-[14px] leading-[19px] font-normal text-slate">{note}</Text>
-      </View>
-      <ChevronRight size={20} color={color.faint} />
-    </Pressable>
-  );
-}

@@ -16,7 +16,7 @@ import { pay } from '../../../lib/pay';
 import { useSession } from '../../../lib/session';
 import { useLoad } from '../../../lib/useLoad';
 import { useOptions } from '../../../lib/useOptions';
-import { passFor } from '../../../theme';
+import { color, passFor } from '../../../theme';
 import type { Booking } from '../../../types';
 
 export default function BookingScreen() {
@@ -72,7 +72,7 @@ function PayBooking({ booking }: { booking: Booking }) {
   const online = useOptions()?.pays_online;
   const [busy, setBusy] = useState(false);
   const toast = useToast();
-  if (!online) return <Small className="-mt-2 mb-6 text-center">Please pay {booking.price} at the club.</Small>;
+  if (!online) return <Small className="-mt-1.5 mb-5 text-center">Please pay {booking.price} at the club.</Small>;
 
   const start = async () => {
     setBusy(true);
@@ -80,9 +80,9 @@ function PayBooking({ booking }: { booking: Booking }) {
     setBusy(false);
   };
   return (
-    <View className="mb-6">
+    <View className="mb-5">
       <Button title={`Pay ${booking.price} now`} icon={CreditCard} onPress={start} busy={busy} />
-      <Small className="mt-2.5 text-center">You can also pay at the club.</Small>
+      <Small className="mt-2 text-center">You can also pay at the club.</Small>
     </View>
   );
 }
@@ -93,24 +93,24 @@ function Ticket({ booking }: { booking: Booking }) {
   const pass = passFor(player.id);
   const [first, ...rest] = player.name.split(' ');
   return (
-    <View className={`mb-7 overflow-hidden rounded-[28px] ${booking.is_live ? '' : 'opacity-60'}`} style={{ backgroundColor: pass.fill, borderCurve: 'continuous' }}>
-      <View className="flex-row items-center gap-4 p-5">
-        <DayTile date={session.date} />
-        <View className="flex-1">
-          <Text className="text-[21px] leading-[26px] font-bold tracking-[-0.3px]" style={{ color: pass.text }} maxFontSizeMultiplier={1.3}>{session.name}</Text>
+    <View className={`mb-6 overflow-hidden rounded-[22px] ${booking.is_live ? '' : 'opacity-60'}`} style={{ backgroundColor: pass.fill, borderCurve: 'continuous' }}>
+      <View className="flex-row items-center gap-3.5 px-4 pb-2.5 pt-4">
+        <DayTile date={session.date} head={pass.fill === color.brand ? 'bg-navy' : 'bg-brand'} />
+        <View className="min-w-0 flex-1">
+          <Text className="text-[19px] leading-[24px] font-bold tracking-[-0.3px]" style={{ color: pass.text }} maxFontSizeMultiplier={1.3}>{session.name}</Text>
           <Text className="text-[15px] leading-[21px] font-medium" style={{ color: pass.soft }} maxFontSizeMultiplier={1.3}>{session.times}</Text>
         </View>
       </View>
-      <View className="h-6 flex-row items-center justify-between">
-        <View className="-ml-3 h-6 w-6 rounded-full bg-white" />
+      <View className="h-5 flex-row items-center justify-between">
+        <View className="-ml-2.5 h-5 w-5 rounded-full bg-white" />
         <View className="flex-1 flex-row justify-evenly px-2">{Array.from({ length: 22 }, (_, dot) => <View key={dot} className="h-[3px] w-[6px] rounded-full" style={{ backgroundColor: pass.line }} />)}</View>
-        <View className="-mr-3 h-6 w-6 rounded-full bg-white" />
+        <View className="-mr-2.5 h-5 w-5 rounded-full bg-white" />
       </View>
-      <View className="gap-4 p-5">
+      <View className="gap-3 px-4 pb-4 pt-2.5">
         <View className="flex-row items-center gap-3">
-          <Avatar player={{ id: player.id, first_name: first, last_name: rest.join(' '), photo_url: player.photo_url }} size={44} onPass />
-          <View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <Text className="text-[17px] leading-[23px] font-semibold" style={{ color: pass.text }} maxFontSizeMultiplier={1.3}>{player.name}</Text>
+          <Avatar player={{ id: player.id, first_name: first, last_name: rest.join(' '), photo_url: player.photo_url }} size={40} onPass />
+          <View className="min-w-0 flex-1 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <Text className="text-[16px] leading-[21px] font-semibold" style={{ color: pass.text }} maxFontSizeMultiplier={1.3}>{player.name}</Text>
             <View><Tag text={booking.status} /></View>
           </View>
         </View>
@@ -126,8 +126,8 @@ function Ticket({ booking }: { booking: Booking }) {
 function Stub({ label, value, pass, right }: { label: string; value: string; pass: ReturnType<typeof passFor>; right?: boolean }) {
   return (
     <View className={`shrink ${right ? 'items-end' : ''}`}>
-      <Text className="text-[12px] leading-[16px] font-medium" style={{ color: pass.soft }} maxFontSizeMultiplier={1.3}>{label}</Text>
-      <Text className="text-[17px] leading-[23px] font-semibold" style={{ color: pass.text }} selectable maxFontSizeMultiplier={1.3}>{value}</Text>
+      <Text className="text-[13px] leading-[17px] font-medium" style={{ color: pass.soft }} maxFontSizeMultiplier={1.3}>{label}</Text>
+      <Text className="text-[16px] leading-[21px] font-semibold" style={{ color: pass.text }} selectable maxFontSizeMultiplier={1.3}>{value}</Text>
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useState } from 'react';
-import { CircleCheck, CircleX, LockKeyhole, ReceiptText, type LucideIcon } from '../../icons';
+import { CircleX, LockKeyhole, ReceiptText, type LucideIcon } from '../../icons';
 import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Dialog';
 import { Field } from '../../components/Field';
@@ -45,7 +45,7 @@ export default function DeleteAccount() {
 
   return (
     <Screen title="Delete account" intro="This deletes your family's account for good. It cannot be undone." message={form.message}>
-      <View className="mb-7 gap-4 rounded-[24px] bg-mist p-5" style={{ borderCurve: 'continuous' }}>
+      <View className="mb-5 gap-3 rounded-[20px] bg-mist p-4" style={{ borderCurve: 'continuous' }}>
         {LINES.map(([Icon, tint, text]) => (
           <View key={text} className="flex-row gap-3">
             <Icon size={22} color={tint} strokeWidth={2.1} />

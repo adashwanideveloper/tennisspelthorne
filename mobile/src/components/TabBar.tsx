@@ -22,8 +22,8 @@ type Props = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
   return (
-    <View className="absolute inset-x-0 items-center px-5" style={{ bottom: Math.max(insets.bottom, 14) }} pointerEvents="box-none">
-      <View className="w-full max-w-[420px] flex-row rounded-full border border-line bg-white p-1.5" style={{ boxShadow: '0 8 24 0 rgba(14, 26, 36, 0.14)' }} accessibilityRole="tablist">
+    <View className="absolute inset-x-0 items-center px-3.5" style={{ bottom: Math.max(insets.bottom, 12) }} pointerEvents="box-none">
+      <View className="w-full max-w-[420px] flex-row rounded-full border border-line bg-white p-1" style={{ boxShadow: '0 6 20 0 rgba(14, 26, 36, 0.14)' }} accessibilityRole="tablist">
         {state.routes.map((route, index) => {
           const { title, icon: Icon } = TABS[route.name];
           const active = state.index === index;
@@ -34,9 +34,9 @@ export function TabBar({ state, emitter, navigateToTab }: Props) {
             navigateToTab(route.key);
           };
           return (
-            <Pressable key={route.key} onPress={open} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected: active }} className={`h-[54px] flex-1 items-center justify-center gap-0.5 rounded-full ${active ? 'bg-brand-tint' : 'active:opacity-60'}`}>
+            <Pressable key={route.key} onPress={open} accessibilityRole="tab" accessibilityLabel={title} accessibilityState={{ selected: active }} className={`h-[52px] flex-1 items-center justify-center gap-0.5 rounded-full ${active ? 'bg-brand-tint' : 'active:opacity-60'}`}>
               <Icon size={22} color={active ? color.brand : color.slate} strokeWidth={active ? 2.4 : 1.9} />
-              <Text className={`text-[12px] leading-[15px] font-semibold ${active ? 'text-brand' : 'text-slate'}`} maxFontSizeMultiplier={1.15}>{title}</Text>
+              <Text className={`text-[12px] leading-[15px] font-semibold ${active ? 'text-brand' : 'text-slate'}`} numberOfLines={1} maxFontSizeMultiplier={1.1}>{title}</Text>
             </Pressable>
           );
         })}

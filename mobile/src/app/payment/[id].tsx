@@ -7,7 +7,7 @@ import { Fact, Group } from '../../components/Rows';
 import { FormMessage, Loading, Problem, Screen } from '../../components/Screen';
 import { useToast } from '../../components/Toast';
 import { Body, Heading } from '../../components/Type';
-import { Banknote, CalendarCheck, CalendarDays, Check, CreditCard, Hourglass, ReceiptText, TicketCheck, Undo2, X, type LucideIcon } from '../../icons';
+import { Check, CreditCard, Hourglass, ReceiptText, TicketCheck, Undo2, X, type LucideIcon } from '../../icons';
 import { longDate } from '../../lib/format';
 import { pay } from '../../lib/pay';
 import { useSession } from '../../lib/session';
@@ -70,23 +70,23 @@ export default function PaymentScreen() {
 
   return (
     <Screen message={problem}>
-      <View className="mb-7 mt-3 items-center" accessibilityLiveRegion="polite">
-        <IconTile icon={look.icon} size={84} tint={look.tint} ink={look.ink} />
-        <Heading className="mt-5 text-center text-[25px] leading-[31px]">{look.title}</Heading>
-        <Text className="mt-1 text-[40px] leading-[50px] font-bold tracking-[-1px] text-ink" maxFontSizeMultiplier={1.3}>{payment.amount}</Text>
+      <View className="mb-6 mt-2 items-center" accessibilityLiveRegion="polite">
+        <IconTile icon={look.icon} size={60} tint={look.tint} ink={look.ink} />
+        <Heading className="mt-3.5 text-center text-[22px] leading-[28px]">{look.title}</Heading>
+        <Text className="text-[34px] leading-[43px] font-bold tracking-[-0.8px] text-ink" maxFontSizeMultiplier={1.3}>{payment.amount}</Text>
         <Body muted className="text-center">{payment.description}</Body>
       </View>
 
       {payment.is_open && (online
-        ? <Button title={payment.status === 'failed' ? 'Try again' : `Pay ${payment.amount} now`} icon={CreditCard} onPress={start} busy={busy} className="mb-7" />
+        ? <Button title={payment.status === 'failed' ? 'Try again' : `Pay ${payment.amount} now`} icon={CreditCard} onPress={start} busy={busy} className="mb-6" />
         : <FormMessage calm text={`Please pay at the club. ${payment.for === 'membership' ? 'The membership starts' : 'Your booking counts as paid'} when we have the money.`} />)}
 
       <Group>
-        <Fact icon={ReceiptText} label="Payment ID" value={payment.code} />
-        <Fact icon={CalendarDays} label={payment.paid_at ? 'Paid on' : 'Made on'} value={longDate((payment.paid_at ?? payment.created_at).slice(0, 10))} />
-        {payment.method_label && <Fact icon={Banknote} label="Paid with" value={payment.method_label} />}
-        {payment.period_from && payment.period_to && <Fact icon={CalendarCheck} label="For the time" value={`${longDate(payment.period_from)} to ${longDate(payment.period_to)}`} />}
-        {payment.refunded_at && <Fact icon={Undo2} label="Refunded on" value={longDate(payment.refunded_at.slice(0, 10))} />}
+        <Fact label="Payment ID" value={payment.code} />
+        <Fact label={payment.paid_at ? 'Paid on' : 'Made on'} value={longDate((payment.paid_at ?? payment.created_at).slice(0, 10))} />
+        {payment.method_label && <Fact label="Paid with" value={payment.method_label} />}
+        {payment.period_from && payment.period_to && <Fact label="For the time" value={`${longDate(payment.period_from)} to ${longDate(payment.period_to)}`} />}
+        {payment.refunded_at && <Fact label="Refunded on" value={longDate(payment.refunded_at.slice(0, 10))} />}
       </Group>
 
       <View className="gap-2.5">

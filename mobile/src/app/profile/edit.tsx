@@ -47,7 +47,7 @@ export default function EditProfile() {
       <Field label="Email" icon={Mail} placeholder="name@example.com" {...form.field('email')} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" autoCapitalize="none" autoCorrect={false} hint="We send a code to a new address before it replaces the old one." />
       <Field label="Mobile number" icon={Phone} placeholder="07700 900123" {...form.field('mobile')} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
       <Field label="Telephone" icon={Phone} optional placeholder="01784 555123" {...form.field('telephone')} keyboardType="phone-pad" />
-      <Section className="mb-4 mt-4 text-[20px]">Address</Section>
+      <Section className="mb-4 mt-3 text-[19px] leading-[25px]">Address</Section>
       <Field label="Address line 1" icon={House} optional placeholder="House number and street" {...form.field('address_line_1')} autoComplete="address-line1" textContentType="streetAddressLine1" />
       <Field label="Address line 2" optional placeholder="Flat or building" {...form.field('address_line_2')} autoComplete="address-line2" textContentType="streetAddressLine2" />
       <Field label="Town" optional placeholder="Ashford" {...form.field('town')} textContentType="addressCity" />

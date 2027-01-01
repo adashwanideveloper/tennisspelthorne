@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { Camera, ChevronLeft, Contact, HeartHandshake, Phone, Trash2, UserRound } from '../icons';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { BackHandler, Pressable, View } from 'react-native';
+import { BackHandler, Pressable, Text, View } from 'react-native';
 import { api } from '../lib/api';
 import { genders, phone } from '../lib/format';
 import { pickPhoto, uploadPhoto } from '../lib/photo';
@@ -14,7 +14,7 @@ import { Cards, DateField, Field, Pair, Pills, SportTiles } from './Field';
 import { Avatar } from './Players';
 import { Loading, Problem, Screen } from './Screen';
 import { useToast } from './Toast';
-import { Section, Small } from './Type';
+import { Body, Heading, Section, Small } from './Type';
 
 type Props = { player?: Player; lastName?: string; onSaved: (player: Player) => void };
 
@@ -143,12 +143,16 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
 
   const about = (
     <>
-      <View className="mb-7 items-center">
+      <View className="mb-5 flex-row items-center gap-4">
         <Pressable onPress={choose} accessibilityRole="button" accessibilityLabel={hasPhoto ? 'Change photo' : 'Add a photo'} className="active:opacity-80">
-          {hasPhoto || face.first_name ? <Avatar player={face} size={108} localPhoto={photo} /> : <View className="h-[108px] w-[108px] items-center justify-center rounded-full bg-brand-tint"><UserRound size={44} color={color.brand} strokeWidth={1.7} /></View>}
-          <View className="absolute bottom-0 right-0 h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-lime"><Camera size={16} color={color.ink} strokeWidth={2.3} /></View>
+          {hasPhoto || face.first_name ? <Avatar player={face} size={76} localPhoto={photo} /> : <View className="h-[76px] w-[76px] items-center justify-center rounded-full bg-brand-tint"><UserRound size={32} color={color.brand} strokeWidth={1.8} /></View>}
+          <View className="absolute -bottom-0.5 -right-0.5 h-8 w-8 items-center justify-center rounded-full border-[3px] border-white bg-lime"><Camera size={14} color={color.ink} strokeWidth={2.3} /></View>
         </Pressable>
-        {hasPhoto ? <Button kind="danger" small icon={Trash2} title="Remove photo" onPress={() => { setPhoto(null); setRemovePhoto(true); }} className="mt-1" /> : <Small className="mt-3">Photo (optional)</Small>}
+        <View className="min-w-0 flex-1 items-start">
+          <Text className="text-[16px] leading-[21px] font-semibold text-ink">{hasPhoto ? 'Photo' : 'Photo (optional)'}</Text>
+          <Small>For the club card and the coach.</Small>
+          {hasPhoto && <Button kind="danger" small icon={Trash2} title="Remove photo" onPress={() => { setPhoto(null); setRemovePhoto(true); }} className="-ml-3.5 -mb-2" />}
+        </View>
       </View>
       <Pair>
         <Field label="First name" placeholder="Anna" {...form.field('first_name')} autoCapitalize="words" autoComplete="off" />
@@ -195,11 +199,11 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
       />
       {/* A new key starts each step at the top. */}
       <Screen key={step} message={form.message}>
-        <View className="mb-7 mt-1 flex-row gap-2" accessible accessibilityLabel={`Step ${step + 1} of ${STEPS.length}`}>
+        <View className="mb-5 mt-1 flex-row gap-2" accessible accessibilityLabel={`Step ${step + 1} of ${STEPS.length}`}>
           {STEPS.map((item, index) => <View key={item.title} className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-brand' : 'bg-line'}`} />)}
         </View>
-        <Section className="text-[26px] leading-[32px] tracking-[-0.5px]">{STEPS[step].title}</Section>
-        <Small className="mb-7 mt-1.5 text-[16px] leading-[23px]">{STEPS[step].intro}</Small>
+        <Heading>{STEPS[step].title}</Heading>
+        <Body muted className="mb-5 mt-1">{STEPS[step].intro}</Body>
         {[about, tennis, emergency][step]}
         <Button title={step === STEPS.length - 1 ? 'Add child' : 'Continue'} onPress={next} busy={form.busy} className="mt-2" />
       </Screen>
@@ -208,5 +212,5 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
 }
 
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
-  <View className="mt-4 border-t border-line pt-7"><Section className="mb-5 text-[20px]">{title}</Section>{children}</View>
+  <View className="mt-3 border-t border-line pt-5"><Section className="mb-4 text-[19px] leading-[25px]">{title}</Section>{children}</View>
 );

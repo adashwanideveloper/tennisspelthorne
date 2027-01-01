@@ -4,7 +4,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { color } from '../theme';
 
 /** An icon on a small coloured tile, used at the start of rows and quick actions. */
-export function IconTile({ icon: Icon, size = 42, tint = 'bg-brand-tint', ink = color.brand }: { icon: LucideIcon; size?: number; tint?: string; ink?: string }) {
+export function IconTile({ icon: Icon, size = 38, tint = 'bg-brand-tint', ink = color.brand }: { icon: LucideIcon; size?: number; tint?: string; ink?: string }) {
   return (
     <View className={`items-center justify-center ${tint}`} style={{ width: size, height: size, borderRadius: size * 0.33, borderCurve: 'continuous' }}>
       <Icon size={size * 0.48} color={ink} strokeWidth={2} />

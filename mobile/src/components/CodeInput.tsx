@@ -9,7 +9,7 @@ const LENGTH = 6;
 /** Six boxes over one real text field, so pasting and the iPhone's "From Mail" code both work. */
 export function CodeInput({ value, onChange, error }: { value: string; onChange: (code: string) => void; error?: string }) {
   return (
-    <View className="mb-6">
+    <View className="mb-5">
       <InputOTP
         variant="secondary"
         value={value}
@@ -20,8 +20,8 @@ export function CodeInput({ value, onChange, error }: { value: string; onChange:
         textInputProps={{ accessibilityLabel: '6-digit code', accessibilityHint: error, autoFocus: true, ...(Platform.OS === 'web' && { style: [StyleSheet.absoluteFill, { opacity: 0 }] }) }}
         className="w-full"
       >
-        <InputOTP.Group className="w-full gap-2.5">
-          {Array.from({ length: LENGTH }, (_, index) => <InputOTP.Slot key={index} index={index} className={`h-[60px] w-auto flex-1 ${error ? 'border-[1.5px] border-danger' : ''}`} />)}
+        <InputOTP.Group className="w-full gap-2">
+          {Array.from({ length: LENGTH }, (_, index) => <InputOTP.Slot key={index} index={index} className={`h-[54px] w-auto flex-1 ${error ? 'border-[1.5px] border-danger' : ''}`} />)}
         </InputOTP.Group>
       </InputOTP>
       <FieldError text={error} />

@@ -43,14 +43,14 @@ export default function ChildMembershipScreen() {
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} />}>
       {membership ? (
         <>
-          <View className="mb-4"><MemberPass membership={membership} /></View>
-          <Body muted className="mb-7 px-1">{summary(data)}</Body>
+          <View className="mb-3"><MemberPass membership={membership} /></View>
+          <Body muted className="mb-5 px-1">{summary(data)}</Body>
           <MemberFacts membership={membership} />
         </>
       ) : (
         <>
-          <Heading className="mb-2">A plan for {player.first_name}</Heading>
-          <Body muted className="mb-7">{data.offer ? `The coach recommends the ${data.offer.level.toLowerCase()} level.` : 'Coaching and courts, all year round.'}</Body>
+          <Heading className="mb-1.5">A plan for {player.first_name}</Heading>
+          <Body muted className="mb-5">{data.offer ? `The coach recommends the ${data.offer.level.toLowerCase()} level.` : 'Coaching and courts, all year round.'}</Body>
         </>
       )}
 
@@ -63,7 +63,7 @@ export default function ChildMembershipScreen() {
       ) : null}
 
       {running && (
-        <View className="mb-8 gap-2.5">
+        <View className="mb-6 gap-2.5">
           {calm && !problem && <Button title="Pay the next period" kind="soft" icon={RefreshCw} onPress={() => setRenewing(true)} />}
           {membership.cancelled ? (
             <Button title="Keep membership" onPress={() => act('keep', 'The membership goes on').catch((e: Error) => toast(e.message, 'bad'))} />
@@ -77,8 +77,8 @@ export default function ChildMembershipScreen() {
       )}
 
       {data.payments.length > 0 && (
-        <View className={membership ? '' : 'mt-8'}>
-          <Section className="mb-3">Last payments</Section>
+        <View className={membership ? '' : 'mt-6'}>
+          <Section className="mb-2.5">Last payments</Section>
           {data.payments.map((payment) => <PaymentRow key={payment.id} payment={payment} />)}
           <Button title="All payments" kind="plain" onPress={() => router.push('/payments')} />
         </View>
@@ -138,11 +138,11 @@ function Choose({ data, wanted, path }: { data: ChildMembership; wanted: number 
   };
 
   return (
-    <View className="mb-8">
-      <Section className="mb-3">{membership ? 'Renew' : 'Choose a plan'}</Section>
+    <View className="mb-6">
+      <Section className="mb-2.5">{membership ? 'Renew' : 'Choose a plan'}</Section>
       <PlanList plans={plans} chosen={chosen.id} onChoose={setPlan} />
       {classes.length > 0 && (
-        <View className="mt-7">
+        <View className="mt-5">
           <Cards
             label={membership?.classes.length ? 'Add a weekly class' : 'Weekly class'}
             value={batch}
@@ -151,7 +151,7 @@ function Choose({ data, wanted, path }: { data: ChildMembership; wanted: number 
           />
         </View>
       )}
-      {starts && <View className={classes.length ? '' : 'mt-7'}><Pills label="First day" value={start} onChange={setStart} options={days.map((date) => ({ value: date, text: date === today ? 'Today' : dayName(date) }))} /></View>}
+      {starts && <View className={classes.length ? '' : 'mt-5'}><Pills label="First day" value={start} onChange={setStart} options={days.map((date) => ({ value: date, text: date === today ? 'Today' : dayName(date) }))} /></View>}
       {message && <FormMessage text={message} />}
       <Button title={online ? `Pay ${chosen.price}` : 'Ask for this plan'} icon={online ? CreditCard : undefined} onPress={buy} busy={busy} className="mt-2" />
       <Small className="mt-3 text-center">
@@ -175,11 +175,10 @@ function ChangeDialog({ data, open, onClose, onChange }: { data: ChildMembership
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title="Change plan">
+    <Dialog open={open} onClose={onClose} title="Change plan" footer={<Button title="Change plan" onPress={save} busy={busy} disabled={!plan} />}>
       <Body muted className="mb-4">The new plan starts with the next payment, after {longDate(data.membership!.ends_on)}.</Body>
       {error && <FormMessage text={error} />}
       <Cards label="New plan" value={plan} onChange={setPlan} options={others.map((item) => ({ value: String(item.id), text: item.name, note: `${item.price} ${item.period}` }))} />
-      <Button title="Change plan" onPress={save} busy={busy} disabled={!plan} />
     </Dialog>
   );
 }

@@ -20,15 +20,15 @@ export default function Welcome() {
         <Image source={require('../../assets/welcome.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '55%', top: '42%' }} accessibilityIgnoresInvertColors />
       </View>
       <ScrollView
-        className={beside ? 'flex-1' : '-mt-9 rounded-t-[36px] bg-white'}
+        className={beside ? 'flex-1' : '-mt-9 rounded-t-[30px] bg-white'}
         style={{ borderCurve: 'continuous', ...(!beside && { flexGrow: 0, flexShrink: 0 }) }}
         contentContainerStyle={{ width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 24, paddingTop: beside ? 24 + insets.top : 28, paddingBottom: Math.max(insets.bottom, 16) + 8, ...(beside && { flexGrow: 1, justifyContent: 'center' }) }}
         bounces={false}
       >
-        <Image source={brand.logo} style={{ height: 76, width: 76 * brand.logoShape }} contentFit="contain" accessibilityLabel={brand.name} />
-        <Heading className="mt-5 text-[34px] leading-[39px] tracking-[-1px]">Tennis for the whole family</Heading>
-        <Body muted className="mb-7 mt-2.5">Your players, memberships and club details in one place.</Body>
-        <View className="gap-3">
+        <Image source={brand.logo} style={{ height: 68, width: 68 * brand.logoShape }} contentFit="contain" accessibilityLabel={brand.name} />
+        <Heading className="mt-4 text-[30px] leading-[35px] tracking-[-0.9px]">Tennis for the whole family</Heading>
+        <Body muted className="mb-5 mt-2">Your players, memberships and club details in one place.</Body>
+        <View className="gap-2.5">
           <Button title="Create account" onPress={() => router.push('/register')} />
           <Button title="Log in" kind="soft" onPress={() => router.push('/login')} />
           {CAN_CHANGE_SERVER && <Button title={getApiUrl() ? 'Test version: change server' : 'Test version: enter server address'} kind="plain" small icon={Settings2} onPress={() => router.push('/server')} />}

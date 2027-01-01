@@ -13,7 +13,7 @@
 
   --color-ink: #0e1a24;
   --color-slate: #5a6875;
-  --color-line: #e4eaf0;
+  --color-line: #dbe3e9;
   --color-mist: #f3f6f9;
   --color-brand: #0069a8;
   --color-brand-tint: #e5f1f9;
@@ -48,8 +48,8 @@
       --danger-foreground: #ffffff;
       --success: #a5e02a;
       --success-foreground: #0e1a24;
-      --border: #e4eaf0;
-      --separator: #e4eaf0;
+      --border: #dbe3e9;
+      --separator: #dbe3e9;
     }
     /* The app is always light (see app/_layout.tsx), but both themes must have the same variables. */
     @variant dark {

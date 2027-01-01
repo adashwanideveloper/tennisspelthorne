@@ -57,5 +57,5 @@ export default function MoveBooking() {
 }
 
 function Row({ title, children }: { title: string | null; children: React.ReactNode }) {
-  return <>{title && <Section className="mb-3 mt-3">{title}</Section>}{children}</>;
+  return <>{title && <Section className="mb-2.5 mt-2">{title}</Section>}{children}</>;
 }

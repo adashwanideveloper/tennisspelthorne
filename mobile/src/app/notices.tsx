@@ -30,15 +30,15 @@ export default function Notices() {
       <PushCard />
       {data.length === 0 && <Empty icon={Bell} title="No messages yet" text="You hear from us here when something about a booking changes." />}
       {data.map((notice) => (
-        <Pressable key={notice.id} disabled={!notice.link || notice.link === '/notices'} onPress={() => notice.link && router.push(screenFor(notice.link))} accessibilityRole={notice.link && notice.link !== '/notices' ? 'button' : 'text'} className={`mb-2.5 flex-row gap-3.5 rounded-[24px] p-4 active:opacity-70 ${notice.read_at ? 'bg-mist' : 'bg-brand-tint'}`} style={{ borderCurve: 'continuous' }}>
+        <Pressable key={notice.id} disabled={!notice.link || notice.link === '/notices'} onPress={() => notice.link && router.push(screenFor(notice.link))} accessibilityRole={notice.link && notice.link !== '/notices' ? 'button' : 'text'} className={`mb-2.5 flex-row gap-3 rounded-[20px] p-3.5 active:opacity-70 ${notice.read_at ? 'bg-mist' : 'bg-brand-tint'}`} style={{ borderCurve: 'continuous' }}>
           <IconTile icon={ICONS[notice.kind] ?? Info} tint="bg-white" />
-          <View className="flex-1">
+          <View className="min-w-0 flex-1">
             <View className="flex-row items-start gap-2">
-              <Text className="flex-1 text-[16px] leading-[22px] font-bold text-ink">{notice.title}</Text>
+              <Text className="flex-1 text-[16px] leading-[21px] font-bold text-ink">{notice.title}</Text>
               {!notice.read_at && <View className="mt-1.5 h-2.5 w-2.5 rounded-full bg-brand" accessibilityLabel="New" />}
             </View>
-            <Text className="mt-0.5 text-[15px] leading-[21px] font-normal text-ink">{notice.body}</Text>
-            <Text className="mt-1.5 text-[13px] leading-[17px] font-medium text-slate">{ago(notice.created_at)}</Text>
+            <Text className="text-[15px] leading-[21px] font-normal text-ink">{notice.body}</Text>
+            <Text className="mt-1 text-[14px] leading-[18px] font-normal text-slate">{ago(notice.created_at)}</Text>
           </View>
         </Pressable>
       ))}

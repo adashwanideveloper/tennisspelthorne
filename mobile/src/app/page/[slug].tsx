@@ -1,5 +1,4 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Mail, MapPin, Phone } from '../../icons';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { PageBody } from '../../components/PageBody';
@@ -23,17 +22,18 @@ export default function PageScreen() {
   if (error) return <Problem message={error} retry={load} />;
   if (!page) return <Loading />;
 
-  const { email, phone: number, address } = page.contact ?? {};
-  const map = address && (Platform.OS === 'ios' ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(address.replace(/\s*\n\s*/g, ', '));
+  const { email, phone: number } = page.contact ?? {};
+  const address = page.contact?.address?.replace(/\s*\n\s*/g, ', ');
+  const map = address && (Platform.OS === 'ios' ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(address);
 
   return (
     <Screen title={page.title}>
       <PageBody text={page.body} />
       {(email || number || address) && (
         <Group>
-          {email && <Fact icon={Mail} label="Email" value={email} href={`mailto:${email}`} />}
-          {number && <Fact icon={Phone} label="Phone" value={phone(number)} href={`tel:${number}`} />}
-          {address && map && <Fact icon={MapPin} label="Address" value={address} href={map} />}
+          {email && <Fact label="Email" value={email} href={`mailto:${email}`} />}
+          {number && <Fact label="Phone" value={phone(number)} href={`tel:${number}`} />}
+          {address && map && <Fact label="Address" value={address} href={map} />}
         </Group>
       )}
     </Screen>

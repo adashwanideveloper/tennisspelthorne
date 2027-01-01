@@ -19,17 +19,17 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled, small
   return (
     <HeroButton
       variant={look.variant}
-      size={small ? 'sm' : 'lg'}
+      size={small ? 'sm' : 'md'}
       onPress={onPress}
       isDisabled={busy || disabled}
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ busy: !!busy, disabled: !!(busy || disabled) }}
-      className={`${kind === 'lime' ? 'bg-lime' : ''} ${className}`}
+      className={`${small ? '' : 'h-[50px] px-5'} ${kind === 'lime' ? 'bg-lime' : ''} ${className}`}
     >
       {busy ? <Spinner size="sm" color={look.ink} /> : (
         <>
-          {Icon && <Icon size={small ? 17 : 20} color={look.ink} strokeWidth={2.2} />}
-          <HeroButton.Label maxFontSizeMultiplier={1.3} numberOfLines={1} className={`font-semibold ${small ? 'text-[15px]' : 'text-[17px]'} ${look.text}`}>{title}</HeroButton.Label>
+          {Icon && <Icon size={small ? 16 : 19} color={look.ink} strokeWidth={2.2} />}
+          <HeroButton.Label maxFontSizeMultiplier={1.3} numberOfLines={1} className={`font-semibold ${small ? 'text-[15px]' : 'text-[16px]'} ${look.text}`}>{title}</HeroButton.Label>
         </>
       )}
     </HeroButton>

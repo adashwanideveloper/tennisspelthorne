@@ -21,9 +21,9 @@ export default function PlayerHome() {
       top
       first={data && (
         <>
-        {data.memberships.map((membership) => <View key={membership.id} className="mb-7"><MemberPass membership={membership} /></View>)}
-        <View className="mb-7">
-          <Section className="mb-3">Next up</Section>
+        {data.memberships.map((membership) => <View key={membership.id} className="mb-6"><MemberPass membership={membership} /></View>)}
+        <View className="mb-5">
+          <Section className="mb-2.5">Next up</Section>
           {data.next.length === 0 && <Body muted>Nothing is booked right now.</Body>}
           {data.next.map((booking) => <BookingCard key={booking.id} booking={booking} showPlayer={false} onPress={() => router.push(`/booking/${booking.id}`)} />)}
         </View>

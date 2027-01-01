@@ -105,8 +105,8 @@ function ResultForm({ booking }: { booking: RosterBooking }) {
 
   return (
     <Screen title={`${player.first_name}'s result`} intro={`${booking.session.name}, ${shortDay(booking.session.date)}. The family sees this in the app.`} message={form.message}>
-      <Section className="mb-1">Points</Section>
-      <Small className="mb-4">1 is {WORDS[0].toLowerCase()}, 5 is {WORDS[4].toLowerCase()}.</Small>
+      <Section>Points</Section>
+      <Small className="mb-3">1 is {WORDS[0].toLowerCase()}, 5 is {WORDS[4].toLowerCase()}.</Small>
       {MARKS.map(([name, label]) => <Points key={name} label={label} value={Number(form.values[name])} error={form.errors[name]} onChange={(value) => form.set(name, String(value))} />)}
 
       <Field label="Remarks" placeholder="What went well, and what to work on next" {...form.field('remarks')} multiline maxLength={3000} />
@@ -114,16 +114,16 @@ function ResultForm({ booking }: { booking: RosterBooking }) {
       <Cards label="Result" value={form.values.approved || null} error={form.errors.approved} onChange={(value) => form.set('approved', value)} options={[{ value: 'yes', text: 'Approved', note: 'The family gets a membership offer.' }, { value: 'no', text: 'Not approved', note: 'The family sees your remarks, without an offer.' }]} />
       {approved && <Pills label="Training level" value={form.values.level || null} error={form.errors.level} onChange={(level) => form.set('level', level)} options={LEVELS.map(([value, text]) => ({ value, text }))} />}
 
-      <Section className="mb-1 mt-2">Files</Section>
+      <Section className="mt-1">Files</Section>
       <Small className="mb-3">Photos, videos or documents for the club. Families do not see them.</Small>
       {files.map((file) => <FileRow key={file.id} name={file.name} size={file.size} onOpen={() => openSite(file.url)} onRemove={() => setRemoving(file)} />)}
       {waiting.map((file) => <FileRow key={file.uri} name={file.name} size={file.size} note={uploading ? 'Sending' : 'Sent when you save'} busy={uploading} onRemove={() => setWaiting(waiting.filter((item) => item !== file))} />)}
       {files.length + waiting.length < MAX_FILES && <Button small kind="soft" title="Add a file" icon={Plus} onPress={() => setAdding(true)} disabled={form.busy} className="mt-1 self-start" />}
 
-      <Button title={saved ? 'Save changes' : 'Save result'} onPress={save} busy={form.busy} className="mt-8" />
+      <Button title={saved ? 'Save changes' : 'Save result'} onPress={save} busy={form.busy} className="mt-6" />
 
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add a file">
-        <Body muted className="mb-5">Up to 50 MB each.</Body>
+        <Body muted className="mb-4">Up to 50 MB each.</Body>
         <View className="gap-2.5">
           <Button title="Photo or video" kind="soft" icon={Camera} onPress={() => add(pickMedia)} />
           <Button title="Document" kind="soft" icon={FileText} onPress={() => add(pickDocument)} />
@@ -149,17 +149,17 @@ function ResultForm({ booking }: { booking: RosterBooking }) {
 
 function Points({ label, value, error, onChange }: { label: string; value: number; error?: string; onChange: (value: number) => void }) {
   return (
-    <View className="mb-5" accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <View className="mb-2 flex-row items-baseline justify-between px-1">
+    <View className="mb-4" accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <View className="mb-1.5 flex-row items-baseline justify-between px-1">
         <Text className="text-[15px] leading-[20px] font-semibold text-ink">{label}</Text>
         {value > 0 && <Text className="text-[14px] leading-[19px] font-medium text-brand">{WORDS[value - 1]}</Text>}
       </View>
-      <View className="flex-row gap-2">
+      <View className="flex-row gap-1.5">
         {[1, 2, 3, 4, 5].map((point) => {
           const on = point === value;
           return (
-            <Pressable key={point} onPress={() => { tick(); onChange(point); }} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${label}: ${point}, ${WORDS[point - 1]}`} className={`h-[50px] flex-1 items-center justify-center rounded-[16px] active:opacity-70 ${on ? 'bg-brand' : point < value ? 'bg-brand-tint' : 'bg-mist'}`} style={{ borderCurve: 'continuous' }}>
-              <Text className={`text-[18px] font-bold ${on ? 'text-white' : 'text-ink'}`} allowFontScaling={false}>{point}</Text>
+            <Pressable key={point} onPress={() => { tick(); onChange(point); }} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${label}: ${point}, ${WORDS[point - 1]}`} className={`h-[44px] flex-1 items-center justify-center rounded-[14px] active:opacity-70 ${on ? 'bg-brand' : point < value ? 'bg-brand-tint' : 'bg-mist'}`} style={{ borderCurve: 'continuous' }}>
+              <Text className={`text-[17px] font-bold ${on ? 'text-white' : 'text-ink'}`} allowFontScaling={false}>{point}</Text>
             </Pressable>
           );
         })}
@@ -171,12 +171,12 @@ function Points({ label, value, error, onChange }: { label: string; value: numbe
 
 function FileRow({ name, size, note, busy, onOpen, onRemove }: { name: string; size: number | null; note?: string; busy?: boolean; onOpen?: () => void; onRemove: () => void }) {
   return (
-    <View className="mb-2.5 flex-row items-center gap-3 rounded-[20px] bg-mist p-3" style={{ borderCurve: 'continuous' }}>
+    <View className="mb-2 flex-row items-center gap-2 rounded-[18px] bg-mist p-2.5" style={{ borderCurve: 'continuous' }}>
       <Pressable disabled={!onOpen} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${name}`} className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-60">
         <IconTile icon={Paperclip} tint="bg-white" />
         <View className="min-w-0 flex-1">
           <Text className="text-[15px] leading-[21px] font-semibold text-ink" numberOfLines={1}>{name}</Text>
-          <Text className="text-[13px] leading-[18px] font-normal text-slate">{[size && fileSize(size), note].filter(Boolean).join(', ')}</Text>
+          <Text className="text-[14px] leading-[18px] font-normal text-slate">{[size && fileSize(size), note].filter(Boolean).join(', ')}</Text>
         </View>
       </Pressable>
       {busy ? <ActivityIndicator color={color.brand} /> : <Pressable onPress={onRemove} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Delete ${name}`} className="h-10 w-10 items-center justify-center active:opacity-60"><Trash2 size={20} color={color.slate} /></Pressable>}

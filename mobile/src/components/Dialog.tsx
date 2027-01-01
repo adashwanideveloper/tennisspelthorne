@@ -5,16 +5,17 @@ import { Button } from './Button';
 import { FormMessage } from './Screen';
 import { Body, Heading } from './Type';
 
-/** A window over the page. Tapping next to it closes it. The library's animation puts it in the wrong place in browsers. */
-export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+/** A window over the page. Tapping next to it closes it. `footer` stays in sight while the rest scrolls. The library's animation puts it in the wrong place in browsers. */
+export function Dialog({ open, onClose, title, footer, children }: { open: boolean; onClose: () => void; title: string; footer?: ReactNode; children: ReactNode }) {
   const { height } = useWindowDimensions();
   return (
     <HeroDialog isOpen={open} onOpenChange={(next) => !next && onClose()}>
       <HeroDialog.Portal>
         <HeroDialog.Overlay />
-        <HeroDialog.Content isSwipeable={false} animation={Platform.OS === 'web' ? false : undefined} className="w-full max-w-[440px] self-center rounded-[28px] bg-white p-6">
-          <Heading className="mb-2 text-[22px] leading-[28px]">{title}</Heading>
-          <ScrollView style={{ maxHeight: height * 0.65 }} className="grow-0" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+        <HeroDialog.Content isSwipeable={false} animation={Platform.OS === 'web' ? false : undefined} className="w-full max-w-[440px] self-center rounded-[24px] bg-white p-5">
+          <Heading className="mb-1.5 text-[20px] leading-[26px] tracking-[-0.3px]">{title}</Heading>
+          <ScrollView style={{ maxHeight: height * (footer ? 0.56 : 0.65) }} className="grow-0" showsVerticalScrollIndicator={false}>{children}</ScrollView>
+          {footer && <View className="pt-3">{footer}</View>}
         </HeroDialog.Content>
       </HeroDialog.Portal>
     </HeroDialog>

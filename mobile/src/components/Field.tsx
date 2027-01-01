@@ -15,7 +15,7 @@ export function FieldError({ text }: { text?: string }) {
 
 /** `hidden`: a screen reader already hears the label from the field itself. */
 const LabelText = ({ children, optional, hidden }: { children: string; optional?: boolean; hidden?: boolean }) => (
-  <Text aria-hidden={hidden} className="mb-2 px-1 text-[15px] leading-[20px] font-semibold text-ink" maxFontSizeMultiplier={1.4}>{children}{optional && <Text className="font-normal text-slate"> (optional)</Text>}</Text>
+  <Text aria-hidden={hidden} className="mb-1.5 px-1 text-[15px] leading-[20px] font-semibold text-ink" maxFontSizeMultiplier={1.4}>{children}{optional && <Text className="font-normal text-slate"> (optional)</Text>}</Text>
 );
 
 type FieldProps = TextInputProps & { label: string; icon?: LucideIcon; error?: string; hint?: string; optional?: boolean; password?: boolean; suffix?: ReactNode };
@@ -24,26 +24,26 @@ type FieldProps = TextInputProps & { label: string; icon?: LucideIcon; error?: s
 export function Field({ label, icon: Icon, error, hint, optional, password, suffix, ...input }: FieldProps) {
   const [visible, setVisible] = useState(false);
   const end = password ? (
-    <Pressable onPress={() => setVisible(!visible)} hitSlop={14} accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'}>
+    <Pressable onPress={() => setVisible(!visible)} accessibilityRole="button" accessibilityLabel={visible ? 'Hide password' : 'Show password'} className="-mr-3 h-11 w-11 items-center justify-center active:opacity-60">
       {visible ? <EyeOff size={20} color={color.slate} /> : <Eye size={20} color={color.slate} />}
     </Pressable>
   ) : suffix;
 
   return (
-    <TextField isInvalid={!!error} className="mb-4 gap-0">
+    <TextField isInvalid={!!error} className="mb-3.5 gap-0">
       <LabelText optional={optional} hidden>{label}</LabelText>
       <InputGroup>
-        {Icon && <InputGroup.Prefix isDecorative className="pl-4 pr-3"><Icon size={20} color={error ? color.red : color.slate} strokeWidth={1.9} /></InputGroup.Prefix>}
+        {Icon && <InputGroup.Prefix isDecorative className="pl-3.5 pr-2.5"><Icon size={19} color={error ? color.red : color.slate} strokeWidth={1.9} /></InputGroup.Prefix>}
         <InputGroup.Input
           variant="secondary"
           accessibilityLabel={label}
           accessibilityHint={error ?? hint}
-          className={`text-[17px] font-medium ${input.multiline ? 'min-h-[104px] py-4 leading-[24px] web:resize-none' : 'min-h-[56px]'} ${Icon ? '' : 'pl-4'} web:outline-none web:border-[1.5px] ${error ? 'web:border-danger' : 'web:border-transparent web:focus:border-accent'}`}
+          className={`text-[16px] font-medium ${input.multiline ? 'min-h-[92px] py-3 leading-[23px] web:resize-none' : 'min-h-[50px]'} ${Icon ? '' : 'pl-3.5'} web:outline-none web:border-[1.5px] ${error ? 'web:border-danger' : 'web:border-transparent web:focus:border-accent'}`}
           {...(input.multiline ? { textAlignVertical: 'top' } : {})}
           {...(password ? { secureTextEntry: !visible, autoCapitalize: 'none', autoCorrect: false } : {})}
           {...input}
         />
-        {end && <InputGroup.Suffix className="px-4">{end}</InputGroup.Suffix>}
+        {end && <InputGroup.Suffix className="px-3.5">{end}</InputGroup.Suffix>}
       </InputGroup>
       {error ? <FieldError text={error} /> : hint ? <Text className="mt-1.5 px-1 text-[14px] leading-[19px] font-normal text-slate">{hint}</Text> : null}
     </TextField>
@@ -99,9 +99,9 @@ type ChoiceProps<T> = { label: string; options: Option<T>[]; value: T | null; on
 
 function ChoiceGroup<T>({ label, error, children, options, value, onChange }: Omit<ChoiceProps<T>, 'options'> & { options: Option<T>[]; children: (option: Option<T>, chosen: boolean) => { look: string; content: ReactNode } }) {
   return (
-    <View className="mb-5" accessibilityRole="radiogroup" accessibilityLabel={label}>
+    <View className="mb-4" accessibilityRole="radiogroup" accessibilityLabel={label}>
       <LabelText>{label}</LabelText>
-      <View className="flex-row flex-wrap gap-2.5">
+      <View className="flex-row flex-wrap gap-2">
         {options.map((option) => {
           const chosen = option.value === value;
           const { look, content } = children(option, chosen);
@@ -122,8 +122,8 @@ export function Pills<T extends string>(props: ChoiceProps<T>) {
   return (
     <ChoiceGroup {...props}>
       {(option, chosen) => ({
-        look: `min-h-[46px] justify-center rounded-full px-5 ${chosen ? 'bg-brand' : 'bg-mist'}`,
-        content: <Text className={`text-[16px] font-semibold ${chosen ? 'text-white' : 'text-ink'}`}>{option.text}</Text>,
+        look: `min-h-[42px] justify-center rounded-full px-4 ${chosen ? 'bg-brand' : 'bg-mist'}`,
+        content: <Text className={`text-[15px] font-semibold ${chosen ? 'text-white' : 'text-ink'}`}>{option.text}</Text>,
       })}
     </ChoiceGroup>
   );
@@ -134,10 +134,10 @@ export function SportTiles<T extends string>(props: ChoiceProps<T>) {
   return (
     <ChoiceGroup {...props}>
       {(option, chosen) => ({
-        look: `min-w-[28%] grow basis-[28%] items-center gap-2 rounded-[20px] px-2 py-4 ${chosen ? 'bg-brand' : 'bg-mist'}`,
+        look: `min-w-[28%] grow basis-[28%] items-center gap-1.5 rounded-[18px] px-1.5 py-3 ${chosen ? 'bg-brand' : 'bg-mist'}`,
         content: (
           <>
-            <SportIcon name={option.text} size={30} ink={chosen ? color.white : color.brand} />
+            <SportIcon name={option.text} size={26} ink={chosen ? color.white : color.brand} />
             <Text className={`text-center text-[15px] font-semibold ${chosen ? 'text-white' : 'text-ink'}`} maxFontSizeMultiplier={1.2}>{option.text}</Text>
           </>
         ),
@@ -151,7 +151,7 @@ export function Cards<T extends string>(props: ChoiceProps<T>) {
   return (
     <ChoiceGroup {...props}>
       {(option, chosen) => ({
-        look: `w-full flex-row items-center gap-3 rounded-[20px] border-2 px-4 py-3.5 ${chosen ? 'border-brand bg-brand-tint' : 'border-mist bg-mist'}`,
+        look: `w-full flex-row items-center gap-3 rounded-[18px] border-2 px-3.5 py-2.5 ${chosen ? 'border-brand bg-brand-tint' : 'border-mist bg-mist'}`,
         content: (
           <>
             <View className="flex-1">
@@ -173,7 +173,7 @@ export function Dot({ on }: { on: boolean }) {
 
 export function Check({ checked, onChange, error, children, label }: { checked: boolean; onChange: (checked: boolean) => void; error?: string; children: ReactNode; label: string }) {
   return (
-    <View className="mb-6 mt-1">
+    <View className="mb-5 mt-1">
       <View className="flex-row gap-3 px-1">
         <Checkbox variant="secondary" isSelected={checked} onSelectedChange={(on) => { tick(); onChange(on); }} isInvalid={!!error && !checked} hitSlop={12} accessibilityLabel={label} />
         <View className="flex-1">{children}</View>

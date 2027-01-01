@@ -7,7 +7,7 @@ export const color = {
   ink: '#0E1A24',
   slate: '#5A6875',
   faint: '#8B98A4',
-  line: '#E4EAF0',
+  line: '#DBE3E9',
   mist: '#F3F6F9',
   white: '#FFFFFF',
   red: '#D0342C',
@@ -23,7 +23,8 @@ export const passFor = (id: number) => PASSES[id % 3];
 
 /** Forms and texts stay readable on tablets. */
 export const contentWidth = 560;
-/** From this width the home screen uses two columns. */
-export const wideScreen = 760;
+/** From this width, a tablet, pages put their parts side by side, in this much room. */
+export const wideScreen = 700;
+export const wideWidth = 1000;
 /** Room that the floating tab bar needs at the end of a page. */
-export const tabBarSpace = 96;
+export const tabBarSpace = 86;

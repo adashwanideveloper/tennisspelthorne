@@ -1,6 +1,6 @@
 import { RefreshControl } from 'react-native';
 import { PaymentRow } from '../components/PaymentRow';
-import { Empty, Loading, Problem, Screen } from '../components/Screen';
+import { Empty, Grid, Loading, Problem, Screen } from '../components/Screen';
 import { Section } from '../components/Type';
 import { ReceiptText } from '../icons';
 import { useLoad } from '../lib/useLoad';
@@ -15,12 +15,12 @@ export default function Payments() {
   const done = data.filter((payment) => !payment.is_open);
 
   return (
-    <Screen title="Payments" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} />}>
+    <Screen wide title="Payments" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} />}>
       {data.length === 0 && <Empty icon={ReceiptText} title="No payments yet" text="Your payments and their receipts appear here." />}
-      {open.length > 0 && <Section className="mb-3">To pay</Section>}
-      {open.map((payment) => <PaymentRow key={payment.id} payment={payment} />)}
-      {open.length > 0 && done.length > 0 && <Section className="mb-3 mt-5">Before</Section>}
-      {done.map((payment) => <PaymentRow key={payment.id} payment={payment} />)}
+      {open.length > 0 && <Section className="mb-2.5">To pay</Section>}
+      <Grid>{open.map((payment) => <PaymentRow key={payment.id} payment={payment} />)}</Grid>
+      {open.length > 0 && done.length > 0 && <Section className="mb-2.5 mt-3.5">Before</Section>}
+      <Grid>{done.map((payment) => <PaymentRow key={payment.id} payment={payment} />)}</Grid>
     </Screen>
   );
 }
