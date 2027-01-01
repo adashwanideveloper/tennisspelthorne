@@ -29,7 +29,7 @@ The links work without a login only while this repository is public.
 
 | Welcome | Home | Child profile |
 | --- | --- | --- |
-| ![Welcome screen](docs/screenshots/app-welcome.png) | ![Home screen](docs/screenshots/app-home.png) | ![Child profile](docs/screenshots/app-child.png) |
+| ![Welcome screen](docs/screenshots/app-welcome.jpg) | ![Home screen](docs/screenshots/app-home.png) | ![Child profile](docs/screenshots/app-child.png) |
 
 | Find a trial or class | Booking | Result and offer |
 | --- | --- | --- |
