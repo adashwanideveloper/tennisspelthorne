@@ -1,0 +1,42 @@
+{
+  "name": "spelthorne-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "tsx scripts/setup.ts",
+    "seed": "tsx scripts/seed.ts",
+    "fresh": "tsx scripts/fresh.ts",
+    "admin:create": "tsx scripts/admin-create.ts",
+    "brand": "tsx scripts/brand.ts",
+    "dev": "next dev -p 8000",
+    "build": "next build",
+    "start": "next start -p 8000",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.3",
+    "@next/env": "^16.5.3",
+    "lucide-react": "^1.98.0",
+    "mongoose": "^9.14.2",
+    "next": "^16.5.3",
+    "nodemailer": "^11.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

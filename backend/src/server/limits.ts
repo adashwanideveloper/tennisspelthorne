@@ -1,0 +1,48 @@
+import { ApiError } from './errors';
+import { Tries } from './models';
+
+type Limit = { by: 'person' | 'address' | 'both'; times: number; seconds: number };
+
+/** "person" is the email, mobile or Player ID that was typed, "address" the internet address it came from. */
+const LIMITS = {
+  /** Everything that checks a password or a code. */
+  login: [{ by: 'both', times: 6, seconds: 60 }, { by: 'address', times: 60, seconds: 60 }, { by: 'person', times: 60, seconds: 3600 }],
+  /** Everything that sends an email with a code. */
+  codes: [{ by: 'address', times: 10, seconds: 60 }, { by: 'person', times: 20, seconds: 3600 }],
+  /** The form on the website. */
+  forms: [{ by: 'address', times: 6, seconds: 60 }],
+} satisfies Record<string, Limit[]>;
+
+export type LimitName = keyof typeof LIMITS;
+
+const tooMany = () => new ApiError('too_many_tries', 'Too many tries. Please wait a minute and try again.', 429);
+
+/** Counted in the database, so it also works when the site runs on more than one server. */
+export async function limitTries(name: LimitName, address: string, person = '') {
+  for (const { by, times, seconds } of LIMITS[name] as Limit[]) {
+    if (by !== 'address' && !person) continue;
+    const window = Math.floor(Date.now() / 1000 / seconds);
+    const who = { person, address, both: `${person} ${address}` }[by];
+    const { count } = await Tries.findByIdAndUpdate(
+      `${name} ${by} ${who} ${window}`.slice(0, 500),
+      { $inc: { count: 1 }, $setOnInsert: { expires_at: new Date((window + 1) * seconds * 1000) } },
+      { upsert: true, returnDocument: 'after' },
+    ).orFail().lean();
+    if (count > times) throw tooMany();
+  }
+}
+
+const requests = new Map<string, number>();
+let minute = 0;
+
+/** At most 180 requests a minute for each login, or for each address without a login. */
+export function limitRequests(who: string) {
+  const now = Math.floor(Date.now() / 60_000);
+  if (now !== minute) {
+    minute = now;
+    requests.clear();
+  }
+  const count = (requests.get(who) ?? 0) + 1;
+  requests.set(who, count);
+  if (count > 180) throw tooMany();
+}
