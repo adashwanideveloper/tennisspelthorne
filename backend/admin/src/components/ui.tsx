@@ -1,23 +1,15 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type SyntheticEvent, type TextareaHTMLAttributes } from 'react';
-import brand from '../../../resources/brand/brand.json';
+import { Copy, Ellipsis, X, type LucideIcon } from 'lucide-react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type SyntheticEvent, type TextareaHTMLAttributes, type ToggleEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ApiError } from '../api';
 import { initials } from '../format';
 import { problemWith } from '../validate';
 
-/* ---------- Brand ---------- */
-
-/** The same picture as on the website. "composer brand" makes it from resources/brand/logo.png. */
-export function Logo({ height }: { height: number }) {
-  return <img className="logo" src="/brand/logo.png" alt={brand.name} height={height} />;
-}
-
 const SURFACES = ['pass-blue', 'pass-lime', 'pass-navy'];
 
-/** Each player keeps one court surface colour, the same one the app uses. */
-export const surface = (id: number) => SURFACES[id % 3];
-
-export function Avatar({ name, id, photo, size }: { name: string; id: number; photo?: string | null; size?: 'large' }) {
-  const className = `avatar ${surface(id)} ${size ?? ''}`;
+/** Each person keeps one court surface colour, the same one the app uses for a child. */
+export function Avatar({ name, id, photo, size = '' }: { name: string; id: number; photo?: string | null; size?: 'large' | '' }) {
+  const className = `avatar ${SURFACES[id % 3]} ${size}`;
   return photo ? <img className={className} src={photo} alt="" /> : <span className={className} aria-hidden="true">{initials(name)}</span>;
 }
 
@@ -68,6 +60,66 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/* ---------- Menus ---------- */
+
+/** `onSelect` does something, `to` opens a page of the Admin Panel, `href` a page of the website. */
+export type Action = { label: string; icon?: LucideIcon; danger?: boolean; onSelect?: () => void; to?: string; href?: string };
+
+/** A button that opens a short list of actions. What the user may not do is passed as false and left out. */
+export function Menu({ label, actions, children, className = 'icon-button' }: { label: string; actions: (Action | false | null | undefined)[]; children?: ReactNode; className?: string }) {
+  const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const shown = actions.filter((action) => !!action);
+
+  if (shown.length === 0) return null;
+
+  // The list lies on top of everything, so no panel cuts it off. It opens to the side that has room.
+  const place = (event: ToggleEvent<HTMLDivElement>) => {
+    if (event.newState !== 'open') return;
+    const at = button.current!.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    const below = at.bottom + shown.length * 44 + 30 < innerHeight;
+    Object.assign(event.currentTarget.style, {
+      top: below ? `${at.bottom + 6}px` : 'auto',
+      bottom: below ? 'auto' : `${innerHeight - at.top + 6}px`,
+      right: at.right > 240 ? `${width - at.right}px` : 'auto',
+      left: at.right > 240 ? 'auto' : `${Math.max(8, at.left)}px`,
+    });
+  };
+
+  return (
+    <>
+      <button ref={button} type="button" className={className} aria-label={label} popoverTarget={id}>{children ?? <Ellipsis size={20} aria-hidden="true" />}</button>
+      <div id={id} popover="auto" className="popup" onBeforeToggle={place} onToggle={(event) => event.newState === 'open' && event.currentTarget.querySelector<HTMLElement>('a, button')?.focus()} onClick={(event) => event.currentTarget.hidePopover()}>
+        {shown.map(({ label: text, icon: Icon, danger, onSelect, to, href }) => {
+          const inside = <>{Icon && <Icon size={18} aria-hidden="true" />}{text}</>;
+          if (to) return <Link key={text} to={to}>{inside}</Link>;
+          if (href) return <a key={text} href={href} target="_blank" rel="noreferrer">{inside}</a>;
+          return <button key={text} type="button" className={danger ? 'danger' : undefined} onClick={onSelect}>{inside}</button>;
+        })}
+      </div>
+    </>
+  );
+}
+
+/** An address that breaks before the @ where one line is too short for it. */
+export function Email({ address, link }: { address: string; link?: boolean }) {
+  const [name, host] = address.split(/(?=@)/);
+  const text = <>{name}<wbr />{host}</>;
+  return link ? <a href={`mailto:${address}`}>{text}</a> : text;
+}
+
+/** Something to copy: a link, a piece of code or a password. */
+export function CopyText({ text, label }: { text: string; label: string }) {
+  const toast = useToast();
+  return (
+    <div className="copy">
+      <code tabIndex={0}>{text}</code>
+      <button type="button" className="button small" onClick={() => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Please mark the text and copy it yourself'))} aria-label={`Copy the ${label}`}><Copy size={16} aria-hidden="true" />Copy</button>
+    </div>
+  );
+}
+
 /* ---------- Dialogs ---------- */
 
 function Dialog({ className, label, onClose, children }: { className: string; label: string; onClose: () => void; children: ReactNode }) {
@@ -112,8 +164,22 @@ export function Confirm({ title, text, action, danger, onConfirm, onClose }: { t
 
 const FieldErrors = createContext<Record<string, string>>({});
 
+type DrawerProps = {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  /** The text of the button that saves. Without it there is only one to close. */
+  save?: string;
+  submit?: (values: Record<string, string | null>) => Promise<void>;
+  /** Shows the fields, but nobody can change them: for roles that can only see them. */
+  readOnly?: boolean;
+  /** More room, for forms with a list of choices. */
+  wide?: boolean;
+};
+
 /** The panel every add and edit form opens in. `submit` receives the form's values; empty ones become null. */
-export function FormDrawer({ title, save, submit, onClose, children }: { title: string; save: string; submit: (values: Record<string, string | null>) => Promise<void>; onClose: () => void; children: ReactNode }) {
+export function FormDrawer({ title, save, submit, onClose, wide, readOnly, children }: DrawerProps) {
+  const saves = submit && save && !readOnly;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -130,6 +196,7 @@ export function FormDrawer({ title, save, submit, onClose, children }: { title: 
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!saves) return onClose();
     const fields = [...event.currentTarget.elements].filter((field) => 'validity' in field && !(field instanceof HTMLFieldSetElement)) as HTMLInputElement[];
     const found = Object.fromEntries(fields.map((field) => [field.name, problemWith(field)]).filter(([, problem]) => problem));
     setErrors(found);
@@ -153,19 +220,19 @@ export function FormDrawer({ title, save, submit, onClose, children }: { title: 
   };
 
   return (
-    <Dialog className="drawer" label={title} onClose={onClose}>
+    <Dialog className={wide ? 'drawer large' : 'drawer'} label={title} onClose={onClose}>
       <form ref={form} onSubmit={onSubmit} onBlur={(event) => check(event, false)} onInput={(event) => check(event, true)} noValidate>
         <header>
           <h2>{title}</h2>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close"><X size={20} aria-hidden="true" /></button>
         </header>
         <div className="drawer-body">
-          <FieldErrors.Provider value={errors}>{children}</FieldErrors.Provider>
+          <FieldErrors.Provider value={errors}>{readOnly ? <fieldset className="bare" disabled>{children}</fieldset> : children}</FieldErrors.Provider>
         </div>
         <footer>
           {error && (error.status !== 422 || Object.keys(errors).length > 0) && <p className="form-error" role="alert">{error.message}</p>}
-          <button type="button" className="button" onClick={onClose}>Cancel</button>
-          <button className="button primary" disabled={busy}>{busy ? 'Saving' : save}</button>
+          <button type="button" className="button" onClick={onClose}>{saves ? 'Cancel' : 'Close'}</button>
+          {saves && <button className="button primary" disabled={busy}>{busy ? 'Saving' : save}</button>}
         </footer>
       </form>
     </Dialog>
@@ -231,25 +298,5 @@ export function Choice({ label, name, options, value, defaultValue, onChange }: 
       </div>
       {message && <p id={`${id}-note`} className="field-error">{message}</p>}
     </fieldset>
-  );
-}
-
-/* ---------- Icons ---------- */
-
-const ICONS = {
-  close: 'M6 6l12 12M18 6L6 18',
-  menu: 'M4 7h16M4 12h16M4 17h16',
-  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
-  back: 'M15 5l-7 7 7 7',
-  next: 'M9 5l7 7-7 7',
-  eye: 'M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
-  hide: 'M3 3l18 18M10.600 5.100A11 11 0 0 1 12 5c6.400 0 10 7 10 7a18 18 0 0 1-3 3.800M6.500 6.600A17 17 0 0 0 2 12s3.600 7 10 7a10 10 0 0 0 5-1.300M10 10a3 3 0 0 0 4 4',
-};
-
-export function Icon({ name }: { name: keyof typeof ICONS }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
   );
 }

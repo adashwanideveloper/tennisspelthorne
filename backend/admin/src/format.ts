@@ -2,6 +2,9 @@ import type { BillingType, Gender, Plan } from './types';
 
 export const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** A day with its time: "1 Jan 2027, 14:05". */
+export const moment = (iso: string) => `${date(iso)}, ${new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+
 /** Numbers are stored as +447700900123 and shown the way people in the UK write them. */
 export const phone = (number: string | null) =>
   number?.startsWith('+44') ? `0${number.slice(3)}`.replace(/^(\d{5})(\d+)$/, '$1 $2') : (number ?? '');

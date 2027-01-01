@@ -1,55 +1,50 @@
+import { Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAccess } from '../access';
 import { api, useApi } from '../api';
-import { Empty, Filter, PageHead, Pager, SearchBox, useListQuery } from '../components/list';
-import { Confirm, Icon, Loading, Problem, Status, useToast } from '../components/ui';
+import { useChoices } from '../choices';
+import { Facts, Filter, Filters, PagedTable, PageHead, useListQuery } from '../components/list';
+import { Confirm, Loading, Menu, Problem, Status, useToast } from '../components/ui';
 import { day, money } from '../format';
 import type { Paged, Programme, ProgrammeDetail as Detail } from '../types';
-import { PlayerPicker, useChoices } from './PlayerPicker';
+import { PlayerLink, PlayerPicker } from './PlayerPicker';
 import { ProgrammeForm } from './ProgrammeForm';
 import { KindTag } from './SessionPage';
 
 export function Programmes() {
-  const { params, set, query } = useListQuery();
-  const { data, error, loading, reload } = useApi<Paged<Programme>>(`/programmes${query}`);
+  const list = useListQuery();
+  const { params, set, query } = list;
+  const programmes = useApi<Paged<Programme>>(`/programmes${query}`);
   const [adding, setAdding] = useState(false);
   const { locations } = useChoices();
+  const { may } = useAccess();
   const navigate = useNavigate();
 
   return (
     <>
-      <PageHead title="Classes and trials" sub="Everything families can book in the app">
-        <button className="button primary" onClick={() => setAdding(true)}>Add class or trial</button>
+      <PageHead title="Classes and trials" sub="Everything families can book">
+        {may('schedule', true) && <button className="button primary" onClick={() => setAdding(true)}><Plus size={18} aria-hidden="true" />Add class or trial</button>}
       </PageHead>
-      <div className="filters">
-        <SearchBox value={params.get('search') ?? ''} onChange={(search) => set({ search })} placeholder="Name or coach" />
+      <Filters list={list} search="Name or coach">
         <Filter label="Classes and trials" value={params.get('kind')} onChange={(kind) => set({ kind })} options={[['class', 'Classes'], ['trial', 'Trials']]} />
         <Filter label="Any location" value={params.get('location_id')} onChange={(location_id) => set({ location_id })} options={locations} />
         <Filter label="Any status" value={params.get('status')} onChange={(status) => set({ status })} options={[['active', 'Active'], ['inactive', 'Switched off']]} />
-      </div>
-
-      {error ? <Problem message={error} retry={reload} /> : !data ? <Loading /> : data.data.length === 0 ? (
-        <Empty title="Nothing found" text={params.size ? 'Try a different search or filter.' : 'Add your first class or trial. It appears in the app straight away.'} />
-      ) : (
-        <section className={loading ? 'panel busy' : 'panel'}>
-          <table>
-            <thead><tr><th>Name</th><th>When</th><th className="wide">Location</th><th className="wide">Coach</th><th className="wide">Places</th><th>Status</th></tr></thead>
-            <tbody>
-              {data.data.map((item) => (
-                <tr key={item.id}>
-                  <td><Link to={`/classes/${item.id}`}>{item.name}</Link><small><KindTag kind={item.kind} /> {item.ages}</small></td>
-                  <td>{item.days}<small>{item.times}</small></td>
-                  <td className="wide">{item.location}</td>
-                  <td className="wide">{item.coach ?? 'Not decided yet'}</td>
-                  <td className="wide">{item.capacity}{item.players_count > 0 && <small>{item.players_count} every week</small>}</td>
-                  <td><Status text={item.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Pager meta={data.meta} onPage={(page) => set({ page: String(page) })} />
-        </section>
-      )}
+      </Filters>
+      <PagedTable
+        list={programmes}
+        onPage={(page) => set({ page })}
+        empty={['Nothing found', params.size ? 'Try a different search or filter.' : 'Add your first class or trial. Families can book it straight away.']}
+        to={(item) => `/classes/${item.id}`}
+        columns={[
+          { head: 'Name', kind: 'main', cell: (item) => <span>{item.name}<small><KindTag kind={item.kind} /> {item.ages}</small></span> },
+          { head: 'When', cell: (item) => <>{item.days}<small>{item.times}</small></> },
+          { head: 'Location', cell: (item) => item.location },
+          { head: 'Coach', room: 'some', cell: (item) => item.coach ?? 'Not decided yet' },
+          { head: 'Places', room: 'much', cell: (item) => <>{item.capacity}{item.players_count > 0 && <small>{item.players_count} every week</small>}</> },
+          { head: 'Status', kind: 'status', cell: (item) => <Status text={item.status} /> },
+        ]}
+      />
       {adding && <ProgrammeForm onClose={() => setAdding(false)} onSaved={(programme) => navigate(`/classes/${programme.id}`)} />}
     </>
   );
@@ -61,47 +56,49 @@ export function ProgrammeDetail() {
   const { id } = useParams();
   const { data, error, reload } = useApi<{ data: Detail }>(`/programmes/${id}`);
   const [open, setOpen] = useState<'edit' | 'status' | 'player' | null>(null);
-  const [leaving, setLeaving] = useState<Detail['players'][number] | null>(null);
+  const [leaving, setLeaving] = useState<NonNullable<Detail['players']>[number] | null>(null);
+  const { may } = useAccess();
   const toast = useToast();
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
   const item = data.data;
+  const canEdit = may('schedule', true);
+  const canBook = may('bookings', true);
 
   return (
     <>
-      <Link className="back" to="/classes"><Icon name="back" />Classes and trials</Link>
-      <PageHead title={item.name} sub={<><KindTag kind={item.kind} /> <Status text={item.status} /></>}>
-        <button className="button" onClick={() => setOpen('status')}>{item.is_active ? 'Switch off' : 'Switch on'}</button>
-        <button className="button primary" onClick={() => setOpen('edit')}>Edit</button>
+      <PageHead title={item.name} back={['/classes', 'Classes and trials']} sub={<><KindTag kind={item.kind} /> <Status text={item.status} /></>}>
+        {canEdit && <button className="button primary" onClick={() => setOpen('edit')}><Pencil size={17} aria-hidden="true" />Edit</button>}
+        <Menu label="More actions" className="icon-button framed" actions={[canEdit && { label: item.is_active ? 'Switch off' : 'Switch on', icon: Power, danger: item.is_active, onSelect: () => setOpen('status') }]} />
       </PageHead>
-      <div className="split even">
+      <div className="columns even">
         <section className="panel">
-          <h2>Details</h2>
-          <dl className="facts">
-            <div><dt>When</dt><dd>{item.days}, {item.times}{item.ends_on && item.weekly && <small>Until {day(item.ends_on)}</small>}</dd></div>
-            <div><dt>Location</dt><dd>{item.location}</dd></div>
-            <div><dt>Coach</dt><dd>{item.coach ?? 'Not decided yet'}</dd></div>
-            <div><dt>Sport and level</dt><dd>{item.sport}, {item.level_name}</dd></div>
-            <div><dt>Ages</dt><dd>{item.ages}</dd></div>
-            <div><dt>Places</dt><dd>{item.capacity} on each date</dd></div>
-            {item.kind === 'trial'
-              ? <div><dt>Price</dt><dd>{item.free_places === null || !item.price_pence ? 'Free' : `First ${item.free_places} places free, then ${money(item.price_pence)}`}</dd></div>
-              : <div><dt>Who can book</dt><dd>{item.open_to === 'members' ? 'Active members' : 'Everyone'}</dd></div>}
-            <div><dt>Booking closes</dt><dd>{before(item.booking_hours)}</dd></div>
-            <div><dt>Cancel or move</dt><dd>Until {before(item.cancel_hours).toLowerCase()}</dd></div>
-            {item.description && <div><dt>Description</dt><dd className="text">{item.description}</dd></div>}
-          </dl>
+          <div className="panel-head"><h2>Details</h2></div>
+          <Facts items={[
+            ['When', `${item.days}, ${item.times}`, item.ends_on && item.weekly && `Until ${day(item.ends_on)}`],
+            ['Location', item.location],
+            ['Coach', item.coach ?? 'Not decided yet'],
+            ['Sport and level', `${item.sport}, ${item.level_name}`],
+            ['Ages', item.ages],
+            ['Places', `${item.capacity} on each date`],
+            item.kind === 'trial'
+              ? ['Price', item.free_places === null || !item.price_pence ? 'Free' : `First ${item.free_places} places free, then ${money(item.price_pence)}`]
+              : ['Who can book', item.open_to === 'members' ? 'Active members' : 'Everyone', item.open_to === 'all' && item.price_pence > 0 && `Guests pay ${money(item.price_pence)}`],
+            ['Booking closes', before(item.booking_hours)],
+            ['Cancel or move', `Until ${before(item.cancel_hours).toLowerCase()}`],
+            item.description && ['Description', <span className="text">{item.description}</span>],
+          ]} />
         </section>
         <div className="stack">
-          {item.kind === 'class' && item.weekly && (
+          {item.players && item.kind === 'class' && item.weekly && (
             <section className="panel">
-              <div className="panel-head"><h2>Players every week</h2><button className="button small" onClick={() => setOpen('player')}>Add player</button></div>
+              <div className="panel-head"><h2>Players every week</h2>{canBook && may('people') && <button className="button small" onClick={() => setOpen('player')}><Plus size={16} aria-hidden="true" />Add player</button>}</div>
               {item.players.length === 0 ? <p className="note">Players you add here get a place on every date.</p> : (
                 <ul className="rows">
                   {item.players.map((player) => (
                     <li key={player.id}>
-                      <span><Link className="quiet" to={`/players/${player.id}`}>{player.name}</Link><small>Age {player.age}. {player.status}</small></span>
-                      <button className="button small" onClick={() => setLeaving(player)} aria-label={`Remove ${player.name}`}>Remove</button>
+                      <span><PlayerLink id={player.id} name={player.name} /><small>Age {player.age}. {player.status}</small></span>
+                      {canBook && <button className="button small" onClick={() => setLeaving(player)} aria-label={`Remove ${player.name}`}>Remove</button>}
                     </li>
                   ))}
                 </ul>
@@ -109,7 +106,7 @@ export function ProgrammeDetail() {
             </section>
           )}
           <section className="panel">
-            <h2>Coming dates</h2>
+            <div className="panel-head"><h2>Coming dates</h2></div>
             {item.sessions.length === 0 ? <p className="note">There are no coming dates.</p> : (
               <ul className="rows">
                 {item.sessions.map((session) => (

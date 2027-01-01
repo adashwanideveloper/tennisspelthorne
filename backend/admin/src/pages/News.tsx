@@ -1,9 +1,12 @@
+import { Pencil, Plus, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useAccess } from '../access';
 import { api, ApiError, useApi } from '../api';
-import { PageHead, Pager } from '../components/list';
-import { Choice, Confirm, FormDrawer, Input, Loading, Problem, Select, Status, TextArea, useToast } from '../components/ui';
+import { useChoices } from '../choices';
+import { count, PageHead, Pager } from '../components/list';
+import { Choice, Confirm, FormDrawer, Input, Loading, Menu, Problem, Select, Status, TextArea, useToast } from '../components/ui';
 import { date, day } from '../format';
-import type { Paged, Programme } from '../types';
+import type { Paged } from '../types';
 
 type Banner = { id: number; title: string; text: string | null; link: string | null; image_url: string | null; starts_on: string | null; ends_on: string | null; is_active: boolean; position: number; status: string };
 type Message = { id: number; title: string; body: string; audience: string; recipients: number; created_at: string };
@@ -17,34 +20,31 @@ export function News() {
   const messages = useApi<Paged<Message>>(`/announcements?page=${page}`);
   const [open, setOpen] = useState<Banner | 'new' | 'message' | null>(null);
   const [removing, setRemoving] = useState<Banner | null>(null);
+  const { may } = useAccess();
   const toast = useToast();
+  const canChange = may('news', true);
 
   if (!banners.data || !messages.data) return banners.error || messages.error ? <Problem message={(banners.error ?? messages.error)!} retry={() => { banners.reload(); messages.reload(); }} /> : <Loading />;
 
   return (
     <>
       <PageHead title="Banners and messages" sub="What families see in the app">
-        <button className="button" onClick={() => setOpen('new')}>Add a banner</button>
-        <button className="button primary" onClick={() => setOpen('message')}>Send a message</button>
+        {canChange && <button className="button" onClick={() => setOpen('new')}><Plus size={18} aria-hidden="true" />Add banner</button>}
+        {canChange && <button className="button primary" onClick={() => setOpen('message')}><Send size={17} aria-hidden="true" />Send message</button>}
       </PageHead>
 
-      <section className="panel journey">
-        <h2>Banners on the Home screen</h2>
+      <section className="panel">
+        <div className="panel-head"><h2>Banners on the Home screen</h2></div>
         {banners.data.data.length === 0 ? <p className="note">No banners. The Home screen looks fine without them, too.</p> : (
           <ul className="banners">
             {banners.data.data.map((banner) => (
               <li key={banner.id}>
                 {banner.image_url ? <img src={banner.image_url} alt="" /> : <span className="no-image">No picture</span>}
                 <div>
-                  <strong>{banner.title}</strong>
-                  {banner.text && <p>{banner.text}</p>}
-                  <Status text={banner.status} />
-                  {(banner.starts_on || banner.ends_on) && <small>{banner.starts_on && `From ${day(banner.starts_on)}`} {banner.ends_on && `until ${day(banner.ends_on)}`}</small>}
+                  <p><strong>{banner.title}</strong>{banner.text && <small>{banner.text}</small>}</p>
+                  {canChange && <Menu label={`Actions for ${banner.title}`} actions={[{ label: 'Edit', icon: Pencil, onSelect: () => setOpen(banner) }, { label: 'Remove', icon: Trash2, danger: true, onSelect: () => setRemoving(banner) }]} />}
                 </div>
-                <div className="actions">
-                  <button className="button small" onClick={() => setOpen(banner)} aria-label={`Edit ${banner.title}`}>Edit</button>
-                  <button className="button small" onClick={() => setRemoving(banner)} aria-label={`Remove ${banner.title}`}>Remove</button>
-                </div>
+                <p className="terms"><Status text={banner.status} />{(banner.starts_on || banner.ends_on) && <span>{banner.starts_on && `From ${day(banner.starts_on)}`} {banner.ends_on && `until ${day(banner.ends_on)}`}</span>}</p>
               </li>
             ))}
           </ul>
@@ -52,10 +52,10 @@ export function News() {
       </section>
 
       <section className="panel">
-        <h2>Messages</h2>
+        <div className="panel-head"><h2>Messages</h2></div>
         {messages.data.data.length === 0 ? <p className="note">Send a message when a class moves, a tournament comes or the courts are closed.</p> : (
           <ul className="rows">
-            {messages.data.data.map((message) => <li key={message.id}><div><strong>{message.title}</strong><p className="text">{message.body}</p><small>{date(message.created_at)}, {message.audience}, {message.recipients} {message.recipients === 1 ? 'family' : 'families'}</small></div></li>)}
+            {messages.data.data.map((message) => <li key={message.id}><div className="message"><strong>{message.title}</strong><p className="text">{message.body}</p><small>{date(message.created_at)}, {message.audience}, {count(message.recipients, 'family', 'families')}</small></div></li>)}
           </ul>
         )}
         <Pager meta={messages.data.meta} onPage={setPage} />
@@ -74,18 +74,18 @@ export function News() {
 
 function MessageForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [audience, setAudience] = useState('everyone');
-  const classes = useApi<Paged<Programme>>('/programmes?status=active&kind=class&per_page=100');
+  const { classes } = useChoices();
   const toast = useToast();
 
   return (
     <FormDrawer title="Send a message" save="Send now" onClose={onClose} submit={async (values) => {
       const { data } = await api<{ data: Message }>('POST', '/announcements', values);
-      toast(`Sent to ${data.recipients} ${data.recipients === 1 ? 'family' : 'families'}`);
+      toast(`Sent to ${count(data.recipients, 'family', 'families')}`);
       onSaved();
     }}>
-      <p className="note plain">It appears under the bell in the app and as a notification on the phone. A message cannot be called back.</p>
+      <p className="lead">It appears under the bell in the app and as a notification on the phone. A message cannot be called back.</p>
       <Choice label="Who gets it?" name="audience" value={audience} onChange={setAudience} options={[['everyone', 'All families'], ['members', 'Members'], ['class', 'One class']]} />
-      {audience === 'class' && <Select label="Class" name="programme_id" placeholder="Choose" options={(classes.data?.data ?? []).map((entry) => [entry.id, `${entry.name}, ${entry.days} ${entry.times}`])} />}
+      {audience === 'class' && <Select label="Class" name="programme_id" placeholder="Choose" options={classes} />}
       <Input label="Title" name="title" placeholder="No tennis this Sunday" maxLength={100} />
       <TextArea label="Message" name="body" placeholder="The courts are closed because of the storm. All classes go on from Monday." rows={5} maxLength={1000} />
     </FormDrawer>

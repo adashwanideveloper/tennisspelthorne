@@ -1,68 +1,53 @@
+import { Ban, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAccess } from '../access';
 import { api, useApi } from '../api';
-import { Empty, Export, Filter, PageHead, Pager, SearchBox, useListQuery } from '../components/list';
-import { Confirm, FormDrawer, Input, Loading, Problem, Select, Status, useToast } from '../components/ui';
+import { count, Export, Facts, Filter, Filters, PagedTable, PageHead, Table, useListQuery, type Column } from '../components/list';
+import { Confirm, Email, FormDrawer, Input, Select, Status, useToast } from '../components/ui';
 import { date, day, money, today } from '../format';
 import type { Paged, Payment, RosterBooking } from '../types';
 
 /** How the club takes money itself. */
 export const METHODS: [string, string][] = [['cash', 'Cash'], ['bank_transfer', 'Bank transfer'], ['card_at_club', 'Card at the club'], ['other', 'Other']];
 
+const COLUMNS: Column<Payment>[] = [
+  { head: 'For', kind: 'main', cell: (payment) => <span>{payment.description}<small>{payment.code}, {date(payment.paid_at ?? payment.created_at)}</small></span> },
+  { head: 'Amount', cell: (payment) => <>{payment.amount}<small>{payment.method_label}</small></> },
+  { head: 'Paid by', room: 'some', cell: (payment) => <>{payment.payer}{payment.email && <small><Email address={payment.email} /></small>}</> },
+  { head: 'Status', kind: 'status', cell: (payment) => <Status text={payment.status_label} /> },
+];
+
 export function Payments() {
-  const { params, set, query } = useListQuery();
-  const { data, error, loading, reload } = useApi<Paged<Payment> & { paid_pence: number }>(`/payments${query}`);
+  const list = useListQuery();
+  const { params, set, query } = list;
+  const payments = useApi<Paged<Payment> & { paid_pence: number }>(`/payments${query}`);
   const [open, setOpen] = useState<Payment | null>(null);
+  const facts = payments.data;
 
   return (
     <>
-      <PageHead title="Payments" sub={data && `${data.meta.total} ${data.meta.total === 1 ? 'payment' : 'payments'}, ${money(data.paid_pence)} received`}>
+      <PageHead title="Payments" sub={facts && `${count(facts.meta.total, 'payment')}, ${money(facts.paid_pence)} received`}>
         <Export list="payments" query={query} />
       </PageHead>
-      <div className="filters">
-        <SearchBox value={params.get('search') ?? ''} onChange={(search) => set({ search })} placeholder="Name, payment ID or transaction ID" />
+      <Filters list={list} search="Name, payment or transaction ID">
         <Filter label="Any status" value={params.get('status')} onChange={(status) => set({ status })} options={[['paid', 'Paid'], ['pending', 'Waiting for payment'], ['failed', 'Payment failed'], ['refunded', 'Refunded'], ['cancelled', 'Cancelled']]} />
         <Filter label="Any method" value={params.get('method')} onChange={(method) => set({ method })} options={[['online', 'Card, online'], ...METHODS]} />
-        <div className="period">
-        <label className="from-to">From <input type="date" value={params.get('from') ?? ''} max={params.get('to') ?? undefined} onChange={(event) => set({ from: event.target.value || null })} /></label>
-        <label className="from-to">to <input type="date" value={params.get('to') ?? ''} min={params.get('from') ?? undefined} onChange={(event) => set({ to: event.target.value || null })} /></label>
-        </div>
-      </div>
-
-      {error ? <Problem message={error} retry={reload} /> : !data ? <Loading /> : data.data.length === 0 ? (
-        <Empty title="No payments found" text={params.size ? 'Try a different search or filter.' : 'Payments for plans and sessions appear here.'} />
-      ) : (
-        <section className={loading ? 'panel busy' : 'panel'}>
-          <PaymentTable payments={data.data} onOpen={setOpen} />
-          <Pager meta={data.meta} onPage={(page) => set({ page: String(page) })} />
-        </section>
-      )}
-      {open && <PaymentDrawer payment={open} onClose={() => setOpen(null)} onSaved={reload} />}
+        <label className="from-to"><span>From</span><input type="date" value={params.get('from') ?? ''} max={params.get('to') ?? undefined} onChange={(event) => set({ from: event.target.value || null })} /></label>
+        <label className="from-to"><span>to</span><input type="date" value={params.get('to') ?? ''} min={params.get('from') ?? undefined} onChange={(event) => set({ to: event.target.value || null })} /></label>
+      </Filters>
+      <PagedTable list={payments} onPage={(page) => set({ page })} empty={['No payments found', params.size ? 'Try a different search or filter.' : 'Payments for plans and sessions appear here.']} onOpen={setOpen} columns={COLUMNS} />
+      {open && <PaymentDrawer payment={open} onClose={() => setOpen(null)} onSaved={payments.reload} />}
     </>
   );
 }
 
-export function PaymentTable({ payments, onOpen }: { payments: Payment[]; onOpen: (payment: Payment) => void }) {
-  return (
-    <table className="cards">
-      <thead><tr><th>For</th><th>Amount</th><th className="wide">Paid by</th><th>Status</th><th><span className="sr">Actions</span></th></tr></thead>
-      <tbody>
-        {payments.map((payment) => (
-          <tr key={payment.id}>
-            <td><strong>{payment.description}</strong><small>{payment.code}, {date(payment.paid_at ?? payment.created_at)}</small></td>
-            <td>{payment.amount}<small>{payment.method_label}</small></td>
-            <td className="wide">{payment.payer}<small>{payment.email}</small></td>
-            <td><Status text={payment.status_label} /></td>
-            <td className="row-actions"><button className="button small" onClick={() => onOpen(payment)} aria-label={`Open ${payment.code}`}>Open</button></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+/** The payments of one player. */
+export const PaymentTable = ({ payments, onOpen }: { payments: Payment[]; onOpen: (payment: Payment) => void }) => <Table rows={payments} columns={COLUMNS} onOpen={onOpen} />;
 
 export function PaymentDrawer({ payment, onClose, onSaved }: { payment: Payment; onClose: () => void; onSaved: () => void }) {
   const [asking, setAsking] = useState<'refund' | 'cancel' | null>(null);
+  const { may } = useAccess();
   const toast = useToast();
   const done = (message: string) => {
     toast(message);
@@ -83,33 +68,34 @@ export function PaymentDrawer({ payment, onClose, onSaved }: { payment: Payment;
     );
   }
 
+  const canChange = may('payments', true);
+
   return (
-    <FormDrawer title={payment.code} save={payment.is_open ? 'Mark as paid' : 'Close'} onClose={onClose} submit={async (values) => {
-      if (!payment.is_open) return;
+    <FormDrawer title={payment.code} save={payment.is_open && canChange ? 'Mark as paid' : undefined} onClose={onClose} submit={async (values) => {
       await api('POST', `/payments/${payment.id}/paid`, values);
       done('Marked as paid');
     }}>
-      <dl className="facts in-drawer">
-        <div><dt>For</dt><dd>{payment.description}</dd></div>
-        <div><dt>Amount</dt><dd>{payment.amount}</dd></div>
-        <div><dt>Status</dt><dd><Status text={payment.status_label} /></dd></div>
-        {payment.player && <div><dt>Player</dt><dd><Link to={`/players/${payment.player.id}`} onClick={onClose}>{payment.player.name}</Link></dd></div>}
-        <div><dt>Paid by</dt><dd>{payment.payer}{payment.email && <small>{payment.email}</small>}</dd></div>
-        {payment.method_label && <div><dt>Method</dt><dd>{payment.method_label}</dd></div>}
-        {payment.reference && <div><dt>Transaction ID</dt><dd>{payment.reference}</dd></div>}
-        {payment.paid_at && <div><dt>Paid on</dt><dd>{date(payment.paid_at)}</dd></div>}
-        {payment.refunded_at && <div><dt>Refunded on</dt><dd>{date(payment.refunded_at)}</dd></div>}
-        {payment.period_from && payment.period_to && <div><dt>Period</dt><dd>{day(payment.period_from)} to {day(payment.period_to)}</dd></div>}
-        <div><dt>{payment.is_open ? 'Payment page' : 'Receipt'}</dt><dd><a href={payment.path} target="_blank" rel="noreferrer">Open in a new tab</a></dd></div>
-      </dl>
-      {payment.is_open && (
+      <Facts className="in-drawer" items={[
+        ['For', payment.description],
+        ['Amount', payment.amount],
+        ['Status', <Status text={payment.status_label} />],
+        payment.player && ['Player', may('people') ? <Link to={`/players/${payment.player.id}`} onClick={onClose}>{payment.player.name}</Link> : payment.player.name],
+        ['Paid by', payment.payer, payment.email && <Email address={payment.email} />],
+        payment.method_label && ['Method', payment.method_label],
+        payment.reference && ['Transaction ID', payment.reference],
+        payment.paid_at && ['Paid on', date(payment.paid_at)],
+        payment.refunded_at && ['Refunded on', date(payment.refunded_at)],
+        payment.period_from && payment.period_to && ['Period', `${day(payment.period_from)} to ${day(payment.period_to)}`],
+        [payment.is_open ? 'Payment page' : 'Receipt', <a href={payment.path} target="_blank" rel="noreferrer">Open in a new tab</a>],
+      ]} />
+      {payment.is_open && canChange && (
         <>
           <h3>We have the money</h3>
           <PaidFields full />
-          <button type="button" className="link" onClick={() => setAsking('cancel')}>We no longer wait for this payment</button>
+          <button type="button" className="link" onClick={() => setAsking('cancel')}><Ban size={16} aria-hidden="true" />We no longer wait for this payment</button>
         </>
       )}
-      {payment.status === 'paid' && <button type="button" className="link" onClick={() => setAsking('refund')}>Money was given back</button>}
+      {payment.status === 'paid' && canChange && <button type="button" className="link" onClick={() => setAsking('refund')}><Undo2 size={16} aria-hidden="true" />Money was given back</button>}
     </FormDrawer>
   );
 }
@@ -133,7 +119,7 @@ export function BookingPaid({ booking, onClose, onSaved }: { booking: RosterBook
       toast('Marked as paid');
       onSaved();
     }}>
-      <p className="note plain">{booking.session.name}, {day(booking.session.date)}, {booking.session.times}. The family gets a receipt.</p>
+      <p className="lead">{booking.session.name}, {day(booking.session.date)}, {booking.session.times}. The family gets a receipt.</p>
       <PaidFields />
     </FormDrawer>
   );

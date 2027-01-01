@@ -1,10 +1,18 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAccess } from '../access';
 import { ApiError, useApi } from '../api';
 import { SearchBox } from '../components/list';
-import { FormDrawer } from '../components/ui';
+import { Avatar, FormDrawer } from '../components/ui';
 import type { AdminPlayer, Paged } from '../types';
 
-/** Finds a player and does something with them: books a place or adds them to a class. */
+/** The name of a player. Roles that can open the player get a link. */
+export function PlayerLink({ id, name }: { id: number; name: string }) {
+  const { may } = useAccess();
+  return may('people') ? <Link className="quiet" to={`/players/${id}`}>{name}</Link> : name;
+}
+
+/** Finds a player and does something with them: books a place, adds them to a class or gives them a plan. */
 export function PlayerPicker({ title, save, note, submit, onClose }: { title: string; save: string; note: string; submit: (player: AdminPlayer) => Promise<void>; onClose: () => void }) {
   const [search, setSearch] = useState('');
   const [player, setPlayer] = useState<AdminPlayer | null>(null);
@@ -15,15 +23,15 @@ export function PlayerPicker({ title, save, note, submit, onClose }: { title: st
       if (!player) throw new ApiError('Please choose a player first.', 0);
       await submit(player);
     }}>
-      <p className="note plain">{note}</p>
+      <p className="lead">{note}</p>
       {player ? (
-        <div className="picked"><span>{player.name}, {player.age}<small>{player.status}</small></span><button type="button" className="button small" onClick={() => setPlayer(null)}>Change</button></div>
+        <div className="picked"><Avatar name={player.name} id={player.id} photo={player.photo_url} /><span>{player.name}, {player.age}<small>{player.status}</small></span><button type="button" className="button small" onClick={() => setPlayer(null)}>Change</button></div>
       ) : (
         <>
           <SearchBox value={search} onChange={setSearch} placeholder="Name, parent or Player ID" />
           <ul className="picker">
             {data?.data.map((entry) => (
-              <li key={entry.id}><button type="button" onClick={() => setPlayer(entry)}>{entry.name}, {entry.age}<small>{entry.status}. Parent: {entry.parent.name}</small></button></li>
+              <li key={entry.id}><button type="button" onClick={() => setPlayer(entry)}><Avatar name={entry.name} id={entry.id} photo={entry.photo_url} /><span>{entry.name}, {entry.age}<small>{entry.status}. Parent: {entry.parent.name}</small></span></button></li>
             ))}
             {data?.data.length === 0 && <li className="note">No player found.</li>}
           </ul>
@@ -32,14 +40,3 @@ export function PlayerPicker({ title, save, note, submit, onClose }: { title: st
     </FormDrawer>
   );
 }
-
-/** Options for a coach or location list. */
-export function useChoices() {
-  const coaches = useApi<Paged<{ id: number; name: string }>>('/coaches?status=active&per_page=100');
-  const locations = useApi<{ data: { id: number; name: string; is_active: boolean }[] }>('/locations');
-  const sports = useApi<{ data: { id: number; name: string; is_active: boolean }[] }>('/sports');
-  const pairs = (list?: { id: number; name: string }[]) => (list ?? []).map((item): [string, string] => [String(item.id), item.name]);
-
-  return { ready: !!(coaches.data && locations.data && sports.data), coaches: pairs(coaches.data?.data), locations: pairs(locations.data?.data), sports: pairs(sports.data?.data) };
-}
-

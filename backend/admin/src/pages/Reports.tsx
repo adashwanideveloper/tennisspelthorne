@@ -1,8 +1,10 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useAccess } from '../access';
 import { useApi } from '../api';
 import { ColumnChart } from '../components/ColumnChart';
-import { Export, PageHead, useListQuery } from '../components/list';
-import { Icon, Loading, Problem } from '../components/ui';
-import { money, today } from '../format';
+import { count, Export, Facts, PageHead, Stats, useListQuery } from '../components/list';
+import { Loading, Problem } from '../components/ui';
+import { money } from '../format';
 import type { MembershipState } from '../types';
 
 type Figures = {
@@ -20,94 +22,90 @@ type Report = {
 type Unit = 'day' | 'week' | 'month' | 'year';
 
 const UNITS: [Unit, string][] = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
+const LISTS = [['members', 'Members'], ['bookings', 'Bookings'], ['payments', 'Payments']] as const;
 const percent = (value: number | null) => (value === null ? 'None' : `${value}%`);
+
+/** A few numbers side by side, the largest fills the row. */
+export function Bars({ items }: { items: [label: string, value: number][] }) {
+  const most = Math.max(1, ...items.map(([, value]) => value));
+  return <dl className="bars">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><i style={{ width: `${(value / most) * 100}%` }} className={value ? '' : 'none'} /><b>{value}</b></dd></div>)}</dl>;
+}
 
 export function Reports() {
   const { params, set, query } = useListQuery();
   const { data, error, loading, reload } = useApi<{ data: Report }>(`/reports${query}`);
+  const { may } = useAccess();
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
   const { unit, label, previous, next, figures, before, now, chart, from } = data.data;
   const choose = (date: string | null) => set({ date });
   const than = (value: string | number) => `${value} the ${unit} before`;
-
-  const score = [
-    { label: 'Money received', value: money(figures.payments.received_pence), note: than(money(before.payments.received_pence)) },
-    { label: 'Bookings', value: figures.bookings, note: than(before.bookings) },
-    { label: 'New members', value: figures.new_members, note: than(before.new_members) },
-    { label: 'New players', value: figures.players, note: than(before.players) },
-  ];
-  const trials: [string, number][] = [['Booked', figures.trials.booked], ['Attended', figures.trials.attended], ['Approved', figures.trials.approved], ['Became members', figures.trials.converted]];
-  const mostTrials = Math.max(1, ...trials.map(([, count]) => count));
-  const mostStates = Math.max(1, ...now.states.map((state) => state.count));
+  const lists = LISTS.filter(([list]) => may(list));
 
   return (
-    <div className={loading ? 'report busy' : 'report'}>
+    <div className={loading ? 'stack busy' : 'stack'}>
       <PageHead title="Reports" sub={label}>
         <div className="segment" role="group" aria-label="Period">
           {UNITS.map(([key, text]) => <button key={key} aria-pressed={unit === key} onClick={() => set({ unit: key })}>{text}</button>)}
         </div>
-        <div className="week-nav">
-          <button className="icon-button" onClick={() => choose(previous)} aria-label={`The ${unit} before`}><Icon name="back" /></button>
-          <button className="button small" onClick={() => choose(null)} disabled={!params.has('date')}>{unit === 'day' ? 'Today' : `This ${unit}`}</button>
-          <button className="icon-button" onClick={() => next && choose(next)} disabled={!next} aria-label={`The ${unit} after`}><Icon name="next" /></button>
+        <div className="stepper">
+          <button className="icon-button" onClick={() => choose(previous)} aria-label={`The ${unit} before`}><ChevronLeft size={20} aria-hidden="true" /></button>
+          <button className="button" onClick={() => choose(null)} disabled={!params.has('date')}>{unit === 'day' ? 'Today' : `This ${unit}`}</button>
+          <button className="icon-button" onClick={() => next && choose(next)} disabled={!next} aria-label={`The ${unit} after`}><ChevronRight size={20} aria-hidden="true" /></button>
         </div>
       </PageHead>
 
-      <div className="score">
-        {score.map((item) => <div key={item.label}><span>{item.label}</span><strong>{item.value}</strong><small>{item.note}</small></div>)}
-      </div>
+      <Stats items={[
+        { label: 'Money received', value: money(figures.payments.received_pence), note: than(money(before.payments.received_pence)) },
+        { label: 'Bookings', value: figures.bookings, note: than(before.bookings) },
+        { label: 'New members', value: figures.new_members, note: than(before.new_members) },
+        { label: 'New players', value: figures.players, note: than(before.players) },
+      ]} />
 
-      <div className="split even">
+      <div className="columns even">
         <ColumnChart title="Money received" total={money(chart.reduce((sum, point) => sum + point.received_pence, 0))} points={chart.map((point) => ({ ...point, value: point.received_pence / 100 }))} chosen={from} format={(pounds) => money(pounds * 100)} onChoose={choose} />
         <ColumnChart title="Bookings" total={String(chart.reduce((sum, point) => sum + point.bookings, 0))} points={chart.map((point) => ({ ...point, value: point.bookings }))} chosen={from} format={String} onChoose={choose} />
-      </div>
 
-      <div className="split even">
         <section className="panel">
-          <h2>Trials in this {unit}</h2>
-          <dl className="bars">{trials.map(([name, count]) => <div key={name}><dt>{name}</dt><dd><i style={{ minWidth: count ? undefined : 0, width: `${(count / mostTrials) * 100}%` }} /><b>{count}</b></dd></div>)}</dl>
+          <div className="panel-head"><h2>Trials in this {unit}</h2></div>
+          <Bars items={[['Booked', figures.trials.booked], ['Attended', figures.trials.attended], ['Approved', figures.trials.approved], ['Became members', figures.trials.converted]]} />
         </section>
         <section className="panel">
-          <div className="panel-head"><h2>Memberships today</h2><span>{now.members} members</span></div>
-          <dl className="bars">{now.states.map(({ state, label: name, count }) => <div key={state}><dt>{name}</dt><dd><i style={{ minWidth: count ? undefined : 0, width: `${(count / mostStates) * 100}%` }} /><b>{count}</b></dd></div>)}</dl>
+          <div className="panel-head"><h2>Memberships today</h2><span>{count(now.members, 'member')}</span></div>
+          <Bars items={now.states.map((state) => [state.label, state.count])} />
         </section>
-      </div>
 
-      <div className="split even">
         <section className="panel">
-          <h2>Classes and people</h2>
-          <dl className="facts">
-            <div><dt>Classes held</dt><dd>{figures.classes}</dd></div>
-            <div><dt>Attendance</dt><dd>{percent(figures.attendance)}<small>Of all players who were marked</small></dd></div>
-            <div><dt>Places used</dt><dd>{percent(figures.capacity_used)}<small>Of all places in classes and trials</small></dd></div>
-            <div><dt>New parents</dt><dd>{figures.parents}</dd></div>
-            <div><dt>Provisional members</dt><dd>{now.provisional}<small>Today</small></dd></div>
-            <div><dt>Trial results</dt><dd>{figures.results.approved} approved, {figures.results.not_approved} not approved</dd></div>
-          </dl>
+          <div className="panel-head"><h2>Classes and people</h2></div>
+          <Facts items={[
+            ['Classes held', figures.classes],
+            ['Attendance', percent(figures.attendance), 'Of all players who were marked'],
+            ['Places used', percent(figures.capacity_used), 'Of all places in classes and trials'],
+            ['New parents', figures.parents],
+            ['Provisional members', now.provisional, 'Today'],
+            ['Trial results', `${figures.results.approved} approved, ${figures.results.not_approved} not approved`],
+          ]} />
         </section>
         <section className="panel">
-          <h2>Payments and requests</h2>
-          <dl className="facts">
-            <div><dt>Received</dt><dd>{money(figures.payments.received_pence)}<small>{figures.payments.received} {figures.payments.received === 1 ? 'payment' : 'payments'}</small></dd></div>
-            <div><dt>Failed</dt><dd>{figures.payments.failed}</dd></div>
-            <div><dt>Waiting</dt><dd>{figures.payments.pending}<small>{money(now.pending_pence)} in total today</small></dd></div>
-            <div><dt>Refunded</dt><dd>{figures.payments.refunded}</dd></div>
-            <div><dt>Renew by themselves</dt><dd>{now.renewing}<small>{now.expiring} more end in the next 30 days</small></dd></div>
-            <div><dt>Free session requests</dt><dd>{figures.enquiries.new} new, {figures.enquiries.contacted} contacted, {figures.enquiries.booked} booked, {figures.enquiries.closed} closed</dd></div>
-          </dl>
+          <div className="panel-head"><h2>Payments and requests</h2></div>
+          <Facts items={[
+            ['Received', money(figures.payments.received_pence), count(figures.payments.received, 'payment')],
+            ['Failed', figures.payments.failed],
+            ['Waiting', figures.payments.pending, `${money(now.pending_pence)} in total today`],
+            ['Refunded', figures.payments.refunded],
+            ['Renew by themselves', now.renewing, `${now.expiring} more end in the next 30 days`],
+            ['Free session requests', `${figures.enquiries.new} new, ${figures.enquiries.contacted} contacted, ${figures.enquiries.booked} booked, ${figures.enquiries.closed} closed`],
+          ]} />
         </section>
       </div>
 
-      <section className="panel saves">
-        <h2>Full lists for Excel</h2>
-        <ul className="rows">
-          <li><span>Members</span><div className="actions"><Export list="members" query="" /></div></li>
-          <li><span>Bookings</span><div className="actions"><Export list="bookings" query="" /></div></li>
-          <li><span>Payments</span><div className="actions"><Export list="payments" query="" /></div></li>
-        </ul>
-        <p className="note">For a part of a list, set the filters on its own page and save it there. Today is {new Date(`${today()}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
-      </section>
+      {lists.length > 0 && (
+        <section className="panel">
+          <div className="panel-head"><h2>Full lists for Excel</h2></div>
+          <ul className="rows">{lists.map(([list, name]) => <li key={list}><span>{name}</span><Export list={list} query="" /></li>)}</ul>
+          <p className="note">For a part of a list, set the filters on its own page and save it there.</p>
+        </section>
+      )}
     </div>
   );
 }

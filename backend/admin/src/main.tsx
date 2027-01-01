@@ -1,7 +1,8 @@
 import '@fontsource-variable/archivo/standard.css';
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AccessProvider, Only, type Section } from './access';
 import { session } from './api';
 import { Layout } from './components/Layout';
 import { ToastProvider } from './components/ui';
@@ -26,8 +27,35 @@ import { ProgrammeDetail, Programmes } from './pages/Programmes';
 import { Reports } from './pages/Reports';
 import { SessionPage } from './pages/SessionPage';
 import { SessionRequests } from './pages/SessionRequests';
+import { Team } from './pages/Team';
 import { WebsiteForms } from './pages/WebsiteForms';
 import './styles.css';
+
+/** Every page and the section a role needs for it, as in routes/api.php. */
+const PAGES: [path: string, section: Section, page: ReactNode][] = [
+  ['calendar', 'schedule', <Calendar />],
+  ['sessions/:id', 'schedule', <SessionPage />],
+  ['classes', 'schedule', <Programmes />],
+  ['classes/:id', 'schedule', <ProgrammeDetail />],
+  ['bookings', 'bookings', <Bookings />],
+  ['results', 'bookings', <Results />],
+  ['parents', 'people', <Parents />],
+  ['parents/:id', 'people', <ParentDetail />],
+  ['players', 'people', <Players />],
+  ['players/:id', 'people', <PlayerDetail />],
+  ['coaches', 'coaches', <Coaches />],
+  ['import', 'import', <ImportMembers />],
+  ['members', 'members', <Members />],
+  ['payments', 'payments', <Payments />],
+  ['plans', 'plans', <Plans />],
+  ['orders', 'orders', <Orders />],
+  ['free-sessions', 'requests', <SessionRequests />],
+  ['news', 'news', <News />],
+  ['content', 'content', <Content />],
+  ['forms', 'forms', <WebsiteForms />],
+  ['reports', 'reports', <Reports />],
+  ['lists', 'lists', <Lists />],
+];
 
 function App() {
   const [loggedIn, setLoggedIn] = useState(session.token !== null);
@@ -48,34 +76,16 @@ function App() {
   // Hash addresses (/admin/#/players) work on any web server without extra set-up.
   return (
     <HashRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="calendar" element={<Calendar />} />
-          <Route path="sessions/:id" element={<SessionPage />} />
-          <Route path="classes" element={<Programmes />} />
-          <Route path="classes/:id" element={<ProgrammeDetail />} />
-          <Route path="bookings" element={<Bookings />} />
-          <Route path="results" element={<Results />} />
-          <Route path="parents" element={<Parents />} />
-          <Route path="parents/:id" element={<ParentDetail />} />
-          <Route path="players" element={<Players />} />
-          <Route path="players/:id" element={<PlayerDetail />} />
-          <Route path="coaches" element={<Coaches />} />
-          <Route path="import" element={<ImportMembers />} />
-          <Route path="members" element={<Members />} />
-          <Route path="payments" element={<Payments />} />
-          <Route path="news" element={<News />} />
-          <Route path="reports" element={<Reports />} />
-          <Route path="forms" element={<WebsiteForms />} />
-          <Route path="plans" element={<Plans />} />
-          <Route path="orders" element={<Orders />} />
-          <Route path="free-sessions" element={<SessionRequests />} />
-          <Route path="lists" element={<Lists />} />
-          <Route path="content" element={<Content />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+      <AccessProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Dashboard />} />
+            {PAGES.map(([path, section, page]) => <Route key={path} path={path} element={<Only section={section}>{page}</Only>} />)}
+            <Route path="team" element={<Only full><Team /></Only>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </AccessProvider>
     </HashRouter>
   );
 }

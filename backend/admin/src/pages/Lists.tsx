@@ -1,6 +1,8 @@
+import { Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useAccess } from '../access';
 import { api, useApi } from '../api';
-import { PageHead } from '../components/list';
+import { count, PageHead } from '../components/list';
 import { FormDrawer, Input, Loading, Problem, Status, useToast } from '../components/ui';
 import type { ListItem } from '../types';
 
@@ -8,7 +10,7 @@ export function Lists() {
   return (
     <>
       <PageHead title="Sports and locations" sub="Parents choose from these when they add a child" />
-      <div className="split even">
+      <div className="columns even">
         <List path="/sports" title="Sports" single="sport" />
         <List path="/locations" title="Training locations" single="location" />
       </div>
@@ -19,19 +21,21 @@ export function Lists() {
 function List({ path, title, single }: { path: '/sports' | '/locations'; title: string; single: string }) {
   const { data, error, reload } = useApi<{ data: ListItem[] }>(path);
   const [editing, setEditing] = useState<ListItem | 'new' | null>(null);
+  const { may } = useAccess();
   const toast = useToast();
+  const canEdit = may('lists', true);
   const item = editing === 'new' || !editing ? undefined : editing;
 
   return (
     <section className="panel">
-      <div className="panel-head"><h2>{title}</h2><button className="button small" onClick={() => setEditing('new')}>Add {single}</button></div>
+      <div className="panel-head"><h2>{title}</h2>{canEdit && <button className="button small" onClick={() => setEditing('new')}><Plus size={16} aria-hidden="true" />Add {single}</button>}</div>
       {error ? <Problem message={error} retry={reload} /> : !data ? <Loading /> : (
         <ul className="rows">
           {data.data.map((entry) => (
             <li key={entry.id}>
-              <span>{entry.name}<small>{[entry.address, `${entry.players_count} ${entry.players_count === 1 ? 'player' : 'players'}`].filter(Boolean).join(', ')}</small></span>
+              <span>{entry.name}<small>{[entry.address, count(entry.players_count, 'player')].filter(Boolean).join(', ')}</small></span>
               {!entry.is_active && <Status text="Switched off" />}
-              <button className="button small" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.name}`}>Edit</button>
+              {canEdit && <button className="icon-button" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.name}`} title="Edit"><Pencil size={18} aria-hidden="true" /></button>}
             </li>
           ))}
         </ul>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAccess } from '../access';
 import { api, useApi } from '../api';
+import { Facts } from '../components/list';
 import { Confirm, FormDrawer, Input, Status, useToast } from '../components/ui';
 import { date, day, today } from '../format';
 import type { AdminPlayer, Journey } from '../types';
@@ -10,39 +12,39 @@ const STEPS = ['Registered', 'Trial', 'Result', 'Member'];
 const STEP = { registered: 0, provisional: 1, offered: 2, closed: 2, member: 3, lapsed: 3 };
 
 /** From registration to membership: the trial, its result, the offer, and what the club can do now. */
-export function JourneyPanel({ player, onChange }: { player: AdminPlayer; onChange: () => void }) {
-  const { data, reload } = useApi<{ data: Journey }>(`/players/${player.id}/journey`);
+export function JourneyPanel({ player, version, onChange }: { player: AdminPlayer; version: number; onChange: () => void }) {
+  const { data } = useApi<{ data: Journey }>(`/players/${player.id}/journey`, version);
+  const { may } = useAccess();
   const [open, setOpen] = useState<'trial' | 'offer' | null>(null);
   const toast = useToast();
   const journey = data?.data;
+  const { trial, assessment, offer } = journey ?? {};
+  const canChange = may('bookings', true);
   const done = (message: string) => {
     toast(message);
     onChange();
-    reload();
   };
 
   return (
-    <section className="panel journey">
+    <section className="panel">
       <div className="panel-head">
         <h2>Journey</h2>
-        <div className="actions">
-          {(player.stage === 'closed' || player.stage === 'offered') && <button className="button small" onClick={() => setOpen('trial')}>Allow another trial</button>}
-        </div>
+        {canChange && (player.stage === 'closed' || player.stage === 'offered') && <button className="button small" onClick={() => setOpen('trial')}>Allow another trial</button>}
       </div>
       <ol className="steps">
         {STEPS.map((step, index) => <li key={step} className={index < STEP[player.stage] ? 'done' : index === STEP[player.stage] ? 'now' : ''} aria-current={index === STEP[player.stage] ? 'step' : undefined}>{index === 2 && player.stage === 'closed' ? 'Closed' : index === 3 && player.stage === 'lapsed' ? 'Expired' : step}</li>)}
       </ol>
-      {journey && (journey.trial || journey.assessment) && (
-        <dl className="facts">
-          {journey.trial && <div><dt>Trial</dt><dd><Link to={`/sessions/${journey.trial.session.id}`}>{journey.trial.session.name}</Link><small>{day(journey.trial.session.date)}, {journey.trial.session.times}. {journey.trial.code}</small></dd></div>}
-          {journey.trial && <div><dt>Trial status</dt><dd><Status text={journey.trial.status} /></dd></div>}
-          {journey.assessment && <div><dt>Points</dt><dd className="points">{journey.assessment.marks.map((mark) => <span key={mark.label}>{mark.label} <b>{mark.points}</b></span>)}</dd></div>}
-          {journey.assessment && <div><dt>Remarks</dt><dd className="text">{journey.assessment.remarks}<small>{journey.assessment.coach}, {date(journey.assessment.date)}</small></dd></div>}
-          {journey.assessment && journey.assessment.files.length > 0 && <div><dt>Files</dt><dd><Files files={journey.assessment.files} /></dd></div>}
-          {journey.offer && <div><dt>Offer</dt><dd>{journey.offer.level} level, {journey.offer.code}<small>{journey.offer.has_expired ? 'Ended' : 'Valid until'} {date(journey.offer.expires_on)} <button className="link" onClick={() => setOpen('offer')}>Change date</button></small></dd></div>}
-        </dl>
+      {(trial || assessment) && (
+        <Facts items={[
+          trial && ['Trial', may('schedule') ? <Link to={`/sessions/${trial.session.id}`}>{trial.session.name}</Link> : trial.session.name, `${day(trial.session.date)}, ${trial.session.times}. ${trial.code}`],
+          trial && ['Trial status', <Status text={trial.status} />],
+          assessment && ['Points', <span className="points">{assessment.marks.map((mark) => <span key={mark.label}>{mark.label} <b>{mark.points}</b></span>)}</span>],
+          assessment && ['Remarks', <span className="text">{assessment.remarks}</span>, `${assessment.coach ?? 'The club'}, ${date(assessment.date)}`],
+          assessment && assessment.files.length > 0 && ['Files', <Files files={assessment.files} />],
+          offer && ['Offer', `${offer.level} level, ${offer.code}`, <>{offer.has_expired ? 'Ended' : 'Valid until'} {date(offer.expires_on)} {canChange && <button className="link" onClick={() => setOpen('offer')}>Change date</button>}</>],
+        ]} />
       )}
-      {journey && !journey.trial && !journey.assessment && <p className="note">{player.stage === 'member' || player.stage === 'lapsed' ? 'Became a member without a trial in this system.' : 'No trial yet. The parent can book one in the app, or you can add the player in the calendar.'}</p>}
+      {journey && !trial && !assessment && <p className="note">{player.stage === 'member' || player.stage === 'lapsed' ? 'Became a member without a trial in this system.' : 'No trial yet. The parent books it in the app.'}</p>}
 
       {open === 'trial' && (
         <Confirm title={`Allow another trial for ${player.name}?`} text="The family gets a message and can book a new trial. An open offer ends." action="Allow another trial" onClose={() => setOpen(null)} onConfirm={async () => {

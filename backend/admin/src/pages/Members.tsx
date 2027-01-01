@@ -1,52 +1,48 @@
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useAccess } from '../access';
 import { useApi } from '../api';
-import { Empty, Export, Filter, PageHead, Pager, SearchBox, useListQuery } from '../components/list';
-import { Loading, Problem, Status } from '../components/ui';
+import { useChoices } from '../choices';
+import { count, Export, Filter, Filters, PagedTable, PageHead, useListQuery } from '../components/list';
+import { Avatar, Status } from '../components/ui';
 import { day } from '../format';
-import type { Membership, Paged, Plan } from '../types';
+import type { Membership, Paged } from '../types';
 import { PlayerPicker } from './PlayerPicker';
 
 export function Members() {
-  const { params, set, query } = useListQuery();
-  const { data, error, loading, reload } = useApi<Paged<Membership>>(`/memberships${query}`);
-  const plans = useApi<{ data: Plan[] }>('/plans');
+  const list = useListQuery();
+  const { params, set, query } = list;
+  const members = useApi<Paged<Membership>>(`/memberships${query}`);
+  const { plans } = useChoices();
   const [adding, setAdding] = useState(false);
+  const { may } = useAccess();
   const navigate = useNavigate();
+  const total = members.data?.meta.total;
 
   return (
     <>
-      <PageHead title="Members" sub={data && `${data.meta.total} ${data.meta.total === 1 ? 'membership' : 'memberships'}`}>
+      <PageHead title="Members" sub={total !== undefined && count(total, 'membership')}>
         <Export list="members" query={query} />
-        <button className="button primary" onClick={() => setAdding(true)}>Give a player a plan</button>
+        {may('members', true) && may('people') && <button className="button primary" onClick={() => setAdding(true)}><Plus size={18} aria-hidden="true" />Give a plan</button>}
       </PageHead>
-      <div className="filters">
-        <SearchBox value={params.get('search') ?? ''} onChange={(search) => set({ search })} placeholder="Player, parent, email or Membership ID" />
+      <Filters list={list} search="Player, parent, email or ID">
         <Filter label="Any status" value={params.get('state')} onChange={(state) => set({ state })} options={[['active', 'Active'], ['due', 'Renewal due'], ['overdue', 'Payment overdue'], ['upcoming', 'Starts soon'], ['expired', 'Expired'], ['cancelled', 'Cancelled']]} />
-        <Filter label="Any plan" value={params.get('plan_id')} onChange={(plan_id) => set({ plan_id })} options={(plans.data?.data ?? []).map((plan) => [String(plan.id), plan.name])} />
-      </div>
-
-      {error ? <Problem message={error} retry={reload} /> : !data ? <Loading /> : data.data.length === 0 ? (
-        <Empty title="No memberships found" text={params.size ? 'Try a different search or filter.' : 'A membership starts when a plan is paid.'} />
-      ) : (
-        <section className={loading ? 'panel busy' : 'panel'}>
-          <table className="cards">
-            <thead><tr><th>Player</th><th>Plan</th><th>Paid until</th><th className="wide">Class</th><th>Status</th></tr></thead>
-            <tbody>
-              {data.data.map((membership) => (
-                <tr key={membership.id}>
-                  <td><Link to={`/players/${membership.player.id}`}>{membership.player.name}</Link><small>{membership.code}</small></td>
-                  <td>{membership.plan}<small>{membership.price} {membership.period}</small></td>
-                  <td>{day(membership.ends_on)}<small>{membership.cancelled ? `Cancelled, last day ${day(membership.last_day!)}` : membership.auto_renews ? 'Renews by itself' : ''}</small></td>
-                  <td className="wide">{membership.classes.map((entry) => entry.name).join(', ') || 'None'}{membership.level_name && <small>{membership.level_name}</small>}</td>
-                  <td><Status text={membership.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Pager meta={data.meta} onPage={(page) => set({ page: String(page) })} />
-        </section>
-      )}
+        <Filter label="Any plan" value={params.get('plan_id')} onChange={(plan_id) => set({ plan_id })} options={plans} />
+      </Filters>
+      <PagedTable
+        list={members}
+        onPage={(page) => set({ page })}
+        empty={['No memberships found', params.size ? 'Try a different search or filter.' : 'A membership starts when a plan is paid.']}
+        to={may('people') && ((membership) => `/players/${membership.player.id}`)}
+        columns={[
+          { head: 'Player', kind: 'main', cell: (membership) => <><Avatar name={membership.player.name} id={membership.player.id} /><span>{membership.player.name}<small>{membership.code}</small></span></> },
+          { head: 'Plan', cell: (membership) => <>{membership.plan}<small>{membership.price} {membership.period}</small></> },
+          { head: 'Paid until', cell: (membership) => <>{day(membership.ends_on)}<small>{membership.cancelled ? `Cancelled, last day ${day(membership.last_day!)}` : membership.auto_renews ? 'Renews by itself' : ''}</small></> },
+          { head: 'Class', room: 'some', cell: (membership) => <>{membership.classes.map((entry) => entry.name).join(', ') || 'None'}{membership.level_name && <small>{membership.level_name}</small>}</> },
+          { head: 'Status', kind: 'status', cell: (membership) => <Status text={membership.status} /> },
+        ]}
+      />
       {adding && <PlayerPicker title="Give a player a plan" save="Continue" note="Choose the player. The plan and the payment come next." onClose={() => setAdding(false)} submit={async (player) => { navigate(`/players/${player.id}?plan=new`); }} />}
     </>
   );

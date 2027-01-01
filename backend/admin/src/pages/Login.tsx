@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import brand from '../../../resources/brand/brand.json';
 import { api, ApiError, session } from '../api';
-import { Icon, Logo } from '../components/ui';
 import { problemWith } from '../validate';
 
 export function Login() {
@@ -8,6 +9,10 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [wrong, setWrong] = useState<{ email?: string | null; password?: string | null }>({});
   const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Admin Panel';
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -32,8 +37,9 @@ export function Login() {
     <div className="login">
       <img className="login-photo" src="/site/img/coaching.jpg?v=2" alt="" />
       <form className="login-form" onSubmit={submit} noValidate>
-        <Logo height={96} />
+        <img src="/brand/logo.png" alt={brand.name} width={126} height={90} />
         <h1>Admin Panel</h1>
+        <p>For the club's team. Log in with the email and password you got from your Admin.</p>
         <div className="field">
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" placeholder="name@example.com" autoComplete="username" autoFocus required aria-invalid={wrong.email ? true : undefined} onChange={() => setWrong({ ...wrong, email: null })} />
@@ -43,12 +49,13 @@ export function Login() {
           <label htmlFor="password">Password</label>
           <div className="with-button">
             <input id="password" name="password" type={visible ? 'text' : 'password'} placeholder="Your password" autoComplete="current-password" required aria-invalid={wrong.password ? true : undefined} onChange={() => setWrong({ ...wrong, password: null })} />
-            <button type="button" className="icon-button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'}><Icon name={visible ? 'hide' : 'eye'} /></button>
+            <button type="button" className="icon-button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'}>{visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}</button>
           </div>
           {wrong.password && <p className="field-error">{wrong.password}</p>}
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button primary large" disabled={busy}>{busy ? 'Logging in' : 'Log in'}</button>
+        <p className="aside"><b>Parent, player or coach?</b> Your login is in the club's app, not here. <a href="/">Back to the website</a></p>
       </form>
     </div>
   );

@@ -1,7 +1,9 @@
+import { Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
+import { useAccess } from '../access';
 import { api, ApiError, useApi } from '../api';
 import { Empty, PageHead } from '../components/list';
-import { Confirm, FormDrawer, Input, Loading, Problem, Select, Status, TextArea, useToast } from '../components/ui';
+import { Confirm, FormDrawer, Input, Loading, Menu, Problem, Select, Status, TextArea, useToast } from '../components/ui';
 import { billing, money, validity } from '../format';
 import type { BillingType, Plan, ValidityUnit } from '../types';
 
@@ -12,30 +14,28 @@ export function Plans() {
   const { data, error, reload } = useApi<{ data: Plan[] }>('/plans');
   const [editing, setEditing] = useState<Plan | 'new' | null>(null);
   const [switching, setSwitching] = useState<Plan | null>(null);
+  const { may } = useAccess();
   const toast = useToast();
+  const canEdit = may('plans', true);
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
 
   return (
     <>
       <PageHead title="Membership plans" sub={`${data.data.filter((plan) => plan.is_active).length} on sale`}>
-        <button className="button primary" onClick={() => setEditing('new')}>Add plan</button>
+        {canEdit && <button className="button primary" onClick={() => setEditing('new')}><Plus size={18} aria-hidden="true" />Add plan</button>}
       </PageHead>
       {data.data.length === 0 && <Empty title="No plans yet" text="Add the memberships parents can choose from." />}
       <ul className="plans">
         {data.data.map((plan) => (
           <li key={plan.id} className={plan.is_active ? 'panel' : 'panel off'}>
-            <div className="price"><strong>{money(plan.price_pence)}</strong><span>{billing[plan.billing_type]}</span></div>
-            <div className="plan-main">
+            <div className="plan-head">
               <h2>{plan.name}</h2>
-              {plan.description && <p>{plan.description}</p>}
-              <p className="terms">Valid for {validity(plan)}. {plan.session_limit ? `Up to ${plan.session_limit} sessions.` : 'No session limit.'}</p>
+              {canEdit && <Menu label={`Actions for ${plan.name}`} actions={[{ label: 'Edit', icon: Pencil, onSelect: () => setEditing(plan) }, { label: plan.is_active ? 'Switch off' : 'Switch on', icon: Power, danger: plan.is_active, onSelect: () => setSwitching(plan) }]} />}
             </div>
-            <Status text={plan.is_active ? 'On sale' : 'Switched off'} />
-            <div className="row-actions">
-              <button className="button small" onClick={() => setEditing(plan)} aria-label={`Edit ${plan.name}`}>Edit</button>
-              <button className="button small" onClick={() => setSwitching(plan)} aria-label={`Switch ${plan.is_active ? 'off' : 'on'} ${plan.name}`}>{plan.is_active ? 'Switch off' : 'Switch on'}</button>
-            </div>
+            <p className="price"><strong>{money(plan.price_pence)}</strong> {billing[plan.billing_type].toLowerCase()}</p>
+            {plan.description && <p className="about">{plan.description}</p>}
+            <p className="terms"><Status text={plan.is_active ? 'On sale' : 'Switched off'} /><span>Valid for {validity(plan)}</span><span>{plan.session_limit ? `Up to ${plan.session_limit} sessions` : 'No session limit'}</span></p>
           </li>
         ))}
       </ul>
@@ -95,7 +95,7 @@ function PlanForm({ plan, onClose, onSaved }: { plan?: Plan; onClose: () => void
       </div>
       <div className="pair">
         <Input label="Valid for" name="validity_count" type="number" min={1} value={count} onChange={(event) => setCount(event.target.value)} />
-        <Select label="Days, weeks, months or years" name="validity_unit" value={unit} onChange={(event) => setUnit(event.target.value)} options={[['day', 'Days'], ['week', 'Weeks'], ['month', 'Months'], ['year', 'Years']]} />
+        <Select label="Period" name="validity_unit" value={unit} onChange={(event) => setUnit(event.target.value)} options={[['day', 'Days'], ['week', 'Weeks'], ['month', 'Months'], ['year', 'Years']]} />
       </div>
       <Input label="Session limit" name="session_limit" placeholder="No limit" type="number" min={1} defaultValue={plan?.session_limit ?? ''} hint="Leave empty for no limit." optional />
     </FormDrawer>

@@ -185,7 +185,8 @@ export type Programme = {
 };
 
 export type ProgrammeDetail = Programme & {
-  players: { id: number; code: string; name: string; age: number; status: string }[];
+  /** null: the role of this user does not include bookings. */
+  players: { id: number; code: string; name: string; age: number; status: string }[] | null;
   sessions: { id: number; date: string; times: string; seats_taken: number; capacity: number }[];
 };
 
@@ -303,7 +304,7 @@ export type Payment = {
   path: string;
 };
 
-/** Plan, payments and bookings of one player. */
+/** Plan, payments and bookings of one player. What the role of this user does not include is null. */
 export type PlayerMembership = {
   membership: Membership | null;
   last_day_if_cancelled: string | null;
@@ -311,7 +312,7 @@ export type PlayerMembership = {
   pays_online: boolean;
   plans: { id: number; name: string; price: string; period: string }[];
   classes: ClassFacts[];
-  payments: Payment[];
-  bookings: Booking[];
-  attendance: { present: number; absent: number };
+  payments: Payment[] | null;
+  bookings: Booking[] | null;
+  attendance: { present: number; absent: number } | null;
 };

@@ -22,6 +22,8 @@ export class ApiError extends Error {
     readonly status: number,
     /** First message for each field the server refused. */
     readonly fields: Record<string, string> = {},
+    /** A short name for the reason, when the server gives one. */
+    readonly code: string | null = null,
   ) {
     super(message);
   }
@@ -49,6 +51,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
 
   if (response.ok) return json as T;
   if (response.status === 401 && session.token) session.end();
+  if (json?.code === 'no_access') window.dispatchEvent(new Event('access'));
 
   const fields = Object.fromEntries(Object.entries((json?.errors ?? {}) as Record<string, string[]>).map(([key, messages]) => [key, messages[0]]));
   const message =
@@ -60,7 +63,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
           ? 'This record no longer exists.'
           : json.message;
 
-  throw new ApiError(message, response.status, fields);
+  throw new ApiError(message, response.status, fields, json?.code ?? null);
 }
 
 /** Saves a file from the server, such as a list for Excel. */
@@ -75,10 +78,10 @@ export async function download(path: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-/** Loads data for a page and keeps the previous result on screen while a new one loads. */
-export function useApi<T>(path: string) {
+/** Loads data for a page and keeps the previous result on screen while a new one loads. Loads again when `version` changes. */
+export function useApi<T>(path: string, version = 0) {
   const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: true });
-  const [version, setVersion] = useState(0);
+  const [again, setAgain] = useState(0);
 
   useEffect(() => {
     let current = true;
@@ -90,7 +93,7 @@ export function useApi<T>(path: string) {
     return () => {
       current = false;
     };
-  }, [path, version]);
+  }, [path, version, again]);
 
-  return { ...state, reload: useCallback(() => setVersion((v) => v + 1), []) };
+  return { ...state, reload: useCallback(() => setAgain((count) => count + 1), []) };
 }

@@ -1,13 +1,9 @@
 import { useState } from 'react';
 import { api, ApiError } from '../api';
+import { LEVELS, useChoices, withCurrent } from '../choices';
 import { Choice, FormDrawer, Input, Select, TextArea, useToast } from '../components/ui';
 import { today } from '../format';
 import type { Kind, Programme } from '../types';
-import { useChoices } from './PlayerPicker';
-
-export const LEVELS: [string, string][] = [['beginner', 'Beginner'], ['improver', 'Improver'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']];
-/** A coach who is switched off stays in the list of the classes they already have. */
-export const withCurrent = (options: [string, string][], id?: number | null, name?: string | null) => (id && name && !options.some(([key]) => key === String(id)) ? [...options, [String(id), name] as [string, string]] : options);
 
 const HOURS: [string, string][] = [['0', 'Until the start'], ['2', '2 hours before'], ['6', '6 hours before'], ['12', '12 hours before'], ['24', '1 day before'], ['48', '2 days before'], ['72', '3 days before'], ['168', '1 week before']];
 
@@ -36,17 +32,17 @@ export function ProgrammeForm({ programme, onClose, onSaved }: { programme?: Pro
     >
       <Choice label="What is it?" name="kind" value={kind} onChange={(value) => setKind(value as Kind)} options={[['trial', 'Beginner trial'], ['class', 'Class']]} />
       <Input label="Name" name="name" placeholder={kind === 'trial' ? 'Junior Trial' : 'Junior Beginners'} defaultValue={programme?.name} maxLength={120} />
-      <TextArea label="Description" name="description" placeholder="What happens, and what to bring" defaultValue={programme?.description ?? ''} hint="Parents read this in the app." maxLength={1000} optional />
+      <TextArea label="Description" name="description" placeholder="What happens, and what to bring" defaultValue={programme?.description ?? ''} hint="Families read this in the app and on the website." maxLength={1000} optional />
       <div className="pair">
-        <Select label="Sport" name="sport_id" defaultValue={programme?.sport_id ?? ''} options={choices.sports} placeholder="Choose" />
+        <Select label="Sport" name="sport_id" defaultValue={programme?.sport_id ?? ''} options={withCurrent(choices.sports, programme?.sport_id, programme?.sport)} placeholder="Choose" />
         <Select label="Level" name="level" defaultValue={programme?.level ?? 'beginner'} options={LEVELS} />
       </div>
-      <Select label="Location" name="location_id" defaultValue={programme?.location_id ?? ''} options={choices.locations} placeholder="Choose" />
+      <Select label="Location" name="location_id" defaultValue={programme?.location_id ?? ''} options={withCurrent(choices.locations, programme?.location_id, programme?.location)} placeholder="Choose" />
       <Select label="Coach" name="coach_id" defaultValue={programme?.coach_id ?? ''} options={withCurrent(choices.coaches, programme?.coach_id, programme?.coach)} placeholder="Not decided yet" optional />
 
       <h3>When</h3>
       <Choice label="How often?" name="repeats" value={weekly ? 'weekly' : 'once'} onChange={(value) => setWeekly(value === 'weekly')} options={[['weekly', 'Every week'], ['once', 'One time']]} />
-      <div className="pair">
+      <div className="pair long">
         <Input label={weekly ? 'First day' : 'Day'} name="starts_on" type="date" min={programme ? undefined : today()} defaultValue={programme?.starts_on} hint={weekly ? 'The class is always on this weekday.' : undefined} />
         {weekly && <Input label="Last day" name="ends_on" type="date" defaultValue={programme?.ends_on ?? ''} hint="Empty: goes on until you stop it." optional />}
       </div>
@@ -65,7 +61,7 @@ export function ProgrammeForm({ programme, onClose, onSaved }: { programme?: Pro
         {kind === 'class' && <Select label="Who can book" name="open_to" value={openTo} onChange={(event) => setOpenTo(event.target.value as Programme['open_to'])} options={[['members', 'Active members'], ['all', 'Everyone']]} />}
       </div>
       {kind === 'trial' && (
-        <div className="pair">
+        <div className="pair long">
           <Input label="Free places" name="free_places" type="number" min={0} max={200} placeholder="5" defaultValue={programme ? (programme.free_places ?? '') : 5} hint="On each date. Empty: all are free." optional />
           <Input label="Price after that" name="price" inputMode="decimal" placeholder="10.00" defaultValue={programme?.price_pence ? (programme.price_pence / 100).toFixed(2) : ''} hint="In pounds. Paid online or at the club." optional />
         </div>

@@ -1,6 +1,8 @@
+import { Pencil } from 'lucide-react';
 import { useState } from 'react';
+import { useAccess } from '../access';
 import { api, useApi } from '../api';
-import { PageHead } from '../components/list';
+import { Facts, PageHead } from '../components/list';
 import { FormDrawer, Input, Loading, Problem, TextArea, useToast } from '../components/ui';
 import { date, phone } from '../format';
 import type { Contact, Page } from '../types';
@@ -9,7 +11,9 @@ export function Content() {
   const { data, error, reload } = useApi<{ data: { pages: Page[]; contact: Contact } }>('/content');
   const [page, setPage] = useState<Page | null>(null);
   const [editingContact, setEditingContact] = useState(false);
+  const { may } = useAccess();
   const toast = useToast();
+  const canEdit = may('content', true);
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
   const { pages, contact } = data.data;
@@ -17,30 +21,30 @@ export function Content() {
   return (
     <>
       <PageHead title="Website and app texts" sub="Changes appear on the website and in the app straight away" />
-      <div className="split even">
+      <div className="columns even">
         <section className="panel">
-          <h2>Pages</h2>
+          <div className="panel-head"><h2>Pages</h2></div>
           <ul className="rows">
             {pages.map((entry) => (
               <li key={entry.slug}>
                 <span>{entry.title}<small>Changed {date(entry.updated_at)}</small></span>
-                <button className="button small" onClick={() => setPage(entry)} aria-label={`Edit ${entry.title}`}>Edit</button>
+                {canEdit && <button className="icon-button" onClick={() => setPage(entry)} aria-label={`Edit ${entry.title}`} title="Edit"><Pencil size={18} aria-hidden="true" /></button>}
               </li>
             ))}
           </ul>
         </section>
         <section className="panel">
-          <div className="panel-head"><h2>Contact details</h2><button className="button small" onClick={() => setEditingContact(true)}>Edit</button></div>
-          <dl className="facts">
-            <div><dt>Email</dt><dd>{contact.email ?? 'Not given'}</dd></div>
-            <div><dt>Phone</dt><dd>{phone(contact.phone) || 'Not given'}</dd></div>
-            <div><dt>Address</dt><dd className="text">{contact.address ?? 'Not given'}</dd></div>
-          </dl>
+          <div className="panel-head"><h2>Contact details</h2>{canEdit && <button className="button small" onClick={() => setEditingContact(true)}>Edit</button>}</div>
+          <Facts items={[
+            ['Email', contact.email ?? 'Not given'],
+            ['Phone', phone(contact.phone) || 'Not given'],
+            ['Address', <span className="text">{contact.address ?? 'Not given'}</span>],
+          ]} />
         </section>
       </div>
 
       {page && (
-        <FormDrawer title={`Edit ${page.title}`} save="Save changes" onClose={() => setPage(null)} submit={async (values) => {
+        <FormDrawer wide title={`Edit ${page.title}`} save="Save changes" onClose={() => setPage(null)} submit={async (values) => {
           await api('PUT', `/content/pages/${page.slug}`, values);
           toast('Page saved');
           reload();
@@ -57,7 +61,7 @@ export function Content() {
         }}>
           <Input label="Email" name="email" placeholder="name@example.com" type="email" defaultValue={contact.email ?? ''} optional />
           <Input label="Phone" name="phone" placeholder="07700 900123" type="tel" defaultValue={phone(contact.phone)} optional />
-          <TextArea label="Address" name="address" defaultValue={contact.address ?? ''} optional />
+          <TextArea label="Address" name="address" placeholder="Street, town and postcode" defaultValue={contact.address ?? ''} optional />
         </FormDrawer>
       )}
     </>

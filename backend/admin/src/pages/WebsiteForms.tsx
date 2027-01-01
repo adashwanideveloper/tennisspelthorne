@@ -1,7 +1,9 @@
+import { KeyRound, OctagonX, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useAccess } from '../access';
 import { api, useApi } from '../api';
-import { PageHead } from '../components/list';
-import { Confirm, FormDrawer, Input, Loading, Problem, Select, Status, TextArea, useToast } from '../components/ui';
+import { count, PageHead, Table } from '../components/list';
+import { Confirm, CopyText, FormDrawer, Input, Loading, Menu, Problem, Select, Status, TextArea, useToast } from '../components/ui';
 import { date } from '../format';
 
 type Key = { id: number; name: string; websites: string | null; ends_with: string; uses: number; last_used_at: string | null; revoked_at: string | null; created_at: string };
@@ -15,7 +17,9 @@ export function WebsiteForms() {
   const [open, setOpen] = useState<Key | 'new' | null>(null);
   const [asking, setAsking] = useState<{ key: Key; what: 'renew' | 'revoke' } | null>(null);
   const [fresh, setFresh] = useState<{ name: string; key: string } | null>(null);
+  const { may } = useAccess();
   const toast = useToast();
+  const canChange = may('forms', true);
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
   const { keys, links, plans, server } = data.data;
@@ -23,37 +27,37 @@ export function WebsiteForms() {
   return (
     <>
       <PageHead title="Website forms and keys" sub="Free session, booking and membership">
-        <button className="button primary" onClick={() => setOpen('new')}>Add a key</button>
+        {canChange && <button className="button primary" onClick={() => setOpen('new')}><Plus size={18} aria-hidden="true" />Add key</button>}
       </PageHead>
 
       {fresh && (
-        <section className="panel journey">
-          <h2>The key for {fresh.name}</h2>
-          <div className="note"><p>Copy it now. For your safety it is shown only this once.</p><Copy text={fresh.key} label="key" /></div>
+        <section className="panel">
+          <div className="panel-head"><h2>The key for {fresh.name}</h2></div>
+          <div className="note"><p>Copy it now. For your safety it is shown only this once.</p><CopyText text={fresh.key} label="key" /></div>
         </section>
       )}
 
-      <section className="panel journey">
-        <h2>Keys</h2>
+      <section className="panel">
+        <div className="panel-head"><h2>Keys</h2></div>
         {keys.length === 0 ? <p className="note">Another website needs a key to show the forms. Add one for each website.</p> : (
-          <table className="cards">
-            <thead><tr><th>Website</th><th className="wide">Key</th><th className="wide">Last used</th><th>Status</th><th><span className="sr">Actions</span></th></tr></thead>
-            <tbody>
-              {keys.map((key) => (
-                <tr key={key.id}>
-                  <td><strong>{key.name}</strong><small>{key.websites?.split('\n').join(', ') ?? 'Any address'}</small></td>
-                  <td className="wide">ends with {key.ends_with}</td>
-                  <td className="wide">{key.last_used_at ? date(key.last_used_at) : 'Never'}<small>{key.uses} {key.uses === 1 ? 'use' : 'uses'}</small></td>
-                  <td><Status text={key.revoked_at ? 'Stopped' : 'Works'} /></td>
-                  <td className="row-actions">
-                    <button className="button small" onClick={() => setOpen(key)}>Edit</button>
-                    <button className="button small" onClick={() => setAsking({ key, what: 'renew' })}>New key</button>
-                    {!key.revoked_at && <button className="button small" onClick={() => setAsking({ key, what: 'revoke' })}>Stop</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Table
+            rows={keys}
+            columns={[
+              { head: 'Website', kind: 'main', cell: (key) => <span>{key.name}<small>{key.websites?.split('\n').join(', ') ?? 'Any address'}</small></span> },
+              { head: 'Key', cell: (key) => `ends with ${key.ends_with}` },
+              { head: 'Last used', cell: (key) => <>{key.last_used_at ? date(key.last_used_at) : 'Never'}<small>{count(key.uses, 'use')}</small></> },
+              { head: 'Status', kind: 'status', cell: (key) => <Status text={key.revoked_at ? 'Stopped' : 'Works'} /> },
+              canChange && {
+                head: 'Actions',
+                kind: 'actions',
+                cell: (key) => <Menu label={`Actions for ${key.name}`} actions={[
+                  { label: 'Edit', icon: Pencil, onSelect: () => setOpen(key) },
+                  { label: 'Make a new key', icon: KeyRound, onSelect: () => setAsking({ key, what: 'renew' }) },
+                  !key.revoked_at && { label: 'Stop the key', icon: OctagonX, danger: true, onSelect: () => setAsking({ key, what: 'revoke' }) },
+                ]} />,
+              },
+            ]}
+          />
         )}
       </section>
 
@@ -92,33 +96,23 @@ function EmbedCode({ links, plans, server, apiKey }: Pick<Data, 'links' | 'plans
 
   return (
     <section className="panel">
-      <h2>Put a form on a website</h2>
-      <div className="note embed">
+      <div className="panel-head"><h2>Put a form on a website</h2></div>
+      <div className="embed">
         <div className="pair">
           <Select label="Form" name="form" value={form} onChange={(event) => setForm(event.target.value)} options={links.map((entry) => [entry.form, entry.name])} />
           {form === 'membership' && <Select label="Plan" name="plan" value={plan} onChange={(event) => setPlan(event.target.value)} placeholder="All plans" options={plans.map((entry) => [entry.slug, entry.name])} optional />}
         </div>
         <h3>Link</h3>
         <p>Opens the form on our own website. It needs no key.</p>
-        <Copy text={url} label="link" />
+        <CopyText text={url} label="link" />
         <h3>Button</h3>
-        <Copy text={`<a href="${url}" style="display:inline-block;padding:14px 24px;border-radius:8px;background:#0069a8;color:#fff;font-weight:600;text-decoration:none">${BUTTON[form]}</a>`} label="button" />
+        <CopyText text={`<a href="${url}" style="display:inline-block;padding:14px 24px;border-radius:8px;background:#0069a8;color:#fff;font-weight:600;text-decoration:none">${BUTTON[form]}</a>`} label="button" />
         <h3>Form inside a page</h3>
         <p>The form changes its height by itself. {apiKey ? 'Your new key is already in the code.' : 'Put your key in the place of YOUR-KEY.'}</p>
-        <Copy text={`<div data-spelthorne-form="${form}"${extra} data-key="${key}"></div>\n<script src="${server}/embed.js" async></script>`} label="code" />
+        <CopyText text={`<div data-spelthorne-form="${form}"${extra} data-key="${key}"></div>\n<script src="${server}/embed.js" async></script>`} label="code" />
         <h3>Your own form</h3>
         <p>A developer can send your own form to the same place with the key. The guide is in the file docs/WEBSITE-FORMS.md of the project.</p>
       </div>
     </section>
-  );
-}
-
-function Copy({ text, label }: { text: string; label: string }) {
-  const toast = useToast();
-  return (
-    <div className="copy">
-      <code tabIndex={0}>{text}</code>
-      <button className="button small" onClick={() => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Please mark the text and copy it yourself'))} aria-label={`Copy the ${label}`}>Copy</button>
-    </div>
   );
 }

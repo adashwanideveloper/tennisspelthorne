@@ -20,7 +20,9 @@ export function problemWith(field: Field): string | null {
   if (field.type === 'tel') return isPhone(value, field.name === 'mobile') ? null : `Enter a valid ${field.name === 'mobile' ? 'mobile' : 'phone'} number, for example 07700 900123.`;
   if (field.name === 'postcode') return /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i.test(value) ? null : 'Enter a valid postcode, for example TW15 3SJ.';
   if (NAMES.includes(field.name)) return /^\p{L}[\p{L}\p{M} '’.-]*$/u.test(value) ? null : 'Use letters only, for example Anna-Marie.';
-  if (field.type === 'password') return value.length < (field as HTMLInputElement).minLength ? `Use at least ${(field as HTMLInputElement).minLength} characters.` : null;
+  const { minLength = 0 } = field as HTMLInputElement;
+  if (value.length < minLength) return `Use at least ${minLength} characters.`;
+  if (field.type === 'password') return null;
   const { min, max } = field as HTMLInputElement;
   if (field.validity.rangeUnderflow) return field.type === 'date' ? 'This date is too early.' : `Enter ${min} or more.`;
   if (field.validity.rangeOverflow) return field.type === 'date' ? 'This date is too late.' : `Enter ${max} or less.`;
