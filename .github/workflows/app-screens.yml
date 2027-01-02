@@ -27,7 +27,7 @@ env:
 jobs:
   iphone:
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps: &steps
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -103,5 +103,5 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps: *steps

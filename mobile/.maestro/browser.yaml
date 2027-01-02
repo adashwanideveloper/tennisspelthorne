@@ -1,7 +1,8 @@
 # The website and the Admin Panel in the browser of the phone. Runs after the other files, on the same phone and server.
 appId: ${BROWSER}
 ---
-- launchApp
+- launchApp:
+    arguments: { com.apple.TipKit.HideAllTips: 1 }
 - waitForAnimationToEnd
 # The browser of a simulated phone can close itself once. Then the page is opened again.
 - repeat:
@@ -11,6 +12,12 @@ appId: ${BROWSER}
       - openLink: http://${SERVER}/
       - extendedWaitUntil: { visible: 'Tennis for everyone.*', timeout: 90000, optional: true }
       - waitForAnimationToEnd
+      # The first time, Safari can cover the page with a tip. Its cross has no name.
+      - runFlow:
+          when: { visible: 'View Bookmarks.*' }
+          commands:
+            - tapOn: { point: '91%,71%' }
+            - waitForAnimationToEnd
 - takeScreenshot: 60-website
 - tapOn: 'Menu'
 - extendedWaitUntil: { visible: 'About us', timeout: 20000 }
