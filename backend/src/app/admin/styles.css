@@ -137,6 +137,8 @@ a.button:hover { text-decoration: none; }
 .popup a:hover, .popup button:hover { background: var(--bg); text-decoration: none; }
 .popup .danger, .popup .danger svg { color: var(--red); }
 .popup :focus-visible { outline-offset: -3px; }
+/* Browsers before 2024 cannot open these lists, and would show all of them at once. */
+@supports not selector(:popover-open) { .popup { display: none; } }
 
 /* ---------- Panels, numbers and lists ---------- */
 

@@ -433,5 +433,6 @@ Keep a copy of `APP_SECRET` in a password manager. Without it, nobody can read t
 | No code in the inbox | See "Where is the 6-digit code?" in section 3 |
 | App says it cannot reach the club | Open `http://<LAPTOP-IP>:8000/api/health` in the phone's browser. If that fails: same WiFi, firewall (section 4). Guest networks often block devices from each other: use a phone hotspot or ngrok |
 | "You are already registered" on the website | The form for a free session is only for new players. This email or mobile has an account |
+| The **…** buttons in the Admin Panel do nothing | The browser is older than 2024. Update it. An iPhone needs iOS 17 or newer |
 | Somebody does not see a page in the Admin Panel | Their role has no access to it. An Admin changes it under **Settings > Team and roles** |
 | "Too many tries" | Wait one minute |
