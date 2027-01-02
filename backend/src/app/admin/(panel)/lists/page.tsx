@@ -6,6 +6,7 @@ import { useAccess } from '@/admin/access';
 import { api, useApi } from '@/admin/api';
 import { count, PageHead } from '@/admin/list';
 import { FormDrawer, Input, Loading, Problem, Status, useToast } from '@/admin/ui';
+import { wholePostcode } from '@/shared/format';
 import type { ListItem } from '@/shared/types';
 
 export default function Lists() {
@@ -35,7 +36,7 @@ function List({ path, title, single }: { path: '/sports' | '/locations'; title: 
         <ul className="rows">
           {data.data.map((entry) => (
             <li key={entry.id}>
-              <span>{entry.name}<small>{[entry.address, count(entry.players_count, 'player')].filter(Boolean).join(', ')}</small></span>
+              <span>{entry.name}<small>{[entry.address && wholePostcode(entry.address), count(entry.players_count, 'player')].filter(Boolean).join(', ')}</small></span>
               {!entry.is_active && <Status text="Switched off" />}
               {canEdit && <button className="icon-button" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.name}`} title="Edit"><Pencil size={18} aria-hidden="true" /></button>}
             </li>

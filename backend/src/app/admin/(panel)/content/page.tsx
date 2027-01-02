@@ -6,7 +6,7 @@ import { useAccess } from '@/admin/access';
 import { api, useApi } from '@/admin/api';
 import { Facts, PageHead } from '@/admin/list';
 import { Email, FormDrawer, Input, Loading, Problem, TextArea, useToast } from '@/admin/ui';
-import { date, phone } from '@/shared/format';
+import { date, phone, wholePostcode } from '@/shared/format';
 import type { AppLinks, Contact, Page } from '@/shared/types';
 
 export default function Content() {
@@ -42,7 +42,7 @@ export default function Content() {
             <Facts items={[
               ['Email', contact.email ? <Email address={contact.email} /> : 'Not given'],
               ['Phone', phone(contact.phone) || 'Not given'],
-              ['Address', <span className="text">{contact.address ?? 'Not given'}</span>],
+              ['Address', <span className="text">{contact.address ? wholePostcode(contact.address) : 'Not given'}</span>],
             ]} />
           </section>
           <section className="panel">
