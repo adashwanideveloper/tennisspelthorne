@@ -29,6 +29,8 @@ const config: NextConfig = {
         { key: 'Access-Control-Max-Age', value: '86400' },
       ],
     },
+    // On the server, browsers keep pictures, the logo and the font for a day.
+    ...(process.env.NODE_ENV === 'production' ? [{ source: '/:folder(site|brand)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] }] : []),
   ],
 
   // The addresses of the club's old website.
