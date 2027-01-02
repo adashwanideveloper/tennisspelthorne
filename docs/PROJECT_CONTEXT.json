@@ -104,7 +104,8 @@
     },
     "demo_logins": "README section 3",
     "email": "MAIL_MAILER=log shows emails in the terminal and writes them to backend/logs/mail.log",
-    "setup": "backend: npm install, npm run setup, npm run dev"
+    "setup": "backend: npm install, npm run setup, npm run dev",
+    "safari": "On Ubuntu: apt-get install webkit2gtk-driver xvfb. WebKitWebDriver then drives the engine of Safari. The smallest window is 447 px wide"
   },
   "conventions": [
     "Work on nodejs in small commits. Messages describe the change and do not mention AI tools.",
