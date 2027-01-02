@@ -1,12 +1,18 @@
-// Opens the website and the Admin Panel in Safari on a simulated iPhone and takes a picture of each step.
-// Part of .github/workflows/app-screens.yml:  node safari.mjs <id of the simulated iPhone>
-// It uses Apple's own safaridriver, because Maestro is made for apps and breaks down on large web pages.
+// Opens the website and the Admin Panel in the browser of a simulated phone and takes a picture of each step.
+// Part of .github/workflows/app-screens.yml:  node browser.mjs <id of the simulated iPhone>, or without an id for Android.
+// The page presses its own buttons, because the finger of Apple's driver gets stuck on a simulated iPhone.
+// leaving.yaml taps on the website with a real finger.
 import { execFileSync, spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
 
-const SITE = 'http://localhost:8000';
-const phone = process.argv[2];
-const driver = spawn('safaridriver', ['-p', '4444'], { stdio: 'inherit' });
+const iphone = process.argv[2];
+// An emulator reaches the computer it runs on at 10.0.2.2.
+const SITE = iphone ? 'http://localhost:8000' : 'http://10.0.2.2:8000';
+const driver = iphone ? spawn('safaridriver', ['-p', '4444'], { stdio: 'inherit' }) : spawn('../chromedriver', ['--port=4444'], { stdio: 'inherit' });
+const browser = iphone
+  ? { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': iphone }
+  : { browserName: 'chrome', 'goog:chromeOptions': { androidPackage: 'com.android.chrome', args: ['--disable-fre', '--no-first-run', '--disable-features=Vulkan'] } };
 
 let session = '';
 async function ask(method, path, body) {
@@ -20,7 +26,7 @@ const inPage = (script, ...args) => ask('POST', '/execute/sync', { script: `retu
 /** Waits for a button, a link or a field. It is found by its text or label, in the form that is open or on the whole page. */
 async function find(text) {
   const script = (wanted) => {
-    const open = document.querySelector(':popover-open') ?? [...document.querySelectorAll('dialog[open]')].at(-1) ?? document;
+    const open = [...document.querySelectorAll('.popup')].find((list) => list.offsetHeight) ?? [...document.querySelectorAll('dialog[open]')].at(-1) ?? document;
     const shown = [...open.querySelectorAll('label, button, a, input')].filter((element) => element.getClientRects().length);
     const names = (element) => [element.ariaLabel, element.innerText, element.placeholder].map((words) => (words ?? '').replace(/\s+/g, ' ').trim());
     const found = shown.find((element) => names(element).includes(wanted)) ?? shown.find((element) => names(element).some((name) => name.includes(wanted)));
@@ -32,15 +38,17 @@ async function find(text) {
   }
   throw new Error(`"${text}" is not on the page`);
 }
-const idOf = (element) => Object.values(element)[0];
 
 async function show(text) {
   const element = await find(text);
   await inPage((target) => target.scrollIntoView({ block: 'center', behavior: 'instant' }), element);
   return element;
 }
-const press = async (text) => ask('POST', `/element/${idOf(await show(text))}/click`, {});
-const write = async (text, value) => ask('POST', `/element/${idOf(await show(text))}/value`, { text: value });
+const press = async (text) => inPage((button) => button.click(), await show(text));
+const write = async (text, words) => inPage((field, value) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, value);
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+}, await show(text), words);
 
 async function open(path) {
   await ask('POST', '/url', { url: SITE + path });
@@ -49,15 +57,14 @@ async function open(path) {
 }
 async function picture(name) {
   await wait(2000);
-  execFileSync('xcrun', ['simctl', 'io', phone, 'screenshot', `${name}.png`]);
+  if (iphone) execFileSync('xcrun', ['simctl', 'io', iphone, 'screenshot', `${name}.png`]);
+  else writeFileSync(`${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 50e6 }));
   console.log(name);
 }
 
 async function walk() {
   await open('/');
   await picture('60-website');
-  // Safari's first tip catches every tap. This is where its cross is.
-  await ask('POST', '/actions', { actions: [{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', x: 364, y: 558 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] });
   await press('Menu');
   await picture('61-website-menu');
   await open('/membership/junior-tots-plan');
@@ -84,23 +91,25 @@ async function walk() {
   const bottom = await inPage(() => visualViewport.height - Math.max(...[...document.querySelectorAll('dialog[open] button')].map((button) => button.getBoundingClientRect().bottom)));
   if (bottom < 0) throw new Error(`The buttons of the form end ${-bottom} px below the screen`);
   await press('Close');
+  await open('/admin/team?tab=roles');
+  await find('Add role');
+  await picture('69-admin-roles');
+  // The Chrome of the simulated Android phone is from 2023 and cannot open these lists (README, section 9).
+  if (!(await inPage(() => CSS.supports('selector(:popover-open)')))) return;
   await open('/admin/coaches');
   await press('Actions for Owen Fraser');
-  await picture('69-admin-list');
-  await open('/admin/team');
-  await press('Roles');
-  await picture('70-admin-roles');
-
+  await picture('70-admin-list');
+  await open('/admin');
   await press('Demo Admin, Admin');
   await press('Log out');
-  await find('Log in');
+  await find('Email');
   await ask('POST', '/back', {});
-  await find('Log in');
+  await find('Email');
 }
 
 try {
   await wait(3000);
-  const { sessionId } = await ask('POST', '', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': phone } } });
+  const { sessionId } = await ask('POST', '', { capabilities: { alwaysMatch: browser } });
   session = `/${sessionId}`;
   await walk();
   await ask('DELETE', '');

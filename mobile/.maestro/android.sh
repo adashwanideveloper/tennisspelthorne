@@ -15,10 +15,14 @@ for try in 1 2 3 4 5 6; do copy_libraries && copied=1 && break; sleep 5; done
 [ -n "$copied" ] || { echo 'The libraries could not be copied to the emulator.'; exit 1; }
 # On GitHub's slow computers Android's own home screen can hang, and its message then covers the app. Real crashes still land in crash.txt.
 adb shell settings put global hide_error_dialogs 1
+# Chrome on this Android is from 2023, and its driver has to be just as old.
+curl -fsSL -o chromedriver.zip https://chromedriver.storage.googleapis.com/113.0.5672.63/chromedriver_linux64.zip && unzip -qo chromedriver.zip chromedriver
 mkdir screens && cd screens
-# An emulator reaches the computer it runs on at 10.0.2.2.
-for part in ${PARTS/safari/}; do
-  maestro test -e SERVER=10.0.2.2:8000 "../mobile/.maestro/$part.yaml" || { adb exec-out screencap -p > "99-$part-stopped-here.png"; touch failed; }
+# A tool that crashed can wait for ever, so each part has 20 minutes. An emulator reaches the computer it runs on at 10.0.2.2.
+for part in $PARTS; do
+  if [ "$part" = browser ]; then timeout 1200 node ../mobile/.maestro/browser.mjs
+  else timeout 1200 maestro test -e SERVER=10.0.2.2:8000 "../mobile/.maestro/$part.yaml"
+  fi || { adb exec-out screencap -p > "99-$part-stopped-here.png"; touch failed; }
 done
 adb logcat -b crash -d > crash.txt
 grep -q spelthorne crash.txt && touch failed

@@ -1,15 +1,15 @@
 name: Test the app on simulated phones
 
 # Installs the newest test app from "Releases" on a simulated iPhone and Android phone, together with this backend
-# and its demo data, walks through the screens, opens the website and the Admin Panel in the iPhone's Safari,
+# and its demo data, walks through the screens, opens the website and the Admin Panel in the phone's browser,
 # and puts the pictures under the release "app-screens-nodejs".
 # Start it by hand after "Build the app" has finished.
 on:
   workflow_dispatch:
     inputs:
       parts:
-        description: Files of mobile/.maestro to walk through (safari only runs on the iPhone)
-        default: safari screens coach leaving
+        description: Files of mobile/.maestro to walk through
+        default: screens coach leaving browser
 
 concurrency:
   group: app-screens-${{ github.ref_name }}
@@ -77,7 +77,7 @@ jobs:
           # A tool that crashed can wait for ever, so each part has 20 minutes.
           limited() { perl -e 'alarm shift; exec @ARGV' 1200 "$@"; }
           for part in $PARTS; do
-            if [ "$part" = safari ]; then limited node ../mobile/.maestro/safari.mjs "$phone"
+            if [ "$part" = browser ]; then limited node ../mobile/.maestro/browser.mjs "$phone"
             else limited maestro --device "$phone" test -e SERVER=localhost:8000 "../mobile/.maestro/$part.yaml"
             fi || { xcrun simctl io "$phone" screenshot "99-$part-stopped-here.png"; touch failed; }
           done
@@ -110,7 +110,6 @@ jobs:
           test ! -e screens/failed
 
   android:
-    if: inputs.parts != 'safari'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps: *steps

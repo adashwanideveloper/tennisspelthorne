@@ -47,6 +47,12 @@ appId: com.spelthornecommunitytennis.app
 - extendedWaitUntil: { visible: 'All plans', timeout: 40000 }
 - waitForAnimationToEnd
 - takeScreenshot: 42-website-plan
+- tapOn: 'Menu'
+- extendedWaitUntil: { visible: 'Already a player.*', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 45-website-menu
+- tapOn: 'Menu'
+- extendedWaitUntil: { notVisible: 'Already a player.*', timeout: 20000 }
 # The form is below the plan.
 - scrollUntilVisible: { element: 'First name', direction: DOWN, timeout: 60000, optional: true }
 - waitForAnimationToEnd

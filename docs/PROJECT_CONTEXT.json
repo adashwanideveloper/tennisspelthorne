@@ -74,7 +74,7 @@
     "classes_trials_bookings, coach_area, journey_and_offers, notifications": "Milestone 2, not started in this branch",
     "payments, memberships, website_forms_and_api_keys, reports, data_import, banners, social_login": "Milestone 3, not started in this branch",
     "backups, live_server, store_builds, handover": "final stage, not started in this branch",
-    "app_builds": "build-app.yml, files under the release 'test-app-nodejs'. app-screens.yml walks through the newest build on a simulated iPhone and Android phone and opens the website and the Admin Panel in the iPhone's Safari (scripts: mobile/.maestro/screens.yaml, coach.yaml, leaving.yaml, safari.mjs; pictures: release 'app-screens-nodejs')"
+    "app_builds": "build-app.yml, files under the release 'test-app-nodejs'. app-screens.yml walks through the newest build on a simulated iPhone and Android phone and opens the website and the Admin Panel in the phone's browser (scripts: mobile/.maestro/screens.yaml, coach.yaml, leaving.yaml, browser.mjs; pictures: release 'app-screens-nodejs')"
   },
   "database": {
     "system": "MongoDB 7, 8 or 9 (tested with 7.0, 8.0 and 9.0), on the same computer or Atlas",
