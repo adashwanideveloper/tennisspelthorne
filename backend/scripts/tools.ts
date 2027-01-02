@@ -92,8 +92,12 @@ export async function ask(question: string, hidden = false) {
     terminal = createInterface({ input: process.stdin, output, terminal: process.stdin.isTTY });
     answers = terminal[Symbol.asyncIterator]();
   }
-  terminal.setPrompt(question);
-  terminal.prompt();
+  if (process.stdin.isTTY) {
+    terminal.setPrompt(question);
+    terminal.prompt();
+  } else {
+    process.stdout.write(question);
+  }
   muted = hidden;
   const { value, done } = await answers.next();
   muted = false;
