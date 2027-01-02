@@ -2,37 +2,36 @@
 
 **Before anything else, read `docs/PROJECT_CONTEXT.json` and `README.md`.** They hold the decisions, the current state and the open questions.
 
+This is the branch **`nodejs`**: Next.js and MongoDB. The owner does not want to continue with PHP. Milestone 1 is finished here, and the later milestones follow step by step. The branch `main` holds the finished PHP version of all milestones: it shows how each part has to look and work (`git show main:backend/…`).
+
 ## Rules
 
-- **Database:** SQLite only while developing. Never connect to an external or remote database.
+- **Git:** work on `nodejs`, in small commits, and push at the end of every task. Do not change `main` and do not merge unless the owner asks. Commit messages describe the change and do not mention AI tools.
+- **Database:** while developing, use only a MongoDB on the same machine. Never connect to the owner's Atlas or any other remote database.
 - **Data:** fake demo data only (`@example.com`, mobiles 07700 900000 to 900999). Never ask for or store real client data or real credentials.
-- **Secrets:** never commit `.env`. Production credentials go only in the server's `.env`.
+- **Secrets:** never commit `.env.local` or any `.env`. Production credentials go only in the server's `.env.local`.
 - **Scope:** build only what is in the quotation, the PRD (`instructions/docs/01-PRD.docx`) or a later request of the owner. Ask before adding anything else.
 - **Folders:** everything that runs on the domain stays inside `backend/`, so going live means uploading that folder only.
-- **Git:** work on `main`, in small commits, and push at the end of every task. No separate branches unless the owner asks. Commit messages describe the change and do not mention AI tools.
-- **Database snapshot:** `backend/database/database.sqlite` and `tennisspelthorne.sql` (the same data for MySQL) are tracked. After changing a migration or the seeder, run `composer snapshot` in `backend/` with `DB_CONNECTION=sqlite` and commit both.
-- **Migrations must also work on the MySQL in XAMPP:** use `dateTime`, not `timestamp`, for dates that are not nullable.
-- **Settings:** a new setting goes into `.env.example` with a comment, and into the README table.
-- **Design:** flat colours only, no gradients. The app must look modern and stay simple: white pages, soft filled fields, rounded cards, one main button per screen. Colours live in `backend/public/site/site.css`, `backend/admin/src/styles.css`, `mobile/src/global.css` and `mobile/src/theme.ts`; keep them in step.
-- **Name and logo:** only in `backend/resources/brand`. Run `composer brand` after a change; never edit `mobile/brand.json` or the made pictures.
+- **Same look, same API:** a part that moves over from `main` keeps its design, its texts, its addresses and its answers. The app must work with both servers. What the server cannot do yet is hidden in the app through `FEATURES` in `backend/src/server/views.ts` and `useFeatures()` in `mobile/src/lib`.
+- **API routes:** make every route with `open`, `app` or `admin` from `src/server/http.ts`. They check the login, the role and the limits. A new Admin route names its section, and gets a test for a role without it. Check all input with the rules in `src/server/rules.ts`, and answer only with the functions in `src/server/views.ts`.
+- **MongoDB:** models are in `src/server/models`, with a number as `_id` from `counters`. There are no transactions, because a MongoDB on a laptop has none: change one document in one step, with the condition in the filter. Uniqueness is an index, not a check before. New indexes are made by `npm run setup`.
+- **Seeder:** `seed/club.ts` also runs on the live server and only fills in what is missing. Demo people belong in `seed/demo.ts`. Both must be safe to run again, and quick with a database that is far away.
+- **Settings:** a new setting goes into `backend/.env.example` with a comment, and into the README table. The server must start without it.
+- **Commands** in `backend/scripts` speak plain words: say what was done, and what to do when it failed (`databaseProblem` in `src/server/db.ts`). They must also work on Windows.
+- **Design:** flat colours only, no gradients. Everything must look modern and stay simple: white pages, rounded cards, one main button per screen. Colours live in `backend/src/app/(site)/site.css`, `backend/src/app/admin/styles.css`, `mobile/src/global.css` and `mobile/src/theme.ts`; keep them in step.
+- **Name and logo:** only in `backend/brand`. Run `npm run brand` after a change; never edit `mobile/brand.json` or the made pictures.
 - **Every screen size:** look at each changed page at 320, 390, 768, 1024 and 1360 px. Nothing may be wider than the screen, cut off, or break inside a word. Keep things compact: no tall cards for two lines of text, no tiny text, and a contrast of at least 4.5 to 1 between a text and its background.
-- **Admin Panel:** after changing `backend/admin/`, run `npm run build` and commit `backend/public/admin` too. Long lists use `PagedTable` or `Table` from `components/list.tsx` (`room: 'some'` or `'much'` for columns that may go on small screens), short ones `ul.rows`.
-- **Roles:** every new Admin route needs `may:<section>` in `routes/api.php`, and a test for a role without it. A new section goes into `App\Enums\Section`, `admin/src/access.tsx` and `admin/src/menu.ts`. Pages hide what the role may not change with `may(section, true)`. Drop-downs load `/admin/choices`, because a role may not see the list behind them.
+- **Admin Panel:** long lists use `PagedTable` or `Table` from `src/admin/list.tsx`, short ones `ul.rows`. A new section goes into `src/shared/sections.ts` and `src/admin/menu.ts`. Pages hide what the role may not change with `may(section, true)`. Drop-downs load `/admin/choices`, because a role may not see the list behind them.
 - **Free sessions:** only new players book them, and only on the website. Registered people use the app, and the Admin Panel does not book or register anyone for a free session. This is the owner's decision.
-- **Texts and plans:** `ClubSeeder` also runs on the live server and only fills in what is missing. Demo people belong in `DatabaseSeeder`.
+- **Deleting people:** only through `deleteFamily` in `src/server/accounts.ts`. Everything new that belongs to a family must disappear with it.
 - **App parts:** use HeroUI Native through the wrappers in `mobile/src/components` (`Button`, `Field`, `Rows`, `Toast`…), style with Tailwind class names (Uniwind), and add icons only to `mobile/src/icons.ts`. Do not install `@lodev09/react-native-true-sheet` (needed by HeroUI's BottomSheet and Select): it does not run in Expo Go, which the owner uses.
-- **App screens** load data with `useLoad` and change bookings only through the API; never work out places, prices or permissions in the app. New screens go into the right `Stack.Protected` group in `mobile/src/app/_layout.tsx`, take their edges from `useLayout`, and use `Screen wide` with `Columns` or `Grid` where two columns fit on a tablet.
-- **Seats:** only `App\Services\Bookings` may change `seats_taken` or create bookings.
-- **Money and memberships:** only `App\Services\Payments` may change the status of a payment and only `App\Services\Memberships` a membership. A player's stage follows from them; nobody sets it by hand.
-- **Outside services** (Stripe, Google, Apple, Twilio, Expo) are optional: without keys the button or function is not there, and nothing breaks. Tests use `Http::fake` or the pretend Stripe, never the real service.
-- **Deleting people:** only `App\Services\AccountDeletion`. It ends card payments first, and keeps payment records with the parent's name only. Everything new that belongs to a family must disappear with it.
-- **Live server:** `backend/deploy/` and `php artisan club:check`. A new setting that is needed there goes into both. New files of families belong in `storage/app/private`, because `App\Services\Backups` saves that folder.
-- **Stores:** no advertising, analytics or new permissions without updating `store/LISTING.md` and the privacy policy.
-- **Payment pages in the app** open through `mobile/src/lib/pay.ts`. The result is always read from the server, never from the link that opened the app.
-- **App:** install packages with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version. `react-native-worklets`, `react-native-reanimated` and `react-native-gesture-handler` are only in `package.json` to hold them at the versions Expo expects; newer ones break the Android build.
+- **App screens** load data with `useLoad`; never work out places, prices or permissions in the app. New screens go into the right `Stack.Protected` group in `mobile/src/app/_layout.tsx`, take their edges from `useLayout`, and use `Screen wide` with `Columns` or `Grid` where two columns fit on a tablet.
+- **App packages:** install with `npx expo install` in `mobile/`. Expo changes with every SDK, so check the docs for the installed version. `react-native-worklets`, `react-native-reanimated` and `react-native-gesture-handler` are only in `package.json` to hold them at the versions Expo expects; newer ones break the Android build.
+- **Privacy:** no advertising, analytics or new permissions.
+- **Next.js:** this version differs from older ones. Read the guide in `backend/node_modules/next/dist/docs/` before using a part for the first time.
 
 ## Before you finish a task
 
-1. `php artisan test` and `vendor/bin/pint` in `backend/`; `npm run build` in `backend/admin/`; `npx tsc --noEmit` in `mobile/` (for the parts you changed).
-2. Update the check marks in `client.md`, `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now, and the endpoint list). `docs/WEBSITE-FORMS.md`, `docs/GO-LIVE.md`, `docs/APP-STORES.md` and `docs/handover` when the forms, the keys, the store builds or the Admin Panel change.
-3. Check `git status`: `database.sqlite` and `tennisspelthorne.sql` tracked, `.env` not listed. Commit and push.
+1. In `backend/`: `npm test`, `npm run typecheck` and `npm run build`. In `mobile/`: `npx tsc --noEmit`. (For the parts you changed.)
+2. Update the check marks in `client.md`, `docs/PROJECT_CONTEXT.json` (state, decisions, todo, history) and `README.md` (anything a developer would do differently now, and the endpoint list).
+3. Check `git status`: no settings file may be listed. Commit and push.

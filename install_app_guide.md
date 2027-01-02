@@ -2,13 +2,13 @@
 
 GitHub builds the app after every change. Download the newest files here:
 
-**https://github.com/adashwanideveloper/tennisspelthorne/releases/tag/test-app**
+**https://github.com/adashwanideveloper/tennisspelthorne/releases/tag/test-app-nodejs**
 
 | File (tap to download) | For |
 | --- | --- |
-| [`spelthorne-tennis-android.apk`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-android.apk) | Any Android phone |
-| [`spelthorne-tennis-iphone-simulator.zip`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-iphone-simulator.zip) | Showing the iPhone app in a browser (Appetize) |
-| [`spelthorne-tennis-iphone-unsigned.ipa`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app/spelthorne-tennis-iphone-unsigned.ipa) | A real iPhone, with Sideloadly |
+| [`spelthorne-tennis-android.apk`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app-nodejs/spelthorne-tennis-android.apk) | Any Android phone |
+| [`spelthorne-tennis-iphone-simulator.zip`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app-nodejs/spelthorne-tennis-iphone-simulator.zip) | Showing the iPhone app in a browser (Appetize) |
+| [`spelthorne-tennis-iphone-unsigned.ipa`](https://github.com/adashwanideveloper/tennisspelthorne/releases/download/test-app-nodejs/spelthorne-tennis-iphone-unsigned.ipa) | A real iPhone, with Sideloadly |
 
 Which way should you use?
 
@@ -21,17 +21,17 @@ Which way should you use?
 
 ## First: the app needs your backend
 
-The app has no data of its own. It must reach your Laravel backend.
+The app has no data of its own. It must reach your backend.
 
 **Same Wi-Fi (you and your phone):**
 
-1. In the `backend` folder, start it so that phones can reach it:
+1. In the `backend` folder, start it. Phones in the same Wi-Fi can reach it:
 
    ```bash
-   php artisan serve --host=0.0.0.0 --port=8000
+   npm run dev
    ```
 
-   Use port 8000. Port 8081 belongs to Expo.
+   If this is the first time, follow the [README](README.md) first: section 1 for the database, and section 4 for the Windows Firewall.
 2. Run `ipconfig` and note the IPv4 address, for example `192.168.1.20`.
 3. In the app, tap **Test version: enter server address** and type `192.168.1.20:8000`.
 
@@ -46,7 +46,7 @@ The app has no data of its own. It must reach your Laravel backend.
 
   Copy the `https://...` address it shows. It works only while your laptop and both windows stay on.
 
-> Before you share a public address, set your own `DEMO_PASSWORD` and `DEMO_ADMIN_PASSWORD` in `backend/.env` and run `php artisan migrate:fresh --seed`. This deletes the data in your local database and creates the demo people again. The old demo password is public on GitHub.
+> Before you share a public address, set your own `DEMO_PASSWORD` and `DEMO_ADMIN_PASSWORD` in `backend/.env.local` and run `npm run fresh`. This deletes the data in your database and makes the demo people again. The normal demo passwords are public on GitHub.
 
 ## 1. Android
 
