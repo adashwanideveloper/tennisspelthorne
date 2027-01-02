@@ -138,8 +138,16 @@ describe('codes', () => {
 describe('logging in', () => {
   test('wrong passwords are refused, and after six tries everybody waits', async () => {
     const { email } = await makeParent();
-    for (let tries = 0; tries < 6; tries++) expect(wrong(await login(email, 'wrong'))).toEqual(['login']);
+    // The minute starts with the first try, not with the minute of the clock.
+    travel('2027-03-01T10:00:58Z');
+    expect(wrong(await login(email, 'wrong'))).toEqual(['login']);
+    travel({ seconds: 30 });
+    const answers = await Promise.all([1, 2, 3, 4, 5].map(() => login(email, 'wrong')));
+    expect(answers.map(wrong)).toEqual(Array(5).fill(['login']));
     expect(await login(email, 'password')).toMatchObject({ status: 429, json: { code: 'too_many_tries' } });
+
+    travel({ seconds: 31 });
+    expect((await login(email, 'password')).status).toBe(200);
   });
 
   test('users of the Admin Panel cannot log in to the app', async () => {

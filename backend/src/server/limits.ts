@@ -17,16 +17,18 @@ export type LimitName = keyof typeof LIMITS;
 
 const tooMany = () => new ApiError('too_many_tries', 'Too many tries. Please wait a minute and try again.', 429);
 
-/** Counted in the database, so it also works when the site runs on more than one server. */
+/** Counted in the database, so it also works when the site runs on more than one server. The time starts with the first try. */
 export async function limitTries(name: LimitName, address: string, person = '') {
   for (const { by, times, seconds } of LIMITS[name] as Limit[]) {
     if (by !== 'address' && !person) continue;
-    const window = Math.floor(Date.now() / 1000 / seconds);
     const who = { person, address, both: `${person} ${address}` }[by];
+    const now = Date.now();
+    // MongoDB adds one, or starts again at 1 when the time is over. It is one step, so tries at the same moment are all counted.
+    const isRunning = { $gt: ['$expires_at', new Date(now)] };
     const { count } = await Tries.findByIdAndUpdate(
-      `${name} ${by} ${who} ${window}`.slice(0, 500),
-      { $inc: { count: 1 }, $setOnInsert: { expires_at: new Date((window + 1) * seconds * 1000) } },
-      { upsert: true, returnDocument: 'after' },
+      `${name} ${by} ${who}`.slice(0, 500),
+      [{ $set: { count: { $cond: [isRunning, { $add: ['$count', 1] }, 1] }, expires_at: { $cond: [isRunning, '$expires_at', new Date(now + seconds * 1000)] } } }],
+      { upsert: true, returnDocument: 'after', updatePipeline: true },
     ).orFail().lean();
     if (count > times) throw tooMany();
   }
