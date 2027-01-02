@@ -1,6 +1,7 @@
 import type { Model, QueryFilter } from 'mongoose';
 import { ageOn, startOfDay, today } from '@/shared/format';
 import type { Section } from '@/shared/sections';
+import type { Dashboard } from '@/shared/types';
 import { may } from '@/server/auth';
 import { admin } from '@/server/http';
 import { Plan, Player, SessionRequest, User } from '@/server/models';
@@ -17,7 +18,8 @@ export const GET = admin('everybody', async ({ account }) => {
     only('plans', () => onAndOff(Plan, {})),
     only('requests', () => SessionRequest.countDocuments({ status: 'new' })),
   ]);
-  return { data: { people, coaches, plans, new_requests } };
+  const data: Dashboard = { people, coaches, plans, new_requests };
+  return { data };
 });
 
 async function peopleNumbers() {

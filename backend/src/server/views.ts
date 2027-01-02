@@ -1,5 +1,5 @@
 import { ageOn, today } from '@/shared/format';
-import { STAGES, type AdminPlayer, type Coach, type ListItem, type Named, type Parent, type Plan as PlanAnswer, type Player as PlayerAnswer, type SessionRequest as RequestAnswer } from '@/shared/types';
+import { STAGES, type AdminPlayer, type Coach, type ListItem, type Named, type Parent, type Plan as PlanAnswer, type Player as PlayerAnswer, type Role, type SessionRequest as RequestAnswer, type StaffMember } from '@/shared/types';
 import { accessOf, type Account } from './auth';
 import { Location, Sport, User, type ListEntry, type Plan, type Player, type SessionRequest, type StaffRole } from './models';
 import { nameOf } from './people';
@@ -153,7 +153,7 @@ export const requestView = (entry: SessionRequest): RequestAnswer => ({
 });
 
 /** A user of the Admin Panel in the list "Team and roles". */
-export const staffView = (user: User, role: StaffRole | undefined) => ({
+export const staffView = (user: User, role: StaffRole | undefined): StaffMember => ({
   id: user._id,
   first_name: user.first_name,
   last_name: user.last_name,
@@ -166,4 +166,4 @@ export const staffView = (user: User, role: StaffRole | undefined) => ({
   last_login_at: user.last_login_at?.toISOString() ?? null,
 });
 
-export const roleView = (role: StaffRole, users_count: number) => ({ id: role._id, name: role.name, is_full: role.is_full, users_count, access: accessOf(role) });
+export const roleView = (role: StaffRole, users_count: number): Role => ({ id: role._id, name: role.name, is_full: role.is_full, users_count, access: accessOf(role) });

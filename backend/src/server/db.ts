@@ -3,13 +3,17 @@ import { env } from './env';
 
 const kept = globalThis as typeof globalThis & { database?: Promise<unknown> };
 
+/** The database cannot be used. The message says in plain words what to do about it. */
+export class DatabaseProblem extends Error {}
+
 /** Opens the connection to MongoDB once and keeps it, also when Next.js loads the code again while developing. */
 export function connect() {
   const { uri, name } = env.database;
   // Collections and indexes are made by `npm run setup`, not by the first visitor.
   kept.database ??= mongoose.connect(uri, { dbName: name, autoIndex: false, autoCreate: false, promoteBuffers: true, serverSelectionTimeoutMS: 6000 }).catch((error) => {
     kept.database = undefined;
-    throw error;
+    const problem = databaseProblem(error);
+    throw problem ? new DatabaseProblem(problem, { cause: error }) : error;
   });
   return kept.database;
 }
@@ -34,6 +38,7 @@ export async function prepareDatabase() {
 
 /** Says in plain words why the database cannot be used. Null for any other kind of error. */
 export function databaseProblem(error: unknown): string | null {
+  if (error instanceof DatabaseProblem) return error.message;
   const { name = '', message = '', code } = (error ?? {}) as { name?: string; message?: string; code?: unknown };
   const isAtlas = env.database.uri.includes('mongodb.net');
 

@@ -1,5 +1,7 @@
 /* What the API answers. The Admin Panel reads these, and the server checks that it sends them (src/server/views.ts). */
 
+import type { RoleAccess, Section } from './sections';
+
 export type Named = { id: number; name: string };
 
 export const GENDERS = ['female', 'male', 'other', 'not_said'] as const;
@@ -125,6 +127,36 @@ export type SessionRequest = {
   status: RequestStatus;
   notes: string | null;
   created_at: string;
+};
+
+/** A user of the Admin Panel. */
+export type StaffMember = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  name: string;
+  email: string;
+  is_active: boolean;
+  staff_role_id: number | null;
+  role: string;
+  is_full: boolean;
+  last_login_at: string | null;
+};
+export type Role = { id: number; name: string; is_full: boolean; users_count: number; access: RoleAccess };
+/** One part of the Admin Panel, with what "see" and "change" include there. null: that level makes no sense. */
+export type Part = { key: Section; group: string; label: string; see: string | null; change: string | null };
+
+/** The numbers of the dashboard. null means that the role of this user does not include them. */
+export type Dashboard = {
+  people: {
+    parents: { active: number; new_this_month: number };
+    players: { active: number; new_this_month: number };
+    age_groups: { label: string; count: number }[];
+    newest: AdminPlayer[];
+  } | null;
+  coaches: { active: number; inactive: number } | null;
+  plans: { active: number; inactive: number } | null;
+  new_requests: number | null;
 };
 
 export type Paged<T> = { data: T[]; meta: { current_page: number; last_page: number; total: number; from: number | null; to: number | null } };
