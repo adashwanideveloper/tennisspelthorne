@@ -9,7 +9,7 @@ on:
     inputs:
       parts:
         description: Files of mobile/.maestro to walk through (safari only runs on the iPhone)
-        default: screens coach leaving safari
+        default: safari screens coach leaving
 
 concurrency:
   group: app-screens-${{ github.ref_name }}
@@ -69,6 +69,8 @@ jobs:
           phone=$(xcrun simctl list devices available | grep -E '^ +iPhone [0-9]+ Pro \(' | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone" -b
           xcrun simctl status_bar "$phone" override --time 9:41 --batteryLevel 100 --batteryState charged
+          # Apple's own tips for a new iPhone would cover the pages.
+          xcrun simctl spawn "$phone" defaults write -g com.apple.TipKit.HideAllTips -bool YES
           xcrun simctl install "$phone" app/*.app
           mkdir screens && cd screens
           sudo safaridriver --enable

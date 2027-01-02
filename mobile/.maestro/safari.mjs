@@ -56,6 +56,8 @@ async function picture(name) {
 async function walk() {
   await open('/');
   await picture('60-website');
+  // Safari's first tip catches every tap. This is where its cross is.
+  await ask('POST', '/actions', { actions: [{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', x: 364, y: 558 }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }] }] });
   await press('Menu');
   await picture('61-website-menu');
   await open('/membership/junior-tots-plan');
