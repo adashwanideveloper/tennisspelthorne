@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'vitest';
+import nodemailer from 'nodemailer';
+import { describe, expect, test, vi } from 'vitest';
 import { passwordFits } from '@/server/crypto';
 import { Code, Player, SessionRequest, Token, Tries, User } from '@/server/models';
 import { guest, loginAs, makeParent, makePlayer, travel, withToken, wrong } from './club';
@@ -54,6 +55,19 @@ describe('registering', () => {
     await makeParent({ email: 'alex@example.com', mobile: '+447700900123' });
     const answer = await guest.post('/api/auth/register', FORM);
     expect(answer.json.errors).toEqual({ email: ['This email address already has an account.'], mobile: ['This mobile number already has an account.'] });
+  });
+
+  test('when the email cannot be sent, the parent sees an error and can try again at once', async () => {
+    const broken = vi.spyOn(nodemailer, 'createTransport').mockReturnValueOnce({ sendMail: () => Promise.reject(new Error('The mail server does not answer')) } as never);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await guest.post('/api/auth/register', FORM)).status).toBe(500);
+    expect([log.mock.calls.length, mails.length, await Code.countDocuments()]).toEqual([1, 0, 0]);
+    broken.mockRestore();
+    log.mockRestore();
+
+    expect(await guest.post('/api/auth/register', FORM)).toMatchObject({ status: 201, json: { data: { resend_in: 60 } } });
+    expect((await guest.post('/api/auth/verify', { email: 'alex@example.com', code: lastCode('alex@example.com') })).status).toBe(200);
+    expect(await User.countDocuments()).toBe(1);
   });
 
   test('two sign-ups at the same moment make only one account', async () => {

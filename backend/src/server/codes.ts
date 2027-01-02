@@ -34,6 +34,10 @@ export async function sendCode(purpose: Purpose, to: { email: string; first_name
     to: to.email,
     subject: `${code} is your ${CLUB} code`,
     parts: [`Hello ${to.first_name},`, PURPOSES[purpose], { code }, { small: `The code works for ${MINUTES} minutes. If you did not ask for it, you can ignore this email.` }],
+  }).catch(async (error) => {
+    // Nobody has this code, so the next try may send a new one at once.
+    await Code.deleteOne({ _id });
+    throw error;
   });
 
   return WAIT_SECONDS;
