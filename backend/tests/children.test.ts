@@ -79,7 +79,8 @@ describe('the photo', () => {
     expect(await sharp(Buffer.from(await photo.response.arrayBuffer())).metadata()).toMatchObject({ format: 'jpeg', width: 640, height: 640 });
 
     expect((await guest.get(`/api/photos/${child._id}`)).status).toBe(404);
-    expect((await guest.get(photo_url.replace(/signature=./, 'signature=_'))).status).toBe(404);
+    const changed = photo_url.replace(/signature=(.)/, (_: string, first: string) => `signature=${first === 'A' ? 'B' : 'A'}`);
+    expect((await guest.get(changed)).status).toBe(404);
     travel({ hours: 7 });
     expect((await guest.get(photo_url)).status).toBe(404);
 
