@@ -22,7 +22,8 @@ env:
   PARTS: ${{ inputs.parts }}
   GH_REPO: ${{ github.repository }}
   MAESTRO_CLI_NO_ANALYTICS: '1'
-  MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
+  # GitHub's Macs can need many minutes until a new simulated iPhone answers.
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: '600000'
 
 jobs:
   iphone:
