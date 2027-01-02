@@ -40,13 +40,17 @@ appId: com.spelthornecommunitytennis.app
 - tapOn: { text: 'Membership', retryTapIfNoChange: true }
 - extendedWaitUntil: { visible: 'Choose Junior Tots Plan', timeout: 20000 }
 - tapOn: 'Choose Junior Tots Plan'
-# The form opens in the browser of the phone. Chrome asks a few things the first time.
-- extendedWaitUntil: { visible: 'Sign up|Use without an account|Accept.*|No thanks', timeout: 60000 }
+# The plan opens on the website, in the browser of the phone. Chrome asks a few things the first time.
+- extendedWaitUntil: { visible: 'All plans|Use without an account|Accept.*|No thanks', timeout: 60000 }
 - tapOn: { text: 'Use without an account|Accept.*', optional: true }
 - tapOn: { text: 'No thanks', optional: true }
-- extendedWaitUntil: { visible: 'Sign up', timeout: 40000 }
+- extendedWaitUntil: { visible: 'All plans', timeout: 40000 }
 - waitForAnimationToEnd
-- takeScreenshot: 42-website-form
+- takeScreenshot: 42-website-plan
+# The form is below the plan.
+- scrollUntilVisible: { element: 'First name', direction: DOWN, timeout: 60000, optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: 43-website-form
 # Last of all, the family leaves. Apple and Google both ask for this.
 - launchApp:
     stopApp: true

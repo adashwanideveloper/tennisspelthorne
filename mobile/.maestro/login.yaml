@@ -10,7 +10,8 @@ appId: com.spelthornecommunitytennis.app
 - waitForAnimationToEnd
 - takeScreenshot: 05-login
 - pressKey: Enter
-- extendedWaitUntil: { visible: '${THERE}|Not Now|Please fill in your password.|We cannot reach.*|These details do not match.*', timeout: 60000 }
+# The first login of a new simulator can take minutes, because iOS then loads its own question about saving the password.
+- extendedWaitUntil: { visible: '${THERE}|Not Now|Please fill in your password.|We cannot reach.*|These details do not match.*', timeout: 240000 }
 # GitHub's computers can lose typed letters, or be so slow that the login takes too long. Then again.
 - repeat:
     times: 3
