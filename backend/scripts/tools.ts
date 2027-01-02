@@ -10,12 +10,12 @@ import { Refused } from '@/server/errors';
 
 /** What the commands in this folder share. */
 
-/** Reads .env exactly as Next.js does. */
+/** Reads .env.local exactly as Next.js does. */
 export const readSettings = () => nextEnv.loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error }, true);
 
 export class Stop extends Error {}
 
-/** Runs a command: reads .env, opens the database, and says in plain words what went wrong. */
+/** Runs a command: reads the settings, opens the database, and says in plain words what went wrong. */
 export async function run(work: () => Promise<void>) {
   try {
     readSettings();

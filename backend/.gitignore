@@ -9,5 +9,14 @@ logs
 .env.*
 !.env.example
 
+# Left over from the PHP version after changing the branch in the same folder.
+/admin
+/bootstrap
+/database
+/storage
+/vendor
+/public/admin
+/public/storage
+
 .DS_Store
 Thumbs.db

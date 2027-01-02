@@ -1,4 +1,6 @@
-/** The settings from .env. What each one means is written in .env.example. */
+/** Where the settings are. What each one means is written in .env.example. */
+export const SETTINGS = 'backend/.env.local';
+
 export const env = {
   get production() {
     return process.env.APP_ENV === 'production';
@@ -9,7 +11,7 @@ export const env = {
   },
   get secret() {
     const secret = process.env.APP_SECRET;
-    if (!secret) throw new Error('APP_SECRET is missing in backend/.env. Run: npm run setup');
+    if (!secret) throw new Error(`APP_SECRET is missing in ${SETTINGS}. Run: npm run setup`);
     return secret;
   },
   get database() {

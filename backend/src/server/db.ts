@@ -1,5 +1,5 @@
 import mongoose, { type Model, type Schema } from 'mongoose';
-import { env } from './env';
+import { env, SETTINGS } from './env';
 
 const kept = globalThis as typeof globalThis & { database?: Promise<unknown> };
 
@@ -42,7 +42,7 @@ export function databaseProblem(error: unknown): string | null {
   const { name = '', message = '', code } = (error ?? {}) as { name?: string; message?: string; code?: unknown };
   const isAtlas = env.database.uri.includes('mongodb.net');
 
-  if (/<db_password>|<password>/.test(env.database.uri)) return 'MONGODB_URI in backend/.env still contains <db_password>. Put the password of your database user there, without the < and >.';
+  if (/<db_password>|<password>/.test(env.database.uri)) return `MONGODB_URI in ${SETTINGS} still contains <db_password>. Put the password of your database user there, without the < and >.`;
   if (/auth/i.test(message) || code === 8000 || code === 18) {
     return 'The user name or the password in MONGODB_URI is not right. In Atlas this is the database user (Database Access), not your Atlas login. Characters such as @ : / # in the password must be written as %40 %3A %2F %23.';
   }
@@ -52,8 +52,8 @@ export function databaseProblem(error: unknown): string | null {
   if (name === 'MongooseServerSelectionError' || name === 'MongoServerSelectionError' || /ECONNREFUSED|timed out/i.test(message)) {
     return isAtlas
       ? 'Atlas did not answer. Most of the time the address of your internet connection is not allowed yet: in Atlas open Network Access > Add IP Address > Add Current IP Address, wait a minute and try again.'
-      : `MongoDB is not running at ${env.database.uri}. Start MongoDB on this computer (Windows: open "Services" and start "MongoDB Server"), or put the address of your Atlas database into backend/.env. MongoDB Compass alone is only a viewer, it does not run a database.`;
+      : `MongoDB is not running at ${env.database.uri}. Start MongoDB on this computer (Windows: open "Services" and start "MongoDB Server"), or put the address of your Atlas database into ${SETTINGS}. MongoDB Compass alone is only a viewer, it does not run a database.`;
   }
-  if (name === 'MongoParseError' || /Invalid scheme|Invalid connection string/i.test(message)) return `MONGODB_URI in backend/.env is not a MongoDB address (${message}).`;
+  if (name === 'MongoParseError' || /Invalid scheme|Invalid connection string/i.test(message)) return `MONGODB_URI in ${SETTINGS} is not a MongoDB address (${message}).`;
   return null;
 }
