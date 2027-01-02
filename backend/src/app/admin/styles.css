@@ -337,13 +337,8 @@ select { appearance: none; padding-right: 36px; background: #fff url("data:image
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--court); outline-offset: 0; border-color: var(--court); }
 input:disabled, select:disabled, textarea:disabled { background-color: var(--bg); color: var(--ink); opacity: 1; }
 input[type='date'], input[type='time'] { appearance: none; -webkit-appearance: none; }
-/* Phones show nothing in an empty date field, and iPhones write the date in the middle. */
+/* iPhones write the date in the middle. */
 ::-webkit-date-and-time-value { margin: 0; min-height: 1.5em; text-align: left; }
-@media (pointer: coarse) {
-  [data-empty] { position: relative; }
-  [data-empty]:not(:focus)::before { content: attr(data-empty); position: absolute; color: #707e8b; }
-  [data-empty]:not(:focus)::-webkit-datetime-edit { opacity: 0; }
-}
 textarea { resize: vertical; }
 ::placeholder { color: #707e8b; opacity: 1; }
 ::file-selector-button { border: 0; border-radius: 7px; background: var(--court-tint); color: var(--court-deep); font: inherit; font-weight: 600; padding: 3px 12px; margin-right: 12px; cursor: pointer; }
@@ -621,8 +616,9 @@ dialog::backdrop { background: rgb(14 27 46 / 45%); }
 @media (max-width: 480px) { .pair.long, .embed .pair { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 350px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 
-/* Fingers need more room than a mouse, and iPhones zoom in on fields with small text. */
-@media (pointer: coarse) {
+/* Fingers need more room than a mouse, iPhones zoom in on fields with small text, and phones show nothing in an empty date field.
+   Some Android phones call their screen a pen instead of a finger, so "no mouse" and a small screen count too. */
+@media (pointer: coarse), (hover: none), (max-width: 640px) {
   .button, .icon-button, .segment button, .stepper .button { min-height: 44px; }
   .button.small { min-height: 40px; }
   .icon-button { width: 44px; height: 44px; }
@@ -631,5 +627,8 @@ dialog::backdrop { background: rgb(14 27 46 / 45%); }
   .back, .link { min-height: 40px; }
   .link { align-items: center; }
   .chart summary { min-height: 44px; }
+  [data-empty] { position: relative; }
+  [data-empty]:not(:focus)::before { content: attr(data-empty); position: absolute; color: #707e8b; }
+  [data-empty]:not(:focus)::-webkit-datetime-edit { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
