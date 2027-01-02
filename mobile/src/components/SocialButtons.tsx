@@ -13,8 +13,8 @@ export function SocialButtons() {
   const { logIn } = useSession();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const apple = Platform.OS === 'ios' && options?.login.apple;
-  const google = options?.login.google;
+  const apple = Platform.OS === 'ios' && options?.login?.apple;
+  const google = options?.login?.google;
   if (!apple && !google) return null;
 
   const run = (login: typeof googleLogin) => async () => {

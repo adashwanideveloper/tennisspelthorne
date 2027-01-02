@@ -14,7 +14,7 @@ const emailOrMobile: Check = (value, all) =>
 /** A code instead of a password. Families from the club's old system start here, because they have no password yet. */
 export default function LoginCode() {
   const { login } = useLocalSearchParams<{ login?: string }>();
-  const byText = useOptions()?.login.mobile_code;
+  const byText = useOptions()?.login?.mobile_code;
   const form = useForm({ login: login ?? '' }, { login: emailOrMobile });
 
   const send = () =>

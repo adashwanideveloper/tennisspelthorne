@@ -16,8 +16,8 @@ import { siteUrl } from '../../config';
 import { greeting, shortDay } from '../../lib/format';
 import { openLink } from '../../lib/links';
 import { useParent } from '../../lib/session';
+import { useFeatures, useOverview } from '../../lib/useFeatures';
 import { useLayout } from '../../lib/useLayout';
-import { useLoad } from '../../lib/useLoad';
 import { usePlayers } from '../../lib/usePlayers';
 import { color } from '../../theme';
 import type { Banner, Overview, Player } from '../../types';
@@ -27,7 +27,8 @@ const addChild = () => router.push('/child/new');
 export default function Home() {
   const { user } = useParent();
   const { players, error, refreshing, onRefresh, retry } = usePlayers();
-  const { data: overview, reload } = useLoad<Overview>('/overview');
+  const { bookings, messages } = useFeatures();
+  const { data: overview, reload } = useOverview();
   const { insets, wide } = useLayout();
   // The free trial is for a child who has not had one.
   const newcomer = players?.find((player) => player.is_active && player.stage === 'registered');
@@ -40,7 +41,7 @@ export default function Home() {
           <Heading numberOfLines={1}>{user.first_name}</Heading>
         </View>
         <Image source={brand.logo} style={{ height: 46, width: 46 * brand.logoShape }} contentFit="contain" accessibilityIgnoresInvertColors aria-hidden />
-        <BellButton unread={overview?.unread ?? 0} />
+        {messages && <BellButton unread={overview?.unread ?? 0} />}
       </View>
 
       {user.pending_email && <Group><LinkRow icon={MailWarning} title="Confirm your new email" note={user.pending_email} onPress={() => router.push('/profile/email')} /></Group>}
@@ -70,9 +71,9 @@ export default function Home() {
                 {overview.next.slice(0, 2).map((booking) => <BookingCard key={booking.id} booking={booking} onPress={() => router.push(`/booking/${booking.id}`)} />)}
               </View>
             )}
-            <PushCard quiet />
+            {messages && <PushCard quiet />}
             {overview && <Banners banners={overview.banners} />}
-            {(players.length === 0 || newcomer) && <FreeSession player={newcomer} />}
+            {(players.length === 0 || newcomer) && <FreeSession player={newcomer} online={bookings} />}
           </>
         </Columns>
       )}
@@ -199,14 +200,16 @@ function Quick({ icon, title, onPress }: { icon: LucideIcon; title: string; onPr
   );
 }
 
-function FreeSession({ player }: { player?: Player }) {
+/** Until trials can be booked in the app, the club finds a day on the phone. */
+function FreeSession({ player, online }: { player?: Player; online: boolean }) {
+  const open = () => (online ? router.navigate(player ? `/book?view=find&player=${player.id}` : '/book?view=find') : router.push('/page/contact'));
   return (
-    <Pressable onPress={() => router.navigate(player ? `/book?view=find&player=${player.id}` : '/book?view=find')} accessibilityRole="button" accessibilityLabel="Book a free trial" className="h-[200px] justify-end overflow-hidden rounded-[22px] bg-brand-tint p-2.5 active:opacity-90" style={{ borderCurve: 'continuous' }}>
+    <Pressable onPress={open} accessibilityRole="button" accessibilityLabel="Book a free trial" className="h-[200px] justify-end overflow-hidden rounded-[22px] bg-brand-tint p-2.5 active:opacity-90" style={{ borderCurve: 'continuous' }}>
       <Image source={require('../../../assets/free-session.jpg')} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityIgnoresInvertColors aria-hidden />
       <View className="flex-row items-center gap-3 rounded-[16px] bg-white py-2.5 pl-3.5 pr-2.5" style={{ borderCurve: 'continuous' }}>
         <View className="min-w-0 flex-1">
           <Text className="text-[16px] leading-[21px] font-bold text-ink" maxFontSizeMultiplier={1.3}>Book a free trial</Text>
-          <Text className="text-[14px] leading-[19px] font-normal text-slate" maxFontSizeMultiplier={1.3}>Meet the coach and try it out</Text>
+          <Text className="text-[14px] leading-[19px] font-normal text-slate" maxFontSizeMultiplier={1.3}>{online ? 'Meet the coach and try it out' : 'Call or write to us to find a day'}</Text>
         </View>
         <View className="h-10 w-10 items-center justify-center rounded-full bg-lime"><ArrowRight size={19} color={color.ink} strokeWidth={2.4} /></View>
       </View>

@@ -6,6 +6,7 @@ import { api } from './api';
 import { openLink } from './links';
 import { setPushToken } from './pushToken';
 import { useSession } from './session';
+import { useFeatures } from './useFeatures';
 
 const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId;
 
@@ -30,7 +31,8 @@ async function register() {
 /** Keeps this phone's address on the account, and opens the right screen when someone taps a notification. */
 export function usePush() {
   const { user } = useSession();
-  const family = user?.role === 'parent' && user.terms_accepted ? user.code : null;
+  const { messages } = useFeatures();
+  const family = messages && user?.role === 'parent' && user.terms_accepted ? user.code : null;
 
   useEffect(() => {
     if (!Notifications || !family) return;

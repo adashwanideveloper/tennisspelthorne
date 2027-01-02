@@ -6,13 +6,12 @@ import { PlayerProfile } from '../components/PlayerProfile';
 import { BookingCard } from '../components/Sessions';
 import { Body, Section } from '../components/Type';
 import { useSession } from '../lib/session';
-import { useLoad } from '../lib/useLoad';
-import type { Overview } from '../types';
+import { useOverview } from '../lib/useFeatures';
 
 /** What a child sees with their own login: their card and their next sessions, and nothing they can change. */
 export default function PlayerHome() {
   const { user } = useSession();
-  const { data } = useLoad<Overview>('/overview');
+  const { data } = useOverview();
   if (user?.role !== 'player') return null;
 
   return (

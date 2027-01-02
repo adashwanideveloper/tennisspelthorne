@@ -8,19 +8,49 @@ import { PlanList } from '../../components/PlanList';
 import { PlayerRow } from '../../components/Players';
 import { Group, LinkRow } from '../../components/Rows';
 import { Columns, Loading, Problem, Screen } from '../../components/Screen';
-import { Body, Section } from '../../components/Type';
+import { Body, Section, Small } from '../../components/Type';
 import { ReceiptText } from '../../icons';
+import { useFeatures, useOverview } from '../../lib/useFeatures';
 import { useLoad } from '../../lib/useLoad';
 import { usePlayers } from '../../lib/usePlayers';
+import { openSite } from '../../lib/website';
 import { color } from '../../theme';
-import type { Overview, Plan, Player } from '../../types';
+import type { Plan, Player } from '../../types';
 
 const open = (player: { id: number }, plan?: Plan) => router.push(`/child/${player.id}/membership${plan ? `?plan=${plan.id}` : ''}`);
 
-/** The memberships of the family, the payments, and the plans on sale. */
 export default function Membership() {
+  const { memberships } = useFeatures();
+  return memberships ? <FamilyMemberships /> : <PlansOnSale />;
+}
+
+/** Until a membership is bought in the app, the form on the website takes the order. */
+function PlansOnSale() {
+  const { data: plans, error, reload, refreshing, onRefresh } = useLoad<Plan[]>('/plans');
+  const [chosen, setChosen] = useState<number | null>(null);
+  if (!plans) return error ? <Problem message={error} retry={() => void reload()} /> : <Loading />;
+
+  return (
+    <Screen tab title="Membership" intro={plans.length ? 'Choose the plan that fits your family.' : 'There are no plans on sale right now.'} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.brand} colors={[color.brand]} />}>
+      <PlanList
+        plans={plans}
+        chosen={chosen ?? plans[0]?.id}
+        onChoose={setChosen}
+        action={(plan) => (
+          <>
+            <Button title="Choose this plan" accessibilityLabel={`Choose ${plan.name}`} onPress={() => openSite(plan.path)} className="mt-4" />
+            <Small className="mt-2.5 text-center">You sign up on the club's website.</Small>
+          </>
+        )}
+      />
+    </Screen>
+  );
+}
+
+/** The memberships of the family, the payments, and the plans on sale. */
+function FamilyMemberships() {
   const { players, error, retry } = usePlayers();
-  const { data: overview, error: overviewError, reload, refreshing, onRefresh } = useLoad<Overview>('/overview');
+  const { data: overview, error: overviewError, reload, refreshing, onRefresh } = useOverview();
   const { data: plans } = useLoad<Plan[]>('/plans');
   const [chosen, setChosen] = useState<number | null>(null);
   const [asking, setAsking] = useState<Plan | null>(null);

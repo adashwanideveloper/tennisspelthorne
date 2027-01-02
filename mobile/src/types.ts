@@ -24,7 +24,11 @@ export type Player = {
   has_login: boolean;
 };
 
-export type ParentUser = {
+/** The parts of the app that depend on the server, see lib/useFeatures.ts. */
+export type Feature = 'bookings' | 'messages' | 'memberships';
+type Login = { features?: Feature[] };
+
+export type ParentUser = Login & {
   role: 'parent';
   first_name: string;
   last_name: string;
@@ -45,14 +49,14 @@ export type ParentUser = {
 };
 
 /** A child who uses their own login. */
-export type PlayerUser = { role: 'player'; first_name: string; last_name: string; name: string; player: Player };
+export type PlayerUser = Login & { role: 'player'; first_name: string; last_name: string; name: string; player: Player };
 
 /** A coach sees their own sessions, takes attendance and writes trial results. */
-export type CoachUser = { role: 'coach'; first_name: string; last_name: string; name: string; code: string; email: string; mobile: string; has_password: boolean; qualification: string | null };
+export type CoachUser = Login & { role: 'coach'; first_name: string; last_name: string; name: string; code: string; email: string; mobile: string; has_password: boolean; qualification: string | null };
 
 export type User = ParentUser | PlayerUser | CoachUser;
 
-export type Options = { sports: Named[]; locations: (Named & { address: string | null })[]; login: { google: boolean; apple: boolean; mobile_code: boolean }; pays_online: boolean };
+export type Options = { sports: Named[]; locations: (Named & { address: string | null })[]; login?: { google: boolean; apple: boolean; mobile_code: boolean }; pays_online?: boolean };
 
 export type Page = {
   slug: string;

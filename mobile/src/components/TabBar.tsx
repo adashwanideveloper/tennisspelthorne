@@ -21,6 +21,7 @@ type Props = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 /** A floating bar above the page. */
 export function TabBar({ state, emitter, navigateToTab }: Props) {
   const insets = useSafeAreaInsets();
+  if (state.routes.length < 2) return null;
   return (
     <View className="absolute inset-x-0 items-center px-3.5" style={{ bottom: Math.max(insets.bottom, 12) }} pointerEvents="box-none">
       <View className="w-full max-w-[420px] flex-row rounded-full border border-line bg-white p-1" style={{ boxShadow: '0 6 20 0 rgba(14, 26, 36, 0.14)' }} accessibilityRole="tablist">
