@@ -203,7 +203,8 @@ export function FormDrawer({ title, save, submit, onClose, wide, readOnly, child
       setError(new ApiError('Please check the highlighted fields.', 422));
       return focusFirst();
     }
-    const values = Object.fromEntries([...new FormData(event.currentTarget)].map(([key, value]) => [key, String(value).trim() || null]));
+    // Spaces at the start and the end are typing mistakes, except in a password.
+    const values = Object.fromEntries([...new FormData(event.currentTarget)].map(([key, value]) => [key, (key.includes('password') ? String(value) : String(value).trim()) || null]));
     setBusy(true);
     setError(null);
     try {
@@ -211,7 +212,9 @@ export function FormDrawer({ title, save, submit, onClose, wide, readOnly, child
       onClose();
     } catch (e) {
       const problem = e instanceof ApiError ? e : new ApiError('Something went wrong. Please try again.', 0);
-      setError(problem);
+      // What belongs to no field of this form is said at the bottom.
+      const other = Object.entries(problem.fields).find(([name]) => !form.current?.elements.namedItem(name));
+      setError(other ? new ApiError(other[1], problem.status) : problem);
       setErrors(problem.fields);
       setBusy(false);
       focusFirst();

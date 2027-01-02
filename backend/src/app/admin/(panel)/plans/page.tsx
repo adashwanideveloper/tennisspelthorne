@@ -72,7 +72,7 @@ function PlanForm({ plan, onClose, onSaved }: { plan?: Plan; onClose: () => void
       save={plan ? 'Save changes' : 'Add plan'}
       onClose={onClose}
       submit={async ({ price, ...values }) => {
-        if (!/^\d+(\.\d{1,2})?$/.test(price ?? '')) throw new ApiError('Please check the highlighted fields.', 422, { price: 'Enter a price such as 32 or 32.50.' });
+        if (!/^\d{1,5}(\.\d{1,2})?$/.test(price ?? '')) throw new ApiError('Please check the highlighted fields.', 422, { price: 'Enter a price such as 32 or 32.50.' });
         await api(plan ? 'PUT' : 'POST', plan ? `/plans/${plan.id}` : '/plans', { ...values, price_pence: Math.round(Number(price) * 100) });
         toast(plan ? 'Changes saved' : 'Plan added');
         onSaved();
