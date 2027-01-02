@@ -79,6 +79,17 @@ export function Shell({ small: startsSmall, phone, children }: { small: boolean;
     };
   }, [floating, rail]);
 
+  // Browsers, above all Safari, keep a page they have left and show it again with "Back", also after logging out.
+  useEffect(() => {
+    const again = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      document.documentElement.style.visibility = 'hidden';
+      location.reload();
+    };
+    addEventListener('pageshow', again);
+    return () => removeEventListener('pageshow', again);
+  }, []);
+
   const switchMenu = () => {
     if (!desktop) return setDrawer(!drawer);
     // Kept for a year, so the next visit starts the same way.
