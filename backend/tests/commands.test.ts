@@ -1,10 +1,11 @@
+import { spawnSync } from 'node:child_process';
 import { expect, test, vi } from 'vitest';
 import mongoose from 'mongoose';
 import { today } from '@/shared/format';
 import { databaseProblem, prepareDatabase } from '@/server/db';
-import { Order, Page, Plan, Player, User } from '@/server/models';
+import { Order, Page, Plan, Player, StaffRole, User } from '@/server/models';
 import { fill, isLocal } from '../scripts/tools';
-import { travel } from './club';
+import { guest, travel } from './club';
 
 test('filling the database twice adds nothing twice and keeps every change', async () => {
   const log = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -78,4 +79,27 @@ test('only a database on this computer is emptied without asking', () => {
   };
   expect(['mongodb://127.0.0.1:27017', 'mongodb://localhost:27017/?directConnection=true', 'mongodb://me:pw@localhost'].map(local)).toEqual([true, true, true]);
   expect(['mongodb+srv://club:localhost@cluster0.abcde.mongodb.net', 'mongodb://127.0.0.1,db.example.com', 'mongodb://localhost.example.com:27017'].map(local)).toEqual([false, false, false]);
+});
+
+test('the command admin:create makes an Admin, and lets one back in who forgot the password', async () => {
+  const command = (...answers: string[]) => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/admin-create.ts'], { input: `${answers.join('\n')}\n`, encoding: 'utf8', env: process.env });
+    return { works: status === 0, says: stdout + stderr };
+  };
+  const logIn = async (email: string, password: string) => (await guest.post('/api/admin/login', { email, password })).status;
+  const roleOf = async (email: string) => (await StaffRole.findById((await User.findOne({ email }).lean())?.staff_role_id).lean())?.name;
+
+  expect(command('Boss@Example.com', 'Real', 'Admin', 'too-short')).toMatchObject({ works: false, says: expect.stringContaining('at least 12 characters') });
+  expect(command('Boss@Example.com', 'Real', 'Admin', 'a-long-password')).toMatchObject({ works: true, says: expect.stringContaining('boss@example.com can log in') });
+  expect(await logIn('boss@example.com', 'a-long-password')).toBe(200);
+
+  expect(command('boss@example.com', 'no')).toMatchObject({ works: false, says: expect.stringContaining('Nothing was changed') });
+  expect(command('boss@example.com', 'yes', 'another-long-password')).toMatchObject({ works: true, says: expect.stringContaining('has a new password') });
+  expect(await logIn('boss@example.com', 'another-long-password')).toBe(200);
+
+  const desk = await StaffRole.create({ name: 'Front desk', access: { members: 'see' } });
+  await User.updateOne({ email: 'boss@example.com' }, { staff_role_id: desk._id, is_active: false });
+  const { says } = command('boss@example.com', 'yes', 'a-third-long-password', 'yes');
+  expect(says).toContain('Real Admin has the role "Front desk". Give full access?');
+  expect([await logIn('boss@example.com', 'a-third-long-password'), await roleOf('boss@example.com')]).toEqual([200, 'Admin']);
 });

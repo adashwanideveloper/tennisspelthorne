@@ -1,4 +1,4 @@
-import { createInterface } from 'node:readline/promises';
+import { createInterface, type Interface } from 'node:readline';
 import { Writable } from 'node:stream';
 import nextEnv from '@next/env';
 import mongoose from 'mongoose';
@@ -6,6 +6,7 @@ import { seedClub } from '@/../seed/club';
 import { seedDemo } from '@/../seed/demo';
 import { connect, databaseProblem, disconnect, prepareDatabase } from '@/server/db';
 import { env } from '@/server/env';
+import { Refused } from '@/server/errors';
 
 /** What the commands in this folder share. */
 
@@ -22,10 +23,11 @@ export async function run(work: () => Promise<void>) {
     console.log(`Connected to MongoDB at ${placeOf(env.database.uri)}, database "${env.database.name}".`);
     await work();
   } catch (error) {
-    const problem = databaseProblem(error) ?? (error instanceof Stop ? error.message : null);
+    const problem = databaseProblem(error) ?? (error instanceof Stop ? error.message : error instanceof Refused ? Object.values(error.fields).join('\n') : null);
     console.error(problem ? `\nThis did not work.\n${problem}\n` : error);
     process.exitCode = 1;
   } finally {
+    terminal?.close();
     await disconnect();
   }
 }
@@ -74,12 +76,30 @@ Start the server with:  npm run dev
 `);
 }
 
+let terminal: Interface | undefined;
+let answers: AsyncIterator<string>;
+let muted = false;
+
 /** Asks a question in the terminal. With `hidden`, the answer is not shown while typing. */
 export async function ask(question: string, hidden = false) {
-  const output = new Writable({ write: (text, _, done) => (hidden && text.toString() !== question ? done() : void process.stdout.write(text, done)) });
-  const terminal = createInterface({ input: process.stdin, output, terminal: process.stdin.isTTY });
-  const answer = await terminal.question(question);
-  terminal.close();
+  if (!terminal) {
+    const output = new Writable({
+      write(text, _, done) {
+        if (!muted) process.stdout.write(text);
+        done();
+      },
+    });
+    terminal = createInterface({ input: process.stdin, output, terminal: process.stdin.isTTY });
+    answers = terminal[Symbol.asyncIterator]();
+  }
+  terminal.setPrompt(question);
+  terminal.prompt();
+  muted = hidden;
+  const { value, done } = await answers.next();
+  muted = false;
   if (hidden) console.log();
-  return answer.trim();
+  if (done) throw new Stop('Stopped. Nothing was changed.');
+  return value.trim();
 }
+
+export const agree = async (question: string) => /^y(es)?$/i.test(await ask(`${question} (yes/no): `));
