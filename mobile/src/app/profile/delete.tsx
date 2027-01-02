@@ -14,7 +14,6 @@ import { useForm } from '../../lib/useForm';
 import { filled } from '../../lib/validate';
 import { color } from '../../theme';
 
-
 /** Apple and Google ask for this in every app where people can make an account. */
 export default function DeleteAccount() {
   const { user, endSession } = useParent();

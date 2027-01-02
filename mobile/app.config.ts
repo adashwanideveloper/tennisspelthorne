@@ -2,7 +2,7 @@ import type { ExpoConfig } from 'expo/config';
 import { AndroidConfig, withStringsXml } from 'expo/config-plugins';
 import brand from './brand.json';
 
-// The names and icons are made by "composer brand" in the backend folder.
+// The names and icons are made by "npm run brand" in the backend folder.
 const name = brand.name;
 
 // Phones block plain http:// in installed builds. It is only allowed when the build is
@@ -10,7 +10,7 @@ const name = brand.name;
 // Test builds also allow it, because there the tester types the address of a laptop.
 const usesPlainHttp = process.env.EXPO_PUBLIC_TEST_BUILD === '1' || (process.env.EXPO_PUBLIC_API_URL?.startsWith('http://') ?? false);
 
-// Notifications on the phone need the club's own Expo project, and Firebase for Android (docs/GO-LIVE.md).
+// Notifications on the phone need the club's own Expo project, and Firebase for Android.
 const easProject = process.env.EAS_PROJECT_ID;
 
 // The GitHub build passes its run number, so every new build installs over the previous one.

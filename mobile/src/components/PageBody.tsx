@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { Body, Section } from './Type';
 
 /**
- * The same rules as the website (backend/app/Support/PageText.php): an empty line starts a new paragraph,
+ * The same rules as the website (backend/src/site/text.tsx): an empty line starts a new paragraph,
  * a short first line above more text is its heading, and lines that start with "- " are a list.
  */
 export function PageBody({ text }: { text: string }) {
