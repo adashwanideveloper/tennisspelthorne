@@ -23,7 +23,7 @@ await import('@/server/models');
 const { nextAddress } = await import('./club');
 
 beforeAll(async () => {
-  await connect();
+  await connect({ mayBeEmpty: true });
   await prepareDatabase();
 });
 

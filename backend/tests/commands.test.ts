@@ -63,7 +63,7 @@ test('problems with the database are explained in plain words', () => {
     return problem;
   };
   const atlas = 'mongodb+srv://club:secret@cluster0.abcde.mongodb.net';
-  expect(withUri('mongodb://127.0.0.1:27017', { name: 'MongooseServerSelectionError', message: 'connect ECONNREFUSED 127.0.0.1:27017' })).toContain('MongoDB is not running');
+  expect(withUri('mongodb://club:secret@127.0.0.1:27017', { name: 'MongooseServerSelectionError', message: 'connect ECONNREFUSED 127.0.0.1:27017' })).toContain('MongoDB is not running at 127.0.0.1:27017.');
   expect(withUri(atlas, { name: 'MongooseServerSelectionError', message: 'Could not connect to any servers' })).toContain('IP Access List');
   expect(withUri(atlas, { message: 'bad auth : Authentication failed.', code: 8000 })).toContain('Database Users');
   expect(withUri(atlas.replace('secret', '<db_password>'), { message: 'anything' })).toContain('<db_password>');
@@ -79,15 +79,24 @@ test('a name that MongoDB does not allow for a database is refused with an expla
     await expect(connect()).rejects.toThrow(`cannot be "${name}"`);
   }
   process.env.MONGODB_DB = MONGODB_DB;
+  await connect({ mayBeEmpty: true });
+});
+
+test('a server with an empty database says what to do, and works as soon as it is filled', async () => {
+  await disconnect();
+  await expect(connect()).rejects.toThrow('npm run setup');
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  await fill();
+  log.mockRestore();
   await connect();
-  expect(await User.countDocuments()).toBe(0);
+  expect((await guest.get('/api/plans')).json.data).toHaveLength(5);
 });
 
 test('an address of Atlas that the own network does not know is looked up at a public server', async () => {
   await disconnect();
   const own = dns.getServers();
   const open = vi.spyOn(mongoose, 'connect').mockRejectedValueOnce(new Error('querySrv ECONNREFUSED _mongodb._tcp.cluster0.abcde.mongodb.net'));
-  await connect();
+  await connect({ mayBeEmpty: true });
   expect(dns.getServers()).toEqual(['1.1.1.1', '8.8.8.8']);
   expect(open).toHaveBeenCalledTimes(2);
   open.mockRestore();

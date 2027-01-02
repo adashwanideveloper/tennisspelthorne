@@ -7,8 +7,11 @@ const kept = globalThis as typeof globalThis & { database?: Promise<unknown> };
 /** The database cannot be used. The message says in plain words what to do about it. */
 export class DatabaseProblem extends Error {}
 
-/** Opens the connection to MongoDB once and keeps it, also when Next.js loads the code again while developing. */
-export function connect() {
+/**
+ * Opens the connection to MongoDB once and keeps it, also when Next.js loads the code again while developing.
+ * `mayBeEmpty` is for the commands that fill the database. The server cannot work without the texts of the club.
+ */
+export function connect({ mayBeEmpty = false } = {}) {
   const { uri, name } = env.database;
   const open = async () => {
     // 38 letters are the limit of a free database in Atlas.
@@ -31,6 +34,10 @@ export function connect() {
       if (!/query(Srv|Txt)/.test(String(error))) throw error;
       dns.setServers(['1.1.1.1', '8.8.8.8']);
       return open();
+    })
+    .then(async () => {
+      if (mayBeEmpty || (await mongoose.connection.collection('pages').findOne({}, { projection: { _id: 1 } }))) return;
+      throw new DatabaseProblem(`The database "${name}" at ${placeOf(uri)} is still empty. Run this in the folder backend, then load this page again: npm run setup`);
     })
     .catch((error) => {
       kept.database = undefined;
@@ -62,6 +69,9 @@ export async function prepareDatabase() {
 
 const isAtlas = (uri: string) => uri.includes('mongodb.net');
 
+/** The address without user name and password. */
+export const placeOf = (uri: string) => uri.replace(/^mongodb(\+srv)?:\/\/([^/?]*@)?/, '').split(/[/?]/)[0];
+
 /** Says in plain words why the database cannot be used. Null for any other kind of error. */
 export function databaseProblem(error: unknown): string | null {
   if (error instanceof DatabaseProblem) return error.message;
@@ -77,7 +87,7 @@ export function databaseProblem(error: unknown): string | null {
   if (name === 'MongooseServerSelectionError' || name === 'MongoServerSelectionError' || /ECONNREFUSED|timed out/i.test(message)) {
     return isAtlas(env.database.uri)
       ? 'Atlas did not answer. Most of the time your internet address is not allowed yet, or it has changed: in Atlas open Security > Database & Network Access > IP Access List > Add IP Address, add your current address, wait a minute and try again. A free cluster that nobody used for 30 days is paused: open Clusters and press Resume.'
-      : `MongoDB is not running at ${env.database.uri}. Start MongoDB on this computer (Windows: open "Services" and start "MongoDB Server"), or put the address of your Atlas database into ${SETTINGS}. MongoDB Compass alone is only a viewer, it does not run a database.`;
+      : `MongoDB is not running at ${placeOf(env.database.uri)}. Start MongoDB on this computer (Windows: open "Services" and start "MongoDB Server"), or put the address of your Atlas database into ${SETTINGS}. MongoDB Compass alone is only a viewer, it does not run a database.`;
   }
   if (code === 13297) return `MongoDB already has the database "${env.database.name}", written with other capital letters. Write it in MONGODB_DB in ${SETTINGS} exactly as you see it in Compass.`;
   if (name === 'MongoParseError' || /Invalid scheme|Invalid connection string/i.test(message)) return `MONGODB_URI in ${SETTINGS} is not a MongoDB address (${message}).`;

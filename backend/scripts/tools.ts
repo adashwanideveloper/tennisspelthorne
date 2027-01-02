@@ -4,7 +4,7 @@ import nextEnv from '@next/env';
 import mongoose from 'mongoose';
 import { seedClub } from '@/../seed/club';
 import { seedDemo } from '@/../seed/demo';
-import { connect, databaseProblem, disconnect, prepareDatabase } from '@/server/db';
+import { connect, databaseProblem, disconnect, placeOf, prepareDatabase } from '@/server/db';
 import { env } from '@/server/env';
 import { Refused } from '@/server/errors';
 
@@ -21,7 +21,7 @@ export async function run(work: () => Promise<void>) {
     readSettings();
     const place = placeOf(env.database.uri);
     if (!isLocal()) console.log(`Connecting to ${place} ...`);
-    await connect();
+    await connect({ mayBeEmpty: true });
     console.log(`Connected to MongoDB at ${place}, database "${env.database.name}".`);
     await work();
   } catch (error) {
@@ -33,9 +33,6 @@ export async function run(work: () => Promise<void>) {
     await disconnect();
   }
 }
-
-/** The address without user name and password. */
-const placeOf = (uri: string) => uri.replace(/^mongodb(\+srv)?:\/\/([^/?]*@)?/, '').split(/[/?]/)[0];
 
 export const isLocal = () => placeOf(env.database.uri).split(',').every((host) => /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host));
 

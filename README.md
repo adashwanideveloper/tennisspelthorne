@@ -414,7 +414,8 @@ Keep a copy of `APP_SECRET` in a password manager. Without it, nobody can read t
 | Problem | Solution |
 | --- | --- |
 | `npm.ps1 cannot be loaded because running scripts is disabled` | Windows PowerShell blocks it. Use **Command Prompt** instead. In VS Code: the arrow next to **+** in the terminal, then **Command Prompt** |
-| `MongoDB is not running at mongodb://127.0.0.1:27017` | Open **Services** in Windows and start **MongoDB Server**. If it is not in the list, install the Community Server (section 1). Compass alone does not run a database |
+| `MongoDB is not running at 127.0.0.1:27017` | Open **Services** in Windows and start **MongoDB Server**. If it is not in the list, install the Community Server (section 1). Compass alone does not run a database |
+| `The database "spelthorne" at … is still empty` | Run `npm run setup`, then load the page again. Every database has to be filled once, so also after you change from your own computer to Atlas |
 | `Atlas did not answer` | Your internet address is not allowed yet, or it has changed. In Atlas open **Security > Database & Network Access > IP Access List > Add IP Address**, add your current address and wait a minute. A free cluster that nobody used for 30 days is paused: open **Clusters** and press **Resume** |
 | `The user name or the password in MONGODB_URI is not right` | Use the **database user** of Atlas, not your Atlas login. In Atlas: **Security > Database & Network Access > Database Users**. A password with only letters and numbers is the easiest |
 | `The address in MONGODB_URI was not found` | Check the spelling and your internet connection. If it is right, choose **Connect > Drivers** in Atlas, then an older driver version, and use the address that starts with `mongodb://` |

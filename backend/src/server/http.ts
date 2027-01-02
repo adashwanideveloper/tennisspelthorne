@@ -147,5 +147,6 @@ function refusal(error: unknown): Response {
 
   const problem = databaseProblem(error);
   console.error(problem ?? error);
-  return Response.json({ message: problem ? 'The database cannot be reached right now.' : 'Something went wrong on the server.' }, { status: problem ? 503 : 500 });
+  if (!problem) return Response.json({ message: 'Something went wrong on the server.' }, { status: 500 });
+  return Response.json({ message: process.env.NODE_ENV === 'development' ? problem : 'The database cannot be reached right now.' }, { status: 503 });
 }

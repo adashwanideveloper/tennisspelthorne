@@ -23,9 +23,7 @@ export const textPage = cache(async (slug: PageSlug) => {
 
 /** The user of the Admin Panel whose browser asks for a page, or null. */
 export async function adminWhoIsHere() {
-  const secret = (await cookies()).get(ADMIN_COOKIE)?.value;
-  if (!secret) return null;
-  await connect();
-  const account = await accountOf(secret);
+  await openDatabase();
+  const account = await accountOf((await cookies()).get(ADMIN_COOKIE)?.value);
   return account?.role === 'admin' && isUsable(account) ? account : null;
 }
