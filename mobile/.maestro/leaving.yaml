@@ -1,5 +1,5 @@
-# A family with an offer buys a plan on the demo payment page and comes back to the app.
-# Run after screens.yaml and coach.yaml, by the same workflow.
+# The plan opens the form on the website, and at the end a family deletes its account.
+# Runs after screens.yaml and coach.yaml, on the same phone and server.
 appId: com.spelthornecommunitytennis.app
 ---
 - launchApp:
@@ -37,39 +37,16 @@ appId: com.spelthornecommunitytennis.app
     env:
       WHO: taylor.evans@example.com
       THERE: 'Your players'
-- waitForAnimationToEnd
-- takeScreenshot: 42-offer
 - tapOn: { text: 'Membership', retryTapIfNoChange: true }
-- extendedWaitUntil: { visible: 'Harry Evans.*', timeout: 20000 }
-- tapOn: 'Harry Evans.*'
-- extendedWaitUntil: { visible: 'A plan for Harry', timeout: 20000 }
-- waitForAnimationToEnd
-- takeScreenshot: 43-plans
-- scrollUntilVisible: { element: 'Pay £44', direction: DOWN }
-- waitForAnimationToEnd
-- takeScreenshot: 44-class
-- tapOn: 'Pay £44'
-# The payment page opens in the browser of the phone. Chrome asks a few things the first time.
-- extendedWaitUntil: { visible: 'Pretend the card works|Use without an account|Accept.*|No thanks', timeout: 60000 }
+- extendedWaitUntil: { visible: 'Choose Junior Tots Plan', timeout: 20000 }
+- tapOn: 'Choose Junior Tots Plan'
+# The form opens in the browser of the phone. Chrome asks a few things the first time.
+- extendedWaitUntil: { visible: 'Sign up|Use without an account|Accept.*|No thanks', timeout: 60000 }
 - tapOn: { text: 'Use without an account|Accept.*', optional: true }
 - tapOn: { text: 'No thanks', optional: true }
-- extendedWaitUntil: { visible: 'Pretend the card works', timeout: 40000 }
+- extendedWaitUntil: { visible: 'Sign up', timeout: 40000 }
 - waitForAnimationToEnd
-- takeScreenshot: 45-pay-page
-- tapOn: 'Pretend the card works'
-- extendedWaitUntil: { visible: 'Back to the app', timeout: 40000 }
-- waitForAnimationToEnd
-- takeScreenshot: 46-receipt
-- tapOn: 'Back to the app'
-- extendedWaitUntil: { visible: 'Open|Payment ID.*', timeout: 20000 }
-- tapOn: { text: 'Open', optional: true }
-- extendedWaitUntil: { visible: 'See the membership', timeout: 40000 }
-- waitForAnimationToEnd
-- takeScreenshot: 47-paid
-- tapOn: 'See the membership'
-- extendedWaitUntil: { visible: 'Pay the next period', timeout: 20000 }
-- waitForAnimationToEnd
-- takeScreenshot: 48-member
+- takeScreenshot: 42-website-form
 # Last of all, the family leaves. Apple and Google both ask for this.
 - launchApp:
     stopApp: true

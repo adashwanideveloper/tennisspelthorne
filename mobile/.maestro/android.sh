@@ -17,7 +17,7 @@ for try in 1 2 3 4 5 6; do copy_libraries && copied=1 && break; sleep 5; done
 adb shell settings put global hide_error_dialogs 1
 mkdir screens && cd screens
 # An emulator reaches the computer it runs on at 10.0.2.2.
-for flow in screens coach membership; do
+for flow in screens coach leaving; do
   maestro test -e SERVER=10.0.2.2:8000 "../mobile/.maestro/$flow.yaml" || { adb exec-out screencap -p > "99-$flow-stopped-here.png"; touch failed; }
 done
 adb logcat -b crash -d > crash.txt

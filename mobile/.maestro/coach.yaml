@@ -1,4 +1,4 @@
-# A coach takes attendance and writes a trial result. Runs after screens.yaml, on the same phone and server.
+# A coach sees the own profile, and a child the own card. Runs after screens.yaml, on the same phone and server.
 appId: com.spelthornecommunitytennis.app
 ---
 # Android needs a moment to close the app before its data is cleared, or it also closes the new start.
@@ -23,49 +23,23 @@ appId: com.spelthornecommunitytennis.app
     file: login.yaml
     env:
       WHO: rachel.stone@example.com
-      THERE: 'To finish.*'
+      THERE: 'Your details'
+- waitForAnimationToEnd
 - takeScreenshot: 31-coach
-- tapOn: 'To finish.*'
-- extendedWaitUntil: { visible: 'Junior Trial.*', timeout: 10000 }
-- tapOn: 'Junior Trial.*'
-- extendedWaitUntil: { visible: 'Hanna Kowalski.*', timeout: 20000 }
-- scrollUntilVisible: { element: 'Write result for Hanna', direction: DOWN }
+- tapOn: 'Change password'
+- extendedWaitUntil: { visible: 'Current password', timeout: 20000 }
 - waitForAnimationToEnd
-- takeScreenshot: 32-roster
-- tapOn: 'Write result for Hanna'
-- extendedWaitUntil: { visible: 'Fitness: 4.*', timeout: 20000 }
-- tapOn: 'Fitness: 4.*'
-- tapOn: 'Skill: 3.*'
-- tapOn: 'Coordination: 4.*'
-- scrollUntilVisible: { element: 'Learning ability: 4.*', direction: DOWN }
-- tapOn: 'Stamina: 3.*'
-- tapOn: 'Discipline: 5.*'
-- tapOn: 'Learning ability: 4.*'
-- waitForAnimationToEnd
-- takeScreenshot: 33-points
-- scrollUntilVisible: { element: 'Not approved', direction: DOWN }
-# iPhones read the example text of an empty long field together with its name.
-- tapOn: 'Remarks.*'
-- inputText: 'Hanna moves well and listens.'
-- waitForAnimationToEnd
-# Closes the keyboard, which covers the next answers: a tap on the empty edge of the page on an iPhone.
+- takeScreenshot: 32-password
+- launchApp:
+    stopApp: true
+- extendedWaitUntil: { visible: 'Your details', timeout: 60000 }
+- scrollUntilVisible: { element: 'Log out', direction: DOWN }
+- tapOn: 'Log out'
+- extendedWaitUntil: { visible: 'Create account', timeout: 20000 }
 - runFlow:
-    when: { platform: iOS }
-    commands:
-      - tapOn: { point: '3%,30%' }
-- runFlow:
-    when: { platform: Android }
-    commands:
-      - hideKeyboard
+    file: login.yaml
+    env:
+      WHO: PLY-000020
+      THERE: 'Emergency contact'
 - waitForAnimationToEnd
-- scrollUntilVisible: { element: 'Not approved', direction: DOWN }
-- tapOn: 'Approved'
-- scrollUntilVisible: { element: 'Improver', direction: DOWN }
-- tapOn: 'Improver'
-- scrollUntilVisible: { element: 'Save result', direction: DOWN }
-- waitForAnimationToEnd
-- takeScreenshot: 34-result
-- tapOn: 'Save result'
-- extendedWaitUntil: { visible: 'Result saved|Result for Hanna', timeout: 30000 }
-- waitForAnimationToEnd
-- takeScreenshot: 35-saved
+- takeScreenshot: 33-player

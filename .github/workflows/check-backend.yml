@@ -1,0 +1,55 @@
+name: Check the backend
+
+# Sets up the backend like on a new computer, on Linux and on Windows, with a real MongoDB: types, all tests,
+# the demo data, the build for a live server, and every page of the website and the Admin Panel's login.
+on:
+  push:
+    branches: [nodejs]
+    paths: ['backend/**', '.github/workflows/check-backend.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: check-backend-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  check:
+    # A private repository has limited free minutes, so there it only runs when started by hand.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash, working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - name: Start MongoDB on Linux
+        if: runner.os == 'Linux'
+        run: docker run -d -p 27017:27017 mongo:8
+      - name: Start MongoDB on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-Service MongoDB -StartupType Manual
+          Start-Service MongoDB
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Start it and open every page
+        run: |
+          npm start > server.log 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-all-errors -fsS http://localhost:8000/api/health
+          SITE_URL=http://localhost:8000 npx vitest run tests/pages.test.ts || { cat server.log; exit 1; }

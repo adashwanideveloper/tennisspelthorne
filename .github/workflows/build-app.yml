@@ -4,7 +4,7 @@ name: Build the app
 # How to install them: install_app_guide.md
 on:
   push:
-    branches: [main]
+    branches: [main, nodejs]
     paths: ['mobile/**', '!mobile/.maestro/**', '.github/workflows/build-app.yml']
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ on:
         type: string
 
 concurrency:
-  group: build-app
+  group: build-app-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -101,12 +101,15 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      # Each branch has its own page under "Releases".
+      TAG: ${{ github.ref_name == 'main' && 'test-app' || format('test-app-{0}', github.ref_name) }}
+      TITLE: ${{ github.ref_name == 'main' && 'Test app' || format('Test app ({0})', github.ref_name) }}
     steps:
       - uses: actions/download-artifact@v8
         with: { path: files, merge-multiple: true }
       - name: Put the files under Releases
         run: |
-          notes="Build ${{ github.run_number }}, $(date -u '+%-d %B %Y'). How to install: https://github.com/$GH_REPO/blob/main/install_app_guide.md"
-          gh release view test-app >/dev/null 2>&1 || gh release create test-app --prerelease --title "Test app" --notes "$notes" --target "$GITHUB_SHA"
-          gh release edit test-app --notes "$notes"
-          gh release upload test-app files/* --clobber
+          notes="Build ${{ github.run_number }}, $(date -u '+%-d %B %Y'). How to install: https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/install_app_guide.md"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --title "$TITLE" --notes "$notes" --target "$GITHUB_SHA"
+          gh release edit "$TAG" --notes "$notes"
+          gh release upload "$TAG" files/* --clobber

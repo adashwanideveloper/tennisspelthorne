@@ -47,58 +47,19 @@ appId: com.spelthornecommunitytennis.app
       THERE: 'Your players'
 - waitForAnimationToEnd
 - takeScreenshot: 06-home
-- tapOn: { text: 'Book', retryTapIfNoChange: true }
-- extendedWaitUntil: { visible: 'Find a session', timeout: 20000 }
-- tapOn: 'Leo'
-- extendedWaitUntil: { visible: 'Junior Trial.*', timeout: 20000 }
+- tapOn: 'Book a free trial'
+- extendedWaitUntil: { visible: 'Contact us', timeout: 20000 }
 - waitForAnimationToEnd
-- takeScreenshot: 07-book
-- tapOn: 'Filter'
-- runFlow:
-    when: { visible: 'Not Now' }
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil: { visible: 'Time of day', timeout: 10000 }
-- waitForAnimationToEnd
-- takeScreenshot: 08-filter
-- tapOn: 'Show .*'
-- waitForAnimationToEnd
-- tapOn: 'Junior Trial.*'
-- scrollUntilVisible: { element: 'Book for Leo', direction: DOWN }
-- takeScreenshot: 09-session
-- tapOn: 'Book for Leo'
-- extendedWaitUntil: { visible: 'Trial Booking ID', timeout: 30000 }
-- waitForAnimationToEnd
-- takeScreenshot: 10-ticket
-- scrollUntilVisible: { element: 'Cancel booking', direction: DOWN }
-- tapOn: 'Move to another date'
-- extendedWaitUntil: { visible: 'Junior Trial.*', timeout: 20000 }
-- tapOn: 'Junior Trial.*'
-- extendedWaitUntil: { visible: 'Move the booking\?', timeout: 10000 }
-- waitForAnimationToEnd
-- takeScreenshot: 11-move
-- tapOn: 'Move booking'
-- extendedWaitUntil: { visible: 'Trial Booking ID', timeout: 30000 }
+- takeScreenshot: 07-contact
 - launchApp:
     stopApp: true
 - extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
-- tapOn: { text: 'Messages.*', retryTapIfNoChange: true }
-- extendedWaitUntil: { visible: 'Trial booked for Leo.*', timeout: 20000 }
-- waitForAnimationToEnd
-- takeScreenshot: 12-messages
-- launchApp:
-    stopApp: true
-- extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
-- waitForAnimationToEnd
-- takeScreenshot: 13-home-booked
 - tapOn: { text: 'Membership', retryTapIfNoChange: true }
-- extendedWaitUntil: { visible: 'Membership of Mia Morgan.*', timeout: 20000 }
+- extendedWaitUntil: { visible: 'Choose the plan that fits your family.', timeout: 20000 }
+- tapOn: 'Pickleball Plan.*'
+- extendedWaitUntil: { visible: 'Choose Pickleball Plan', timeout: 10000 }
 - waitForAnimationToEnd
-- takeScreenshot: 14-membership
-- tapOn: 'Membership of Mia Morgan.*'
-- extendedWaitUntil: { visible: 'Training', timeout: 20000 }
-- waitForAnimationToEnd
-- takeScreenshot: 14b-member
+- takeScreenshot: 08-plans
 - launchApp:
     stopApp: true
 - extendedWaitUntil: { visible: 'Your players', timeout: 60000 }
@@ -154,3 +115,15 @@ appId: com.spelthornecommunitytennis.app
 - tapOn: 'Add child'
 - extendedWaitUntil: { visible: 'Zoe added', timeout: 30000 }
 - takeScreenshot: 21-added
+- extendedWaitUntil: { visible: 'Give Zoe a login.*', timeout: 20000 }
+- waitForAnimationToEnd
+- scrollUntilVisible: { element: 'Give Zoe a login.*', direction: DOWN }
+- tapOn: 'Give Zoe a login.*'
+- extendedWaitUntil: { visible: 'Switch on login', timeout: 20000 }
+- tapOn: 'Choose a password'
+- inputText: 'zoe-password'
+- waitForAnimationToEnd
+- takeScreenshot: 22-child-login
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Zoe can now log in', timeout: 30000 }
+- takeScreenshot: 23-login-on
