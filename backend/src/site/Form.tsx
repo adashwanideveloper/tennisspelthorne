@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useActionState, useContext, useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
+import { DateInput } from '@/shared/DateInput';
 import { problemWith } from '@/shared/validate';
 
 /** What the server says about a form that was sent. `values` are the answers, so nobody has to type them again. */
@@ -128,7 +129,7 @@ export function Input({ name, label, hint, optional, wrong, type = 'text', defau
   return (
     <div className="field">
       <label htmlFor={name}>{label}{optional && <> <span className="quiet">(optional)</span></>}</label>
-      {type === 'textarea' ? <textarea rows={3} {...props} /> : <input type={type} {...props} />}
+      {type === 'textarea' ? <textarea rows={3} {...props} /> : type === 'date' ? <DateInput {...props} /> : <input type={type} {...props} />}
       {hint && <p className="hint" id={`${name}-hint`}>{hint}</p>}
       <Wrong name={name} text={error} />
     </div>

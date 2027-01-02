@@ -2,6 +2,7 @@
 
 import { Copy, Ellipsis, X, type LucideIcon } from 'lucide-react';
 import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type SyntheticEvent, type TextareaHTMLAttributes, type ToggleEvent } from 'react';
+import { DateInput } from '@/shared/DateInput';
 import { initials } from '@/shared/format';
 import { problemWith } from '@/shared/validate';
 import { ApiError } from './api';
@@ -264,7 +265,8 @@ function Wrap({ id, label, hint, message, optional, children }: { id: string; la
 
 export function Input({ label, hint, error, optional, ...input }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const { id, message, props } = useField({ name: input.name, hint, error });
-  return <Wrap {...{ id, label, hint, message, optional }}><input autoComplete="off" required={!optional} {...input} {...props} /></Wrap>;
+  const Box = input.type === 'date' ? DateInput : 'input';
+  return <Wrap {...{ id, label, hint, message, optional }}><Box autoComplete="off" required={!optional} {...input} {...props} /></Wrap>;
 }
 
 export function TextArea({ label, hint, error, optional, ...input }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
