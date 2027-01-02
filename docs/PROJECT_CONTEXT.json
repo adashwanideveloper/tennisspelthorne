@@ -192,6 +192,10 @@
     {
       "date": "2027-01-02",
       "task": "Branch nodejs: Milestone 1 moved from Laravel to Next.js 16 with MongoDB. Website, Admin Panel and API in one project, seeder and set-up commands for a local MongoDB and Atlas, the same look (compared picture by picture from 320 px to desktop), the app works with both servers, new tests on Linux and Windows."
+    },
+    {
+      "date": "2027-01-02",
+      "task": "Check in the browsers of phones: website and Admin Panel in Safari's engine at phone and desktop size, in Chrome from 2023 and from today, and in the browser of a simulated iPhone and Android phone. Fixed: after logging out, Back showed the last Admin page again in Safari; postcodes broke over two lines; the menu of the website ended behind the browser's bar; phones that call their screen a pen had no hint in date fields and small buttons in the Admin Panel. The dashboard says that it counts active parents and players."
     }
   ]
 }
