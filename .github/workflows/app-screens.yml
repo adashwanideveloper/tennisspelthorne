@@ -1,10 +1,15 @@
 name: Test the app on simulated phones
 
 # Installs the newest test app from "Releases" on a simulated iPhone and Android phone, together with this backend
-# and its demo data, walks through the screens and puts the pictures under the release "app-screens-nodejs".
+# and its demo data, walks through the screens, opens the website and the Admin Panel in the phone's browser,
+# and puts the pictures under the release "app-screens-nodejs".
 # Start it by hand after "Build the app" has finished.
 on:
   workflow_dispatch:
+    inputs:
+      parts:
+        description: Files of mobile/.maestro to walk through
+        default: screens coach leaving browser
 
 concurrency:
   group: app-screens-${{ github.ref_name }}
@@ -14,6 +19,7 @@ permissions:
   contents: write
 
 env:
+  PARTS: ${{ inputs.parts }}
   GH_REPO: ${{ github.repository }}
   MAESTRO_CLI_NO_ANALYTICS: '1'
   MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
@@ -65,8 +71,8 @@ jobs:
           xcrun simctl status_bar "$phone" override --time 9:41 --batteryLevel 100 --batteryState charged
           xcrun simctl install "$phone" app/*.app
           mkdir screens && cd screens
-          for flow in screens coach leaving; do
-            maestro --device "$phone" test -e SERVER=localhost:8000 "../mobile/.maestro/$flow.yaml" || { xcrun simctl io "$phone" screenshot "99-$flow-stopped-here.png"; touch failed; }
+          for flow in $PARTS; do
+            maestro --device "$phone" test -e SERVER=localhost:8000 -e BROWSER=com.apple.mobilesafari "../mobile/.maestro/$flow.yaml" || { xcrun simctl io "$phone" screenshot "99-$flow-stopped-here.png"; touch failed; }
           done
       - name: Allow the Android emulator to use the processor's fast mode
         if: runner.os == 'Linux'

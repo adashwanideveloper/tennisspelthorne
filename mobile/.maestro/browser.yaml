@@ -1,0 +1,54 @@
+# The website and the Admin Panel in the browser of the phone. Runs after the other files, on the same phone and server.
+appId: ${BROWSER}
+---
+- launchApp
+- waitForAnimationToEnd
+# Chrome asks a few things the first time.
+- tapOn: { text: 'Use without an account|Accept.*', optional: true }
+- tapOn: { text: 'No thanks', optional: true }
+- openLink: http://${SERVER}/
+- extendedWaitUntil: { visible: 'Tennis for everyone.*', timeout: 90000 }
+- waitForAnimationToEnd
+- takeScreenshot: 60-website
+- tapOn: 'Menu'
+- extendedWaitUntil: { visible: 'About us', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 61-website-menu
+- openLink: http://${SERVER}/group-coaching
+- extendedWaitUntil: { visible: 'Group coaching', timeout: 60000 }
+- scrollUntilVisible: { element: 'Mobile number', direction: DOWN, timeout: 90000, optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: 62-website-free-session
+- openLink: http://${SERVER}/admin/login
+- extendedWaitUntil: { visible: 'Back to the website', timeout: 60000 }
+- waitForAnimationToEnd
+- takeScreenshot: 63-admin-login
+- tapOn: 'Email'
+- inputText: 'dev.ashwanitiwari@gmail.com'
+- tapOn: 'Password'
+- inputText: '123456789'
+- pressKey: Enter
+- extendedWaitUntil: { visible: 'Newest players|Not Now', timeout: 90000 }
+- tapOn: { text: 'Not Now', optional: true }
+- extendedWaitUntil: { visible: 'Newest players', timeout: 20000, optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: 64-admin-dashboard
+- tapOn: 'Open the menu'
+- extendedWaitUntil: { visible: 'Close the menu', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 65-admin-menu
+- openLink: http://${SERVER}/admin/players
+- extendedWaitUntil: { visible: 'Add player', timeout: 60000 }
+- waitForAnimationToEnd
+- takeScreenshot: 66-admin-players
+- tapOn: 'Add player'
+- extendedWaitUntil: { visible: 'Cancel', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 67-admin-form
+- scrollUntilVisible: { element: 'Date of birth', direction: DOWN, timeout: 60000, optional: true }
+- waitForAnimationToEnd
+- takeScreenshot: 68-admin-form-date
+- openLink: http://${SERVER}/admin/team
+- extendedWaitUntil: { visible: 'Front desk', timeout: 60000 }
+- waitForAnimationToEnd
+- takeScreenshot: 69-admin-team
