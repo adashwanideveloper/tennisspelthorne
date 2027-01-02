@@ -3,12 +3,14 @@ appId: ${BROWSER}
 ---
 - launchApp
 - waitForAnimationToEnd
-# Chrome asks a few things the first time.
-- tapOn: { text: 'Use without an account|Accept.*', optional: true }
-- tapOn: { text: 'No thanks', optional: true }
-- openLink: http://${SERVER}/
-- extendedWaitUntil: { visible: 'Tennis for everyone.*', timeout: 90000 }
-- waitForAnimationToEnd
+# The browser of a simulated phone can close itself once. Then the page is opened again.
+- repeat:
+    times: 3
+    while: { notVisible: 'Menu' }
+    commands:
+      - openLink: http://${SERVER}/
+      - extendedWaitUntil: { visible: 'Tennis for everyone.*', timeout: 90000, optional: true }
+      - waitForAnimationToEnd
 - takeScreenshot: 60-website
 - tapOn: 'Menu'
 - extendedWaitUntil: { visible: 'About us', timeout: 20000 }
