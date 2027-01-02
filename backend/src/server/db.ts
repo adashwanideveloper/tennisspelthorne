@@ -10,8 +10,12 @@ export class DatabaseProblem extends Error {}
 /** Opens the connection to MongoDB once and keeps it, also when Next.js loads the code again while developing. */
 export function connect() {
   const { uri, name } = env.database;
-  const open = () =>
-    mongoose.connect(uri, {
+  const open = async () => {
+    // 38 letters are the limit of a free database in Atlas.
+    if (!/^(?!(admin|local|config)$)[\w-]{1,38}$/i.test(name)) {
+      throw new DatabaseProblem(`MONGODB_DB in ${SETTINGS} cannot be "${name}". Use only letters, numbers, - and _ (at most 38), for example spelthorne. The names admin, local and config belong to MongoDB itself.`);
+    }
+    return mongoose.connect(uri, {
       dbName: name,
       // Collections and indexes are made by `npm run setup`, not by the first visitor.
       autoIndex: false,
@@ -19,6 +23,7 @@ export function connect() {
       promoteBuffers: true,
       serverSelectionTimeoutMS: isAtlas(uri) ? 15_000 : 6000,
     });
+  };
 
   kept.database ??= open()
     .catch((error) => {
@@ -74,6 +79,7 @@ export function databaseProblem(error: unknown): string | null {
       ? 'Atlas did not answer. Most of the time your internet address is not allowed yet, or it has changed: in Atlas open Security > Database & Network Access > IP Access List > Add IP Address, add your current address, wait a minute and try again. A free cluster that nobody used for 30 days is paused: open Clusters and press Resume.'
       : `MongoDB is not running at ${env.database.uri}. Start MongoDB on this computer (Windows: open "Services" and start "MongoDB Server"), or put the address of your Atlas database into ${SETTINGS}. MongoDB Compass alone is only a viewer, it does not run a database.`;
   }
+  if (code === 13297) return `MongoDB already has the database "${env.database.name}", written with other capital letters. Write it in MONGODB_DB in ${SETTINGS} exactly as you see it in Compass.`;
   if (name === 'MongoParseError' || /Invalid scheme|Invalid connection string/i.test(message)) return `MONGODB_URI in ${SETTINGS} is not a MongoDB address (${message}).`;
   return null;
 }

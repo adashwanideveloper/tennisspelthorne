@@ -71,6 +71,18 @@ test('problems with the database are explained in plain words', () => {
   expect(withUri('mongodb://127.0.0.1:27017', new TypeError('x is undefined'))).toBeNull();
 });
 
+test('a name that MongoDB does not allow for a database is refused with an explanation', async () => {
+  const { MONGODB_DB } = process.env;
+  await disconnect();
+  for (const name of ['Tennis Club', 'tennis.club', 'admin', 'Local', 'x'.repeat(39)]) {
+    process.env.MONGODB_DB = name;
+    await expect(connect()).rejects.toThrow(`cannot be "${name}"`);
+  }
+  process.env.MONGODB_DB = MONGODB_DB;
+  await connect();
+  expect(await User.countDocuments()).toBe(0);
+});
+
 test('an address of Atlas that the own network does not know is looked up at a public server', async () => {
   await disconnect();
   const own = dns.getServers();

@@ -267,7 +267,7 @@ Settings and passwords live in two files on your own computer. Git ignores them,
 | File | Setting | What to put there |
 | --- | --- | --- |
 | `backend/.env.local` | `MONGODB_URI` | The address of MongoDB: your computer or Atlas |
-| | `MONGODB_DB` | The name of the database, `spelthorne` |
+| | `MONGODB_DB` | The name of the database, `spelthorne`. Only letters, numbers, `-` and `_` |
 | | `APP_ENV` | `local`, or `production` on the live server: no demo people |
 | | `APP_URL` | The address of the website, for the links in emails |
 | | `APP_SECRET` | Protects codes, photo links and medical details. `npm run setup` fills it in. Keep it |
