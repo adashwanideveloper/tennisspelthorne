@@ -30,10 +30,12 @@ export function model<T>(name: string, collection: string, schema: Schema<T>): M
 
 /** Makes the collections and indexes that are missing, and brings changed indexes up to date. */
 export async function prepareDatabase() {
-  for (const each of Object.values(mongoose.models)) {
-    await each.createCollection();
-    await each.syncIndexes();
-  }
+  await Promise.all(
+    Object.values(mongoose.models).map(async (each) => {
+      await each.createCollection();
+      await each.syncIndexes();
+    }),
+  );
 }
 
 /** Says in plain words why the database cannot be used. Null for any other kind of error. */
@@ -44,14 +46,14 @@ export function databaseProblem(error: unknown): string | null {
 
   if (/<db_password>|<password>/.test(env.database.uri)) return `MONGODB_URI in ${SETTINGS} still contains <db_password>. Put the password of your database user there, without the < and >.`;
   if (/auth/i.test(message) || code === 8000 || code === 18) {
-    return 'The user name or the password in MONGODB_URI is not right. In Atlas this is the database user (Database Access), not your Atlas login. Characters such as @ : / # in the password must be written as %40 %3A %2F %23.';
+    return 'The user name or the password in MONGODB_URI is not right. In Atlas this is the user under Security > Database & Network Access > Database Users, not your Atlas login. A password with only letters and numbers is the easiest: characters such as @ : / # must be written as %40 %3A %2F %23.';
   }
   if (/querySrv|ENOTFOUND|EAI_AGAIN|ETIMEOUT/.test(message)) {
     return 'The address in MONGODB_URI was not found. Check the spelling and your internet connection. If it is right and still fails, your network does not pass on this kind of address: in Atlas choose Connect > Drivers and an older driver version, which gives an address that starts with mongodb:// instead of mongodb+srv://.';
   }
   if (name === 'MongooseServerSelectionError' || name === 'MongoServerSelectionError' || /ECONNREFUSED|timed out/i.test(message)) {
     return isAtlas
-      ? 'Atlas did not answer. Most of the time the address of your internet connection is not allowed yet: in Atlas open Network Access > Add IP Address > Add Current IP Address, wait a minute and try again.'
+      ? 'Atlas did not answer. Most of the time your internet address is not allowed yet, or it has changed: in Atlas open Security > Database & Network Access > IP Access List > Add IP Address, add your current address, wait a minute and try again. A free cluster that nobody used for 30 days is paused: open Clusters and press Resume.'
       : `MongoDB is not running at ${env.database.uri}. Start MongoDB on this computer (Windows: open "Services" and start "MongoDB Server"), or put the address of your Atlas database into ${SETTINGS}. MongoDB Compass alone is only a viewer, it does not run a database.`;
   }
   if (name === 'MongoParseError' || /Invalid scheme|Invalid connection string/i.test(message)) return `MONGODB_URI in ${SETTINGS} is not a MongoDB address (${message}).`;

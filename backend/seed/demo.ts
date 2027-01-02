@@ -63,24 +63,25 @@ export async function seedDemo() {
   const { DEMO_PASSWORD = 'password', DEMO_ADMIN_EMAIL = 'dev.ashwanitiwari@gmail.com', DEMO_ADMIN_PASSWORD = '123456789' } = process.env;
   const password = await hashPassword(DEMO_PASSWORD);
   const now = new Date();
-  const missing = async (email: string) => !(await User.exists({ email }));
+  const people = new Map((await User.find({}, 'email').lean()).map(({ _id, email }) => [email, _id]));
+  const missing = (email: string) => !people.has(email);
 
-  if (await missing(DEMO_ADMIN_EMAIL.toLowerCase())) {
+  if (missing(DEMO_ADMIN_EMAIL.toLowerCase())) {
     await User.create({ role: 'admin', staff_role_id: (await fullRole())._id, first_name: 'Demo', last_name: 'Admin', email: DEMO_ADMIN_EMAIL.toLowerCase(), password: await hashPassword(DEMO_ADMIN_PASSWORD), email_verified_at: now });
   }
 
   for (const [name, access, first_name, last_name] of TEAM) {
     const role = (await StaffRole.findOne({ name }).lean()) ?? (await StaffRole.create({ name, access }));
     const email = emailOf(first_name, last_name);
-    if (await missing(email)) await User.create({ role: 'admin', staff_role_id: role._id, first_name, last_name, email, password, email_verified_at: now });
+    if (missing(email)) await User.create({ role: 'admin', staff_role_id: role._id, first_name, last_name, email, password, email_verified_at: now });
   }
 
   for (const [index, [first_name, last_name, qualification, bio]] of COACHES.entries()) {
     const email = emailOf(first_name, last_name);
-    if (await missing(email)) await User.create({ role: 'coach', first_name, last_name, email, mobile: mobile(800 + index), qualification, bio, password, email_verified_at: now });
+    if (missing(email)) await User.create({ role: 'coach', first_name, last_name, email, mobile: mobile(800 + index), qualification, bio, password, email_verified_at: now });
   }
 
-  const [sports, locations, terms_version] = await Promise.all([Sport.find().sort({ _id: 1 }).lean(), Location.find().sort({ _id: 1 }).lean(), termsVersion()]);
+  const [sports, locations, terms_version, players] = await Promise.all([Sport.find().sort({ _id: 1 }).lean(), Location.find().sort({ _id: 1 }).lean(), termsVersion(), Player.find({}, 'parent_id first_name').lean()]);
 
   // The oldest family first, so the ID numbers follow the joining dates.
   for (const [index, [first_name, last_name, daysAgo, town, postcode, children]] of [...FAMILIES.entries()].reverse()) {
@@ -88,19 +89,21 @@ export async function seedDemo() {
     const created_at = new Date(now.getTime() - daysAgo * DAY);
     created_at.setUTCHours(8 + index, 12, 0, 0);
 
-    const parent =
-      (await User.findOne({ email }).lean()) ??
-      (await User.create({
-        role: 'parent', first_name, last_name, email, mobile: mobile(100 + index), password, created_at,
-        email_verified_at: created_at, terms_accepted_at: created_at, terms_version,
-        address_line_1: `${index + 10} Example Street`, town, county: 'Surrey', postcode,
-        is_active: last_name !== 'Walsh',
-      }));
+    const parent_id =
+      people.get(email) ??
+      (
+        await User.create({
+          role: 'parent', first_name, last_name, email, mobile: mobile(100 + index), password, created_at,
+          email_verified_at: created_at, terms_accepted_at: created_at, terms_version,
+          address_line_1: `${index + 10} Example Street`, town, county: 'Surrey', postcode,
+          is_active: last_name !== 'Walsh',
+        })
+      )._id;
 
     for (const [position, [name, months, gender, location, experience]] of children.entries()) {
-      if (await Player.exists({ parent_id: parent._id, first_name: name })) continue;
+      if (players.some((player) => player.parent_id === parent_id && player.first_name === name)) continue;
       await Player.create({
-        parent_id: parent._id, first_name: name, last_name,
+        parent_id, first_name: name, last_name,
         date_of_birth: bornBefore(months, index), gender, experience,
         // Children under eight play mini tennis.
         sport_id: (sports[months < 96 ? 1 : 0] ?? sports[0])._id, location_id: (locations[location] ?? locations[0])._id,
@@ -114,7 +117,7 @@ export async function seedDemo() {
   }
 
   // Added by the club and never logged in.
-  if (await missing('billie.ford@example.com')) {
+  if (missing('billie.ford@example.com')) {
     await User.create({ role: 'parent', first_name: 'Billie', last_name: 'Ford', email: 'billie.ford@example.com', mobile: mobile(150), town: 'Ashford' });
   }
 

@@ -63,8 +63,8 @@ test('problems with the database are explained in plain words', () => {
   };
   const atlas = 'mongodb+srv://club:secret@cluster0.abcde.mongodb.net';
   expect(withUri('mongodb://127.0.0.1:27017', { name: 'MongooseServerSelectionError', message: 'connect ECONNREFUSED 127.0.0.1:27017' })).toContain('MongoDB is not running');
-  expect(withUri(atlas, { name: 'MongooseServerSelectionError', message: 'Could not connect to any servers' })).toContain('Network Access');
-  expect(withUri(atlas, { message: 'bad auth : Authentication failed.', code: 8000 })).toContain('Database Access');
+  expect(withUri(atlas, { name: 'MongooseServerSelectionError', message: 'Could not connect to any servers' })).toContain('IP Access List');
+  expect(withUri(atlas, { message: 'bad auth : Authentication failed.', code: 8000 })).toContain('Database Users');
   expect(withUri(atlas.replace('secret', '<db_password>'), { message: 'anything' })).toContain('<db_password>');
   expect(withUri(atlas, { message: 'querySrv ENOTFOUND _mongodb._tcp.cluster0.abcde.mongodb.net' })).toContain('internet connection');
   expect(withUri('mongodb://127.0.0.1:27017', new TypeError('x is undefined'))).toBeNull();

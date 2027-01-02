@@ -44,26 +44,27 @@ const PLANS: [name: string, pence: number, sessions: number | null, description:
 ];
 
 export async function seedClub() {
-  for (const slug of PAGE_SLUGS) {
-    if (await Page.exists({ _id: slug })) continue;
-    const body = await readFile(new URL(`../content/${slug}.txt`, import.meta.url), 'utf8');
-    await Page.create({ _id: slug, title: PAGES[slug], body: body.trim() });
-  }
+  await Promise.all([...PAGE_SLUGS.map(addPage), ...Object.entries(SETTINGS).map(([name, value]) => addSetting(name, value)), addLists(), addPlans(), fullRole()]);
+}
 
-  for (const [_id, value] of Object.entries(SETTINGS)) {
-    await Setting.updateOne({ _id }, { $setOnInsert: { value } }, { upsert: true });
-  }
+async function addPage(slug: PageSlug) {
+  if (await Page.exists({ _id: slug })) return;
+  const body = await readFile(new URL(`../content/${slug}.txt`, import.meta.url), 'utf8');
+  await Page.create({ _id: slug, title: PAGES[slug], body: body.trim() });
+}
 
+const addSetting = (_id: string, value: string) => Setting.updateOne({ _id }, { $setOnInsert: { value } }, { upsert: true });
+
+async function addLists() {
   if (!(await Sport.exists({}))) for (const name of SPORTS) await Sport.create({ name });
   if (!(await Location.exists({}))) for (const [name, address] of LOCATIONS) await Location.create({ name, address });
+}
 
-  if (!(await Plan.exists({}))) {
-    for (const [name, price_pence, session_limit, description, features] of PLANS) {
-      await addPlan({ name, price_pence, session_limit, description, features, billing_type: 'monthly', validity_count: 1, validity_unit: 'month' });
-    }
+async function addPlans() {
+  if (await Plan.exists({})) return;
+  for (const [name, price_pence, session_limit, description, features] of PLANS) {
+    await addPlan({ name, price_pence, session_limit, description, features, billing_type: 'monthly', validity_count: 1, validity_unit: 'month' });
   }
-
-  await fullRole();
 }
 
 /** The one role of the Admin Panel with access to everything. */

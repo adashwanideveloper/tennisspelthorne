@@ -40,10 +40,16 @@ export const isLocal = () => placeOf(env.database.uri).split(',').every((host) =
 /** Makes the collections and indexes and fills in what is missing. Shows what is in the database afterwards. */
 export async function fill() {
   const before = await countAll();
+  console.log('Making the collections and indexes ...');
   await prepareDatabase();
+  console.log('Adding the texts, plans, sports and locations ...');
   await seedClub();
-  if (env.production) console.log('\nAPP_ENV is production, so no demo people are added.');
-  else await seedDemo();
+  if (env.production) {
+    console.log('APP_ENV is production, so no demo people are added.');
+  } else {
+    console.log('Adding the demo people ...');
+    await seedDemo();
+  }
 
   const after = await countAll();
   console.log('\nIn the database now:');

@@ -9,7 +9,8 @@ await run(async () => {
     console.log(`\nThis deletes EVERYTHING in the database "${name}". It cannot be undone.`);
     if ((await ask(`Type ${name} to go on: `)) !== name) throw new Stop('Nothing was deleted.');
   }
-  await mongoose.connection.db!.dropDatabase();
+  // One by one, because in Atlas a user with "Read and write" may not delete a whole database.
+  for (const collection of await mongoose.connection.db!.collections()) await collection.drop();
   await fill();
   showLogins();
 });
