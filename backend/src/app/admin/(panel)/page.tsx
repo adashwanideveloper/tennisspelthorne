@@ -19,8 +19,8 @@ export default function DashboardPage() {
   const switchedOff = (number: number) => (number ? `${number} switched off` : 'None switched off');
 
   const numbers = [
-    people && { label: 'Parents', value: people.parents.active, note: `${people.parents.new_this_month} joined this month`, href: '/admin/parents' },
-    people && { label: 'Players', value: people.players.active, note: `${people.players.new_this_month} added this month`, href: '/admin/players' },
+    people && { label: 'Active parents', value: people.parents.active, note: `${people.parents.new_this_month} joined this month`, href: '/admin/parents' },
+    people && { label: 'Active players', value: people.players.active, note: `${people.players.new_this_month} added this month`, href: '/admin/players' },
     coaches && { label: 'Coaches', value: coaches.active, note: switchedOff(coaches.inactive), href: '/admin/coaches' },
     plans && { label: 'Plans on sale', value: plans.active, note: switchedOff(plans.inactive), href: '/admin/plans' },
   ].filter((item) => !!item);
