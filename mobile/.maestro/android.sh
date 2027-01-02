@@ -15,13 +15,10 @@ for try in 1 2 3 4 5 6; do copy_libraries && copied=1 && break; sleep 5; done
 [ -n "$copied" ] || { echo 'The libraries could not be copied to the emulator.'; exit 1; }
 # On GitHub's slow computers Android's own home screen can hang, and its message then covers the app. Real crashes still land in crash.txt.
 adb shell settings put global hide_error_dialogs 1
-# Chrome without its first questions, and without the graphics mode that makes it close itself on an emulator.
-adb shell am set-debug-app --persistent com.android.chrome
-adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Vulkan' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line"
 mkdir screens && cd screens
 # An emulator reaches the computer it runs on at 10.0.2.2.
-for flow in $PARTS; do
-  maestro test -e SERVER=10.0.2.2:8000 -e BROWSER=com.android.chrome "../mobile/.maestro/$flow.yaml" || { adb exec-out screencap -p > "99-$flow-stopped-here.png"; touch failed; }
+for part in ${PARTS/safari/}; do
+  maestro test -e SERVER=10.0.2.2:8000 "../mobile/.maestro/$part.yaml" || { adb exec-out screencap -p > "99-$part-stopped-here.png"; touch failed; }
 done
 adb logcat -b crash -d > crash.txt
 grep -q spelthorne crash.txt && touch failed

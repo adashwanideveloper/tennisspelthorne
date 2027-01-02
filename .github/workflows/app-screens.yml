@@ -1,15 +1,15 @@
 name: Test the app on simulated phones
 
 # Installs the newest test app from "Releases" on a simulated iPhone and Android phone, together with this backend
-# and its demo data, walks through the screens, opens the website and the Admin Panel in the phone's browser,
+# and its demo data, walks through the screens, opens the website and the Admin Panel in the iPhone's Safari,
 # and puts the pictures under the release "app-screens-nodejs".
 # Start it by hand after "Build the app" has finished.
 on:
   workflow_dispatch:
     inputs:
       parts:
-        description: Files of mobile/.maestro to walk through
-        default: screens coach leaving browser
+        description: Files of mobile/.maestro to walk through (safari only runs on the iPhone)
+        default: screens coach leaving safari
 
 concurrency:
   group: app-screens-${{ github.ref_name }}
@@ -71,8 +71,13 @@ jobs:
           xcrun simctl status_bar "$phone" override --time 9:41 --batteryLevel 100 --batteryState charged
           xcrun simctl install "$phone" app/*.app
           mkdir screens && cd screens
-          for flow in $PARTS; do
-            maestro --device "$phone" test -e SERVER=localhost:8000 -e BROWSER=com.apple.mobilesafari "../mobile/.maestro/$flow.yaml" || { xcrun simctl io "$phone" screenshot "99-$flow-stopped-here.png"; touch failed; }
+          sudo safaridriver --enable
+          # A tool that crashed can wait for ever, so each part has 20 minutes.
+          limited() { perl -e 'alarm shift; exec @ARGV' 1200 "$@"; }
+          for part in $PARTS; do
+            if [ "$part" = safari ]; then limited node ../mobile/.maestro/safari.mjs "$phone"
+            else limited maestro --device "$phone" test -e SERVER=localhost:8000 "../mobile/.maestro/$part.yaml"
+            fi || { xcrun simctl io "$phone" screenshot "99-$part-stopped-here.png"; touch failed; }
           done
       - name: Allow the Android emulator to use the processor's fast mode
         if: runner.os == 'Linux'
