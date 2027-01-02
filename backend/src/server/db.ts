@@ -13,7 +13,7 @@ export function connect() {
   kept.database ??= mongoose.connect(uri, { dbName: name, autoIndex: false, autoCreate: false, promoteBuffers: true, serverSelectionTimeoutMS: 6000 }).catch((error) => {
     kept.database = undefined;
     const problem = databaseProblem(error);
-    throw problem ? new DatabaseProblem(problem, { cause: error }) : error;
+    throw problem ? new DatabaseProblem(problem, { cause: String(error) }) : error;
   });
   return kept.database;
 }
