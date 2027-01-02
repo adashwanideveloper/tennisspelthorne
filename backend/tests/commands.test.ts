@@ -2,21 +2,22 @@ import { expect, test, vi } from 'vitest';
 import mongoose from 'mongoose';
 import { today } from '@/shared/format';
 import { databaseProblem, prepareDatabase } from '@/server/db';
-import { Page, Plan, Player, User } from '@/server/models';
+import { Order, Page, Plan, Player, User } from '@/server/models';
 import { fill, isLocal } from '../scripts/tools';
 import { travel } from './club';
 
 test('filling the database twice adds nothing twice and keeps every change', async () => {
   const log = vi.spyOn(console, 'log').mockImplementation(() => {});
   await fill();
-  const counts = { users: await User.countDocuments(), players: await Player.countDocuments(), plans: await Plan.countDocuments() };
-  expect(counts).toEqual({ users: 20, players: 21, plans: 5 });
+  const count = async () => ({ users: await User.countDocuments(), players: await Player.countDocuments(), plans: await Plan.countDocuments(), orders: await Order.countDocuments() });
+  const counts = { users: 20, players: 21, plans: 5, orders: 2 };
+  expect(await count()).toEqual(counts);
   expect(await Player.findOne({ code: 'PLY-000020' }).lean()).toMatchObject({ first_name: 'Mia', last_name: 'Morgan' });
 
   await Page.updateOne({ _id: 'about' }, { body: 'Our own text' });
   await Plan.updateOne({ slug: 'adult-plan' }, { price_pence: 5000 });
   await fill();
-  expect({ users: await User.countDocuments(), players: await Player.countDocuments(), plans: await Plan.countDocuments() }).toEqual(counts);
+  expect(await count()).toEqual(counts);
   expect((await Page.findById('about').lean())?.body).toBe('Our own text');
   expect((await Plan.findOne({ slug: 'adult-plan' }).lean())?.price_pence).toBe(5000);
   expect(log.mock.calls.flat().join('\n')).toMatch(/players\s+21 {3}21 added/);

@@ -3,8 +3,8 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { CLUB } from '@/brand';
+import { problemWith } from '@/shared/validate';
 import { api, type ApiError } from './api';
-import { problemWith } from './validate';
 
 export function LoginForm() {
   const [busy, setBusy] = useState(false);

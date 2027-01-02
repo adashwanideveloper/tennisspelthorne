@@ -4,7 +4,7 @@ import type { Section } from '@/shared/sections';
 import type { Dashboard } from '@/shared/types';
 import { may } from '@/server/auth';
 import { admin } from '@/server/http';
-import { Plan, Player, SessionRequest, User } from '@/server/models';
+import { Order, Plan, Player, SessionRequest, User } from '@/server/models';
 import { adminPlayerViews } from '@/server/views';
 
 const AGES: [label: string, from: number, to: number][] = [['Under 7', 0, 6], ['7 to 9', 7, 9], ['10 to 12', 10, 12], ['13 to 17', 13, 17], ['18 and over', 18, 200]];
@@ -12,13 +12,14 @@ const AGES: [label: string, from: number, to: number][] = [['Under 7', 0, 6], ['
 /** The numbers of the club today. Every part needs its own section, so null means: not for this role. */
 export const GET = admin('everybody', async ({ account }) => {
   const only = <T>(section: Section, facts: () => Promise<T>) => (may(account, section) ? facts() : null);
-  const [people, coaches, plans, new_requests] = await Promise.all([
+  const [people, coaches, plans, new_requests, orders_to_pay] = await Promise.all([
     only('people', peopleNumbers),
     only('coaches', () => onAndOff(User, { role: 'coach' })),
     only('plans', () => onAndOff(Plan, {})),
     only('requests', () => SessionRequest.countDocuments({ status: 'new' })),
+    only('orders', () => Order.countDocuments({ status: 'requested' })),
   ]);
-  const data: Dashboard = { people, coaches, plans, new_requests };
+  const data: Dashboard = { people, coaches, plans, new_requests, orders_to_pay };
   return { data };
 });
 

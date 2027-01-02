@@ -3,8 +3,8 @@
 import { Copy, Ellipsis, X, type LucideIcon } from 'lucide-react';
 import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type SyntheticEvent, type TextareaHTMLAttributes, type ToggleEvent } from 'react';
 import { initials } from '@/shared/format';
+import { problemWith } from '@/shared/validate';
 import { ApiError } from './api';
-import { problemWith } from './validate';
 
 const SURFACES = ['pass-blue', 'pass-lime', 'pass-navy'];
 
@@ -14,8 +14,8 @@ export function Avatar({ name, id, photo, size = '' }: { name: string; id: numbe
   return photo ? <img className={className} src={photo} alt="" /> : <span className={className} aria-hidden="true">{initials(name)}</span>;
 }
 
-const OFF = ['Deactivated', 'Switched off', 'Closed'];
-const WAITING = ['Not verified', 'New'];
+const OFF = ['Deactivated', 'Switched off', 'Closed', 'Cancelled'];
+const WAITING = ['Not verified', 'New', 'Payment to arrange'];
 
 export function Status({ text }: { text: string }) {
   const tone = OFF.includes(text) ? 'off' : WAITING.includes(text) ? 'wait' : 'on';

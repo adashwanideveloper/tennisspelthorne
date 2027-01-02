@@ -8,7 +8,7 @@ import { guest, loginAs, makeParent, routes, withCookie, wrong } from './club';
 
 /** What a role needs for each part of the API. A new Admin route without a line here fails the first test. */
 const NEEDS: Record<string, Section | 'everybody' | 'full'> = {
-  parents: 'people', players: 'people', coaches: 'coaches', plans: 'plans', 'session-requests': 'requests', content: 'content', sports: 'lists', locations: 'lists',
+  parents: 'people', players: 'people', coaches: 'coaches', plans: 'plans', orders: 'orders', 'session-requests': 'requests', content: 'content', sports: 'lists', locations: 'lists',
   team: 'full', roles: 'full',
   logout: 'everybody', password: 'everybody', dashboard: 'everybody', choices: 'everybody',
 };
@@ -65,7 +65,7 @@ describe('access', () => {
 
   test('a user without a role sees an empty dashboard and nothing else', async () => {
     const lost = await loginAs(await makeParent({ role: 'admin' }));
-    expect((await lost.get('/api/admin/dashboard')).json.data).toEqual({ people: null, coaches: null, plans: null, new_requests: null });
+    expect((await lost.get('/api/admin/dashboard')).json.data).toEqual({ people: null, coaches: null, plans: null, new_requests: null, orders_to_pay: null });
     expect((await lost.get('/api/admin/parents')).status).toBe(403);
   });
 });

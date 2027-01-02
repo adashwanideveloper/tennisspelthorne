@@ -12,6 +12,12 @@ export const moment = (iso: string) => `${date(iso)}, ${new Date(iso).toLocaleTi
 export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE });
 /** The same day some years earlier. */
 export const yearsBefore = (day: string, years: number) => `${String(Number(day.slice(0, 4)) - years).padStart(4, '0')}${day.slice(4)}`;
+/** The same day some months later, or the last day of a shorter month. */
+export function monthsAfter(day: string, months: number) {
+  const [year, month, date] = day.split('-').map(Number);
+  const last = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(date, last))).toISOString().slice(0, 10);
+}
 export const ageOn = (day: string, birth: string) => Number(day.slice(0, 4)) - Number(birth.slice(0, 4)) - (day.slice(5) < birth.slice(5) ? 1 : 0);
 
 /** The moment when a day starts at the club, in summer and in winter time. */

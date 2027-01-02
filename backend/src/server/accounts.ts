@@ -5,7 +5,7 @@ import { hashPassword } from './crypto';
 import { forgetCodes } from './codes';
 import { Refused } from './errors';
 import { appLink, sendMail, tryToSendMail } from './mail';
-import { Location, Page, Photo, Player, SessionRequest, Sport, Token, User } from './models';
+import { Location, Order, Page, Photo, Player, SessionRequest, Sport, Token, User } from './models';
 import type { person, player } from './rules';
 
 /** Making accounts, switching them on and off, and deleting them. Used by the app, the Admin Panel and the website. */
@@ -111,6 +111,7 @@ export async function deleteFamily(parent: Pick<User, '_id' | 'email' | 'pending
   const children = await Player.distinct('_id', { parent_id: parent._id });
   await Photo.deleteMany({ _id: { $in: children } });
   await SessionRequest.deleteMany({ email: parent.email });
+  await Order.deleteMany({ email: parent.email });
   await forgetCodes([parent.email, parent.pending_email].filter((email) => typeof email === 'string'));
   await Player.deleteMany({ parent_id: parent._id });
   await User.deleteOne({ _id: parent._id });

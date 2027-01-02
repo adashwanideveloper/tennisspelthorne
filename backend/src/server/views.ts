@@ -1,7 +1,8 @@
 import { ageOn, today } from '@/shared/format';
-import { STAGES, type AdminPlayer, type Coach, type ListItem, type Named, type Parent, type Plan as PlanAnswer, type Player as PlayerAnswer, type Role, type SessionRequest as RequestAnswer, type StaffMember } from '@/shared/types';
+import { STAGES, type AdminPlayer, type Coach, type ListItem, type Named, type Order as OrderAnswer, type OrderDetail, type Parent, type Plan as PlanAnswer, type Player as PlayerAnswer, type Role, type SessionRequest as RequestAnswer, type StaffMember } from '@/shared/types';
 import { accessOf, type Account } from './auth';
-import { Location, Sport, User, type ListEntry, type Plan, type Player, type SessionRequest, type StaffRole } from './models';
+import { unlock } from './crypto';
+import { Location, Sport, User, type ListEntry, type Order, type Plan, type Player, type SessionRequest, type StaffRole } from './models';
 import { nameOf } from './people';
 import { photoLink } from './photos';
 
@@ -150,6 +151,35 @@ export const requestView = (entry: SessionRequest): RequestAnswer => ({
   status: entry.status,
   notes: entry.notes ?? null,
   created_at: entry.created_at.toISOString(),
+});
+
+export const orderView = (order: Order): OrderAnswer => ({
+  id: order._id,
+  code: order.code,
+  name: nameOf(order),
+  email: order.email,
+  phone: order.phone,
+  plan_name: order.plan_name,
+  price_pence: order.price_pence,
+  billing_type: order.billing_type,
+  starts_on: order.starts_on,
+  status: order.status,
+  created_at: order.created_at.toISOString(),
+});
+
+export const orderDetail = (order: Order): OrderDetail => ({
+  ...orderView(order),
+  date_of_birth: order.date_of_birth,
+  gender: order.gender,
+  school_year: order.school_year ?? null,
+  guardian_name: order.guardian_name ?? null,
+  home_phone: order.home_phone ?? null,
+  emergency_name: order.emergency_name,
+  emergency_phone: order.emergency_phone,
+  medical: unlock(order.medical),
+  photo_consent: order.photo_consent,
+  marketing_consent: order.marketing_consent,
+  lta_registration: order.lta_registration,
 });
 
 /** A user of the Admin Panel in the list "Team and roles". */

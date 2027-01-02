@@ -21,7 +21,14 @@ export const MENU: Group[] = [
       { href: '/admin/coaches', label: 'Coaches', section: 'coaches' },
     ],
   },
-  { label: 'Membership plans', icon: IdCard, href: '/admin/plans', section: 'plans' },
+  {
+    label: 'Memberships',
+    icon: IdCard,
+    items: [
+      { href: '/admin/plans', label: 'Plans', section: 'plans' },
+      { href: '/admin/orders', label: 'Sold on the website', section: 'orders' },
+    ],
+  },
   {
     label: 'Website and app',
     icon: Globe,

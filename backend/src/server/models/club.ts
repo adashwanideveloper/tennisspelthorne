@@ -1,8 +1,8 @@
 import { Schema } from 'mongoose';
-import { BILLING_TYPES, REQUEST_STATUSES, VALIDITY_UNITS, type BillingType, type RequestStatus, type ValidityUnit } from '@/shared/types';
+import { BILLING_TYPES, VALIDITY_UNITS, type BillingType, type ValidityUnit } from '@/shared/types';
 import type { RoleAccess } from '@/shared/sections';
 import { model } from '../db';
-import { codeOf, numbered, times } from './counter';
+import { numbered, times } from './counter';
 
 /** "tennis" and "Tennis" count as the same name. */
 export const ANY_CASE = { locale: 'en', strength: 2 } as const;
@@ -108,47 +108,3 @@ const roles = new Schema<StaffRole>(
 ).index({ name: 1 }, uniqueName);
 
 export const StaffRole = model<StaffRole>('StaffRole', 'staff_roles', numbered(roles, 'staff_roles'));
-
-/** Someone who asked for a free session on the website. */
-export interface SessionRequest {
-  _id: number;
-  /** FRE-000001 */
-  code: string;
-  programme: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  experience: string;
-  /** "Mondays, Fridays" */
-  days: string;
-  message?: string | null;
-  heard_from?: string | null;
-  status: RequestStatus;
-  notes?: string | null;
-  created_at: Date;
-  updated_at: Date;
-}
-
-const requests = new Schema<SessionRequest>(
-  {
-    _id: Number,
-    code: String,
-    programme: { type: String, required: true },
-    first_name: { type: String, required: true },
-    last_name: { type: String, required: true },
-    email: { type: String, required: true },
-    phone: { type: String, required: true },
-    experience: { type: String, required: true },
-    days: { type: String, required: true },
-    message: String,
-    heard_from: String,
-    status: { type: String, enum: REQUEST_STATUSES, default: 'new' },
-    notes: String,
-  },
-  { timestamps: times, versionKey: false },
-)
-  .index({ code: 1 }, { unique: true })
-  .index({ status: 1 });
-
-export const SessionRequest = model<SessionRequest>('SessionRequest', 'session_requests', numbered(requests, 'session_requests', ({ _id }) => codeOf('FRE', _id)));

@@ -1,9 +1,9 @@
 import { today, yearsBefore } from '@/shared/format';
 import type { RoleAccess } from '@/shared/sections';
-import type { Gender, RequestStatus } from '@/shared/types';
+import type { Gender, OrderStatus, RequestStatus } from '@/shared/types';
 import { termsVersion } from '@/server/accounts';
 import { hashPassword } from '@/server/crypto';
-import { Location, Player, SessionRequest, Sport, StaffRole, User } from '@/server/models';
+import { Location, Order, Plan, Player, SessionRequest, Sport, StaffRole, User } from '@/server/models';
 import { fullRole } from './club';
 
 /**
@@ -30,7 +30,7 @@ const FAMILIES: [first: string, last: string, daysAgo: number, town: string, pos
 
 /** Two roles for the Admin Panel, each with one user. */
 const TEAM: [role: string, access: RoleAccess, first: string, last: string][] = [
-  ['Front desk', { people: 'change', coaches: 'see', requests: 'change' }, 'Nina', 'Hart'],
+  ['Front desk', { people: 'change', coaches: 'see', orders: 'change', requests: 'change' }, 'Nina', 'Hart'],
   ['Website editor', { requests: 'see', content: 'change' }, 'Tom', 'Blake'],
 ];
 
@@ -45,6 +45,12 @@ const REQUESTS: [first: string, last: string, programme: string, experience: str
   ['Imani', 'Cole', 'Junior tennis', 'None', 'Saturdays', 'For my son, he is 8.', 'booked', 9],
   ['Theo', 'Marsh', 'Pickleball', 'None', 'Fridays', null, 'contacted', 4],
   ['Erin', 'Lane', 'Adult tennis', 'Some', 'Mondays, Wednesdays', 'I played at school and would like to start again.', 'new', 1],
+];
+
+/** Memberships from the form on the website. */
+const ORDERS: [first: string, last: string, guardian: string | null, age: number, gender: Gender, plan: string, medical: string, status: OrderStatus, daysAgo: number][] = [
+  ['Maya', 'Lindqvist', null, 34, 'female', 'pickleball-plan', 'None', 'active', 6],
+  ['Eli', 'Barnes', 'Karen Barnes', 9, 'male', 'junior-tots-plan', 'Asthma, carries an inhaler.', 'requested', 2],
 ];
 
 const MINUTE = 60_000;
@@ -116,6 +122,19 @@ export async function seedDemo() {
     const email = emailOf(first_name, last_name);
     if (await SessionRequest.exists({ email })) continue;
     await SessionRequest.create({ first_name, last_name, email, phone: mobile(400 + index), programme, experience, days, message, status, created_at: new Date(now.getTime() - daysAgo * DAY) });
+  }
+
+  for (const [index, [first_name, last_name, guardian_name, age, gender, slug, medical, status, daysAgo]] of ORDERS.entries()) {
+    const email = emailOf(first_name, last_name);
+    const plan = await Plan.findOne({ slug }).lean();
+    if (!plan || (await Order.exists({ email }))) continue;
+    const created_at = new Date(now.getTime() - daysAgo * DAY);
+    await Order.create({
+      plan_id: plan._id, plan_name: plan.name, price_pence: plan.price_pence, billing_type: plan.billing_type, starts_on: today(),
+      first_name, last_name, guardian_name, date_of_birth: bornBefore(age * 12 + 4, index), gender, email, phone: mobile(500 + index),
+      emergency_name: `Pat ${last_name}`, emergency_phone: mobile(510 + index), medical, photo_consent: true,
+      terms_accepted_at: created_at, terms_version, status, paid_at: status === 'active' ? created_at : null, created_at,
+    });
   }
 }
 

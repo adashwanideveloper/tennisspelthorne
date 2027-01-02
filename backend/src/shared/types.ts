@@ -13,8 +13,17 @@ export type BillingType = (typeof BILLING_TYPES)[number];
 export const VALIDITY_UNITS = ['day', 'week', 'month', 'year'] as const;
 export type ValidityUnit = (typeof VALIDITY_UNITS)[number];
 
+/** The choices in the form for a free session on the website. */
+export const PROGRAMMES = ['Adult tennis', 'Pickleball', 'Junior tennis', 'Tots tennis'] as const;
+export const EXPERIENCE = ['None', 'Some', 'Lots'] as const;
+export const DAYS = ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'] as const;
+
 export const REQUEST_STATUSES = ['new', 'contacted', 'booked', 'closed'] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+/** The club takes the payment for a membership from the website itself. Online payment comes with Milestone 3. */
+export const ORDER_STATUSES = { requested: 'Payment to arrange', active: 'Paid', cancelled: 'Cancelled' } as const;
+export type OrderStatus = keyof typeof ORDER_STATUSES;
 
 /** The steps from registration to membership. Milestone 1 has the first one. */
 export const STAGES = { registered: 'Player Registered' } as const;
@@ -129,6 +138,35 @@ export type SessionRequest = {
   created_at: string;
 };
 
+/** A membership from the form on the website. */
+export type Order = {
+  id: number;
+  code: string;
+  name: string;
+  email: string;
+  phone: string;
+  plan_name: string;
+  price_pence: number;
+  billing_type: BillingType;
+  starts_on: string;
+  status: OrderStatus;
+  created_at: string;
+};
+/** Everything that was filled in. Only sent when one is opened. */
+export type OrderDetail = Order & {
+  date_of_birth: string;
+  gender: Gender;
+  school_year: string | null;
+  guardian_name: string | null;
+  home_phone: string | null;
+  emergency_name: string;
+  emergency_phone: string;
+  medical: string;
+  photo_consent: boolean;
+  marketing_consent: boolean;
+  lta_registration: boolean;
+};
+
 /** A user of the Admin Panel. */
 export type StaffMember = {
   id: number;
@@ -157,6 +195,7 @@ export type Dashboard = {
   coaches: { active: number; inactive: number } | null;
   plans: { active: number; inactive: number } | null;
   new_requests: number | null;
+  orders_to_pay: number | null;
 };
 
 export type Paged<T> = { data: T[]; meta: { current_page: number; last_page: number; total: number; from: number | null; to: number | null } };

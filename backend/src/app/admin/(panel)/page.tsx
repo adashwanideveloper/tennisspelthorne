@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const { me, may } = useAccess();
 
   if (!data) return error ? <Problem message={error} retry={reload} /> : <Loading />;
-  const { people, coaches, plans, new_requests } = data.data;
+  const { people, coaches, plans, new_requests, orders_to_pay } = data.data;
   const switchedOff = (number: number) => (number ? `${number} switched off` : 'None switched off');
 
   const numbers = [
@@ -24,6 +24,11 @@ export default function DashboardPage() {
     coaches && { label: 'Coaches', value: coaches.active, note: switchedOff(coaches.inactive), href: '/admin/coaches' },
     plans && { label: 'Plans on sale', value: plans.active, note: switchedOff(plans.inactive), href: '/admin/plans' },
   ].filter((item) => !!item);
+  const waiting = [
+    { number: new_requests, text: ['new request for a free session', 'new requests for a free session'], href: '/admin/free-sessions?status=new' },
+    { number: orders_to_pay, text: ['membership from the website to be paid', 'memberships from the website to be paid'], href: '/admin/orders?status=requested' },
+  ].filter(({ number }) => number !== null);
+  const todo = waiting.filter(({ number }) => number !== 0);
   const pages = MENU.flatMap((entry) => entry.items ?? [entry]).filter((item) => item.section && may(item.section));
 
   return (
@@ -51,12 +56,12 @@ export default function DashboardPage() {
           </section>
         )}
         <div className="stack">
-          {new_requests !== null && (
+          {waiting.length > 0 && (
             <section className="panel first">
               <div className="panel-head"><h2>To do</h2></div>
-              {new_requests === 0 ? <p className="note">Everything is done.</p> : (
+              {todo.length === 0 ? <p className="note">Everything is done.</p> : (
                 <ul className="rows links">
-                  <li><Link href="/admin/free-sessions?status=new"><b className="number">{new_requests}</b><span>{new_requests === 1 ? 'new request' : 'new requests'} for a free session</span><ChevronRight size={18} aria-hidden="true" /></Link></li>
+                  {todo.map(({ number, text, href }) => <li key={href}><Link href={href}><b className="number">{number}</b><span>{text[number === 1 ? 0 : 1]}</span><ChevronRight size={18} aria-hidden="true" /></Link></li>)}
                 </ul>
               )}
             </section>
