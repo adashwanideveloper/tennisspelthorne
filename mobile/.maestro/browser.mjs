@@ -108,10 +108,9 @@ async function walk() {
 }
 
 try {
-  await wait(3000);
-  // A simulated iPhone that has just started can be too slow for the first try.
-  const start = () => ask('POST', '', { capabilities: { alwaysMatch: browser } });
-  const { sessionId } = await start().catch(start).catch(start);
+  // The driver needs a moment, and a simulated iPhone that has just started can be too slow for the first tries.
+  const start = () => wait(10_000).then(() => ask('POST', '', { capabilities: { alwaysMatch: browser } }));
+  const { sessionId } = await start().catch(start).catch(start).catch(start);
   session = `/${sessionId}`;
   await walk();
   await ask('DELETE', '');
