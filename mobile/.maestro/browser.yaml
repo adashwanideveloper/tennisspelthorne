@@ -10,6 +10,11 @@ appId: ${BROWSER}
     while: { notVisible: 'Menu' }
     commands:
       - openLink: http://${SERVER}/
+      # Android's own home screen can hang, and its message then covers the page.
+      - runFlow:
+          when: { visible: '.*responding' }
+          commands:
+            - tapOn: 'Close app'
       - extendedWaitUntil: { visible: 'Tennis for everyone.*', timeout: 90000, optional: true }
       - waitForAnimationToEnd
       # The first time, Safari can cover the page with a tip. Its cross has no name.
