@@ -35,9 +35,12 @@ jobs:
       - name: Start MongoDB
         run: |
           if [ "$RUNNER_OS" = macOS ]; then
-            brew install mongodb/brew/mongodb-community@8.0
-            mkdir "$RUNNER_TEMP/db"
-            nohup "$(brew --prefix mongodb/brew/mongodb-community@8.0)/bin/mongod" --dbpath "$RUNNER_TEMP/db" > "$RUNNER_TEMP/mongod.log" 2>&1 &
+            # Docker does not run here. The address and the checksum are from MongoDB's own recipe (github.com/mongodb/homebrew-brew).
+            cd "$RUNNER_TEMP"
+            curl -fsSL -o mongodb.tgz https://fastdl.mongodb.org/osx/mongodb-macos-arm64-8.0.40.tgz
+            echo 'fce61aed3543cbd0cf1578130742b2df21d384bc7ceae3a310f2109c716bf015  mongodb.tgz' | shasum -a 256 -c
+            mkdir mongodb db && tar -xzf mongodb.tgz -C mongodb --strip-components 1
+            nohup mongodb/bin/mongod --dbpath db > mongod.log 2>&1 &
           else
             docker run -d -p 27017:27017 mongo:8
           fi
