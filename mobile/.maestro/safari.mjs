@@ -103,7 +103,7 @@ try {
   await walk();
   await ask('DELETE', '');
 } catch (error) {
-  console.error(error);
+  console.error(error, await inPage(() => [location.href, document.activeElement.name, document.body.innerText].join('\n')).catch(String));
   process.exitCode = 1;
 }
 driver.kill();

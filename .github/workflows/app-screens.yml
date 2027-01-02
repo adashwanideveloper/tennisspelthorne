@@ -101,12 +101,14 @@ jobs:
         run: |
           system=$([ "$RUNNER_OS" = macOS ] && echo iphone || echo android)
           gh release view app-screens-nodejs >/dev/null 2>&1 || gh release create app-screens-nodejs --prerelease --title 'Pictures of the app (nodejs)' --notes 'Made by the workflow "Test the app on simulated phones".' --target "$GITHUB_SHA" || true
+          mkdir -p screens ~/.maestro/tests
           find ~/.maestro/tests -name '*.png' -exec cp {} screens/ \;
           tar -czf "$system.tar.gz" screens backend/serve.log
           gh release upload app-screens-nodejs "$system.tar.gz" --clobber
           test ! -e screens/failed
 
   android:
+    if: inputs.parts != 'safari'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps: *steps
