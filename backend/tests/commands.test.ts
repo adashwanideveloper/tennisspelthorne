@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
+import dns from 'node:dns';
 import { expect, test, vi } from 'vitest';
 import mongoose from 'mongoose';
 import { today } from '@/shared/format';
-import { databaseProblem, prepareDatabase } from '@/server/db';
+import { connect, databaseProblem, disconnect, prepareDatabase } from '@/server/db';
 import { Order, Page, Plan, Player, StaffRole, User } from '@/server/models';
 import { fill, isLocal } from '../scripts/tools';
 import { guest, travel } from './club';
@@ -68,6 +69,18 @@ test('problems with the database are explained in plain words', () => {
   expect(withUri(atlas.replace('secret', '<db_password>'), { message: 'anything' })).toContain('<db_password>');
   expect(withUri(atlas, { message: 'querySrv ENOTFOUND _mongodb._tcp.cluster0.abcde.mongodb.net' })).toContain('internet connection');
   expect(withUri('mongodb://127.0.0.1:27017', new TypeError('x is undefined'))).toBeNull();
+});
+
+test('an address of Atlas that the own network does not know is looked up at a public server', async () => {
+  await disconnect();
+  const own = dns.getServers();
+  const open = vi.spyOn(mongoose, 'connect').mockRejectedValueOnce(new Error('querySrv ECONNREFUSED _mongodb._tcp.cluster0.abcde.mongodb.net'));
+  await connect();
+  expect(dns.getServers()).toEqual(['1.1.1.1', '8.8.8.8']);
+  expect(open).toHaveBeenCalledTimes(2);
+  open.mockRestore();
+  dns.setServers(own);
+  expect(await User.countDocuments()).toBe(0);
 });
 
 test('only a database on this computer is emptied without asking', () => {

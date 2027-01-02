@@ -19,8 +19,10 @@ export class Stop extends Error {}
 export async function run(work: () => Promise<void>) {
   try {
     readSettings();
+    const place = placeOf(env.database.uri);
+    if (!isLocal()) console.log(`Connecting to ${place} ...`);
     await connect();
-    console.log(`Connected to MongoDB at ${placeOf(env.database.uri)}, database "${env.database.name}".`);
+    console.log(`Connected to MongoDB at ${place}, database "${env.database.name}".`);
     await work();
   } catch (error) {
     const problem = databaseProblem(error) ?? (error instanceof Stop ? error.message : error instanceof Refused ? Object.values(error.fields).join('\n') : null);

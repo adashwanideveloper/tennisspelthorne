@@ -42,6 +42,7 @@
     "The settings are in backend/.env.local. Next.js reads it before .env, so a .env of the PHP version may stay in the folder.",
     "npm run setup can be run again at any time and only adds what is missing. npm run fresh deletes and fills again, and asks for the name of the database when it is not on this computer.",
     "A wrong database address, password or firewall is explained in plain words (databaseProblem in src/server/db.ts), because the owner sets up Atlas and new computers alone.",
+    "When the own network does not answer a mongodb+srv address, connect() asks the public DNS servers 1.1.1.1 and 8.8.8.8. This is the most common reason why Atlas fails on home networks.",
     "Until Milestone 3 the membership form of the website takes no payment: nothing is charged, and the club arranges the payment. In the app, 'Choose this plan' opens this form and 'Book a free trial' opens the contact page.",
     "Guides for the stores, website forms, going live and the handover are only on main. Bring them back and adapt them when their milestone is done here."
   ],
