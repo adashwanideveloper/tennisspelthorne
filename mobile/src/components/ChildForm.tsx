@@ -3,7 +3,7 @@ import { Camera, ChevronLeft, Contact, HeartHandshake, Phone, Trash2, UserRound 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { api } from '../lib/api';
-import { genders, phone } from '../lib/format';
+import { genders, phone, wholePostcode } from '../lib/format';
 import { pickPhoto, uploadPhoto } from '../lib/photo';
 import { useForm } from '../lib/useForm';
 import { birthday, filled, name, phoneNumber } from '../lib/validate';
@@ -165,7 +165,7 @@ function Form({ player, lastName, onSaved, options }: Props & { options: Options
   const tennis = (
     <>
       <SportTiles label="Sport" options={withCurrent(options.sports, player?.sport).map((sport) => ({ value: String(sport.id), text: sport.name }))} value={form.values.sport_id || null} onChange={(value) => form.set('sport_id', value)} error={form.errors.sport_id} />
-      <Cards label="Training location" options={withCurrent(options.locations, player?.location).map((place) => ({ value: String(place.id), text: place.name, note: place.address }))} value={form.values.location_id || null} onChange={(value) => form.set('location_id', value)} error={form.errors.location_id} />
+      <Cards label="Training location" options={withCurrent(options.locations, player?.location).map((place) => ({ value: String(place.id), text: place.name, note: place.address && wholePostcode(place.address) }))} value={form.values.location_id || null} onChange={(value) => form.set('location_id', value)} error={form.errors.location_id} />
       <Field label="Playing experience" optional multiline placeholder="For example: school club for one year" {...form.field('experience')} />
     </>
   );

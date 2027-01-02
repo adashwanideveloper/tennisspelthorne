@@ -33,13 +33,17 @@ On first start, tap **Test version: enter server address** and type the address 
 
 ## Screens
 
+The app on an iPhone:
+
 | Welcome | Home | Child profile |
 | --- | --- | --- |
 | ![Welcome screen](docs/screenshots/app-welcome.jpg) | ![Home screen](docs/screenshots/app-home.png) | ![Child profile](docs/screenshots/app-child.png) |
 
-| Add a child | Membership plans | Account |
+| Form for a child | Membership plans | Account |
 | --- | --- | --- |
 | ![Form for a child](docs/screenshots/app-form.png) | ![Membership plans](docs/screenshots/app-membership.png) | ![Account](docs/screenshots/app-account.png) |
+
+The website and the Admin Panel:
 
 ![Website](docs/screenshots/website.jpg)
 

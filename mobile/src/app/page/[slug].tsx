@@ -5,7 +5,7 @@ import { PageBody } from '../../components/PageBody';
 import { Fact, Group } from '../../components/Rows';
 import { Loading, Problem, Screen } from '../../components/Screen';
 import { api } from '../../lib/api';
-import { phone } from '../../lib/format';
+import { phone, wholePostcode } from '../../lib/format';
 import type { Page } from '../../types';
 
 export default function PageScreen() {
@@ -23,17 +23,17 @@ export default function PageScreen() {
   if (!page) return <Loading />;
 
   const { email, phone: number } = page.contact ?? {};
-  const address = page.contact?.address?.replace(/\s*\n\s*/g, ', ');
-  const map = address && (Platform.OS === 'ios' ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(address);
+  const place = page.contact?.address?.replace(/\s*\n\s*/g, ', ');
+  const map = place && (Platform.OS === 'ios' ? 'https://maps.apple.com/?q=' : 'https://www.google.com/maps/search/?api=1&query=') + encodeURIComponent(place);
 
   return (
     <Screen title={page.title}>
       <PageBody text={page.body} />
-      {(email || number || address) && (
+      {(email || number || place) && (
         <Group>
           {email && <Fact label="Email" value={email} href={`mailto:${email}`} />}
           {number && <Fact label="Phone" value={phone(number)} href={`tel:${number}`} />}
-          {address && map && <Fact label="Address" value={address} href={map} />}
+          {place && map && <Fact label="Address" value={wholePostcode(place)} href={map} />}
         </Group>
       )}
     </Screen>

@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { wholePostcode } from '../lib/format';
 import { Body, Section } from './Type';
 
 /**
@@ -8,7 +9,7 @@ import { Body, Section } from './Type';
 export function PageBody({ text }: { text: string }) {
   return (
     <View className="mb-3">
-      {text.trim().split(/\r?\n\s*\r?\n/).map((block, index) => {
+      {wholePostcode(text.trim()).split(/\r?\n\s*\r?\n/).map((block, index) => {
         const [first, ...rest] = block.split(/\r?\n/);
         const hasHeading = rest.length > 0 && first.length <= 80 && !/^- |[.,:;]$/.test(first);
         const lines = hasHeading ? rest : [first, ...rest];

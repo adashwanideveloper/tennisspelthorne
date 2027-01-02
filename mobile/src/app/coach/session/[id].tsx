@@ -11,7 +11,7 @@ import { tick, useToast } from '../../../components/Toast';
 import { Heading, Section, Small } from '../../../components/Type';
 import { ChevronRight, Phone, Users } from '../../../icons';
 import { api } from '../../../lib/api';
-import { dayName, phone } from '../../../lib/format';
+import { dayName, phone, wholePostcode } from '../../../lib/format';
 import { useLoad } from '../../../lib/useLoad';
 import { color } from '../../../theme';
 import type { Attendance, Roster, RosterBooking } from '../../../types';
@@ -40,7 +40,7 @@ export default function CoachSession() {
         <Group>
           <Fact label="Day" value={dayName(session.date)} />
           <Fact label="Time" value={session.times} />
-          <Fact label="Location" value={place} href={`https://maps.google.com/?q=${encodeURIComponent(place)}`} />
+          <Fact label="Location" value={wholePostcode(place)} href={`https://maps.google.com/?q=${encodeURIComponent(place)}`} />
         </Group>
         <>
           <View className="mb-2.5 flex-row items-center justify-between">

@@ -2,7 +2,7 @@ import { ArrowLeft, MapPin, Smartphone } from 'lucide-react';
 import Link from 'next/link';
 import { appLinks, contact } from '@/server/club';
 import type { ListEntry } from '@/server/models';
-import { phone } from '@/shared/format';
+import { phone, wholePostcode } from '@/shared/format';
 import { mapsLink } from './facts';
 
 /** The top of every page below the home page. */
@@ -57,7 +57,7 @@ export const Places = ({ places }: { places: ListEntry[] }) => (
         <MapPin className="icon" />
         <div>
           <h3><a href={mapsLink(`${name} ${address ?? ''}`)}>{name}</a></h3>
-          {address && <p>{address}</p>}
+          {address && <p>{wholePostcode(address)}</p>}
           <p className="go">Open in Google Maps</p>
         </div>
       </li>

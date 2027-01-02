@@ -31,6 +31,9 @@ export function startOfDay(day: string) {
 export const phone = (number: string | null) =>
   number?.startsWith('+44') ? `0${number.slice(3)}`.replace(/^(\d{5})(\d+)$/, '$1 $2') : (number ?? '');
 
+/** Keeps the two halves of a postcode on the same line. */
+export const wholePostcode = (address: string) => address.replace(/ (?=\d[A-Z]{2}\b)/g, '\u00a0');
+
 /** 4400 becomes "£44", 4450 becomes "£44.50". */
 export const money = (pence: number) =>
   (pence / 100).toLocaleString('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: pence % 100 === 0 ? 0 : 2 });

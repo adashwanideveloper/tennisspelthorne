@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { wholePostcode } from '@/shared/format';
 
 /*
  * Shows the plain text that is typed in the Admin Panel. The app follows the same rules (mobile/src/components/PageBody.tsx):
@@ -10,7 +11,7 @@ export type TextPart = { title: string | null; lines: string[] };
 /** The text cut at its headings. Only the first part can be without one. */
 export function partsOf(text: string) {
   const parts: TextPart[] = [];
-  for (const block of text.trim().split(/\r?\n\s*\r?\n/)) {
+  for (const block of wholePostcode(text.trim()).split(/\r?\n\s*\r?\n/)) {
     const lines = block.split(/\r?\n/);
     const hasTitle = lines.length > 1 && lines[0].length <= 80 && !/^- |[.,:;]$/.test(lines[0]);
     if (hasTitle) parts.push({ title: lines[0], lines: lines.slice(1) });

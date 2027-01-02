@@ -12,6 +12,9 @@ export function longDate(iso: string) {
 export const phone = (number: string | null) =>
   number?.startsWith('+44') ? `0${number.slice(3)}`.replace(/^(\d{5})(\d+)$/, '$1 $2') : (number ?? '');
 
+/** Keeps the two halves of a postcode on the same line. */
+export const wholePostcode = (address: string) => address.replace(/ (?=\d[A-Z]{2}\b)/g, '\u00a0');
+
 export const genders: Record<Gender, string> = { female: 'Girl or woman', male: 'Boy or man', other: 'Other', not_said: 'Prefer not to say' };
 
 export function greeting(hour = new Date().getHours()) {
