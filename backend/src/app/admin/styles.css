@@ -286,6 +286,11 @@ a.who:hover { text-decoration: none; }
   .list .opens .much { display: none; }
 }
 @container panel (max-width: 479px) { .list .opens .some { display: none; } }
+@container panel (max-width: 399px) {
+  /* An email address needs the whole line, so the status goes to the details. */
+  .list tr:has(.is-main wbr) .is-status { order: 3; align-self: flex-start; text-align: left; }
+  .list tr:has(.is-main wbr) .is-status::before { content: attr(data-label); }
+}
 
 /* ---------- Search and filters ---------- */
 
