@@ -423,6 +423,7 @@ Keep a copy of `APP_SECRET` in a password manager. Without it, nobody can read t
 | `APP_SECRET is missing` | Run `npm run setup` |
 | The Admin login does not work | The password in `.env.local` is only used when the login is made. Set a new one with `npm run admin:create` |
 | A change in `.env.local` does nothing | Stop `npm run dev` with `Ctrl+C` and start it again |
+| The website opens through a public address, but its buttons do nothing | `npm run dev` only lets addresses in that it knows: ngrok and phones in the same WiFi. Put any other address after `APP_URL=` in `backend/.env.local` and start `npm run dev` again |
 | No code in the inbox | See "Where is the 6-digit code?" in section 3 |
 | App says it cannot reach the club | Open `http://<LAPTOP-IP>:8000/api/health` in the phone's browser. If that fails: same WiFi, firewall (section 4). Guest networks often block devices from each other: use a phone hotspot or ngrok |
 | "You are already registered" on the website | The form for a free session is only for new players. This email or mobile has an account |

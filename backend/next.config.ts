@@ -1,9 +1,15 @@
 import type { NextConfig } from 'next';
 
+const { APP_URL = '' } = process.env;
+
+/** Who may use the pages while developing, besides this computer: phones in the same WiFi, ngrok, and the address in APP_URL. Without this, buttons and forms do not react there. */
+const guests = ['192.168.*.*', '10.*.*.*', '172.*.*.*', '*.ngrok-free.app', '*.ngrok-free.dev', '*.ngrok.app', '*.ngrok.dev', '*.ngrok.io'];
+if (URL.canParse(APP_URL)) guests.push(new URL(APP_URL).hostname);
+
 const config: NextConfig = {
   poweredByHeader: false,
-  // While developing: lets phones and tablets in the same WiFi open the pages, and keeps the corner badge off the screen.
-  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '172.*.*.*'],
+  allowedDevOrigins: guests,
+  // No badge in the corner.
   devIndicators: false,
   agentRules: false,
   experimental: { agentUpgrade: false },
